@@ -138,6 +138,38 @@
    "couleur": "Lilas",
    "couverture": null,
    "photos": []
+  },
+  {
+   "id": "oiseaux",
+   "nom": "oiseaux",
+   "texte": "",
+   "couleur": "Sable",
+   "couverture": null,
+   "photos": [
+    "pmy26d7r6fv0",
+    "pmy26d7sgs41",
+    "pmy26d7trkuj",
+    "pmy26d7ujc6j",
+    "pmy26d81z9it",
+    "pmy26d82zp1h",
+    "pmy26d83t04l",
+    "pmy26d8550qp",
+    "pmy26d86dtlh",
+    "pmy26d87tgy8",
+    "pmy26d89jb67",
+    "pmy26d8a8rl8",
+    "pmy26d8ccmtb",
+    "pmy26d8eh4nk",
+    "pmy26d8grimh",
+    "pmy26d8i4qql",
+    "pmy26d8lzeu5",
+    "pmy26d8n52n3",
+    "pmy26d8t1oj2",
+    "pmy26d8wkgww",
+    "pmy26d90ozbd",
+    "pmy26d97j3c8",
+    "pmy26d98b3au"
+   ]
   }
  ],
  "photos": {
@@ -655,6 +687,167 @@
    "date": "",
    "l": 2000,
    "h": 1333
+  },
+  "pmy26d7r6fv0": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1814
+  },
+  "pmy26d7sgs41": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1357
+  },
+  "pmy26d7trkuj": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1571
+  },
+  "pmy26d7ujc6j": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 1362,
+   "h": 1084
+  },
+  "pmy26d81z9it": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1535
+  },
+  "pmy26d82zp1h": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 1611,
+   "h": 897
+  },
+  "pmy26d83t04l": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 1280,
+   "h": 1413
+  },
+  "pmy26d8550qp": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 1280,
+   "h": 1232
+  },
+  "pmy26d86dtlh": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1447
+  },
+  "pmy26d87tgy8": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 970
+  },
+  "pmy26d89jb67": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1725
+  },
+  "pmy26d8a8rl8": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 1254,
+   "h": 860
+  },
+  "pmy26d8ccmtb": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy26d8eh4nk": {
+   "legende": "",
+   "lieu": "",
+   "date": "5 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy26d8grimh": {
+   "legende": "",
+   "lieu": "",
+   "date": "5 août 2026",
+   "l": 2000,
+   "h": 1529
+  },
+  "pmy26d8i4qql": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 août 2026",
+   "l": 2000,
+   "h": 1252
+  },
+  "pmy26d8lzeu5": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1264
+  },
+  "pmy26d8n52n3": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 1688,
+   "h": 832
+  },
+  "pmy26d8t1oj2": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1123
+  },
+  "pmy26d8wkgww": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1242
+  },
+  "pmy26d90ozbd": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1725
+  },
+  "pmy26d97j3c8": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1164
+  },
+  "pmy26d98b3au": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 1254,
+   "h": 860
   }
  }
 }
