@@ -92,76 +92,98 @@
     ].filter(Boolean);
   }
 
-  // La photo occupe tout l'écran, sans être coupée ; les autres photos du thème défilent à côté.
+  // La photo occupe tout l'écran, sans être coupée. Une seule photo est affichée à la fois.
+  let fermer = null; // ferme la visionneuse ouverte
   function ouvrir(ids, choisie, theme) {
-    const mouvement = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    let courant = ids.indexOf(choisie), largeur = 0;
-    const vues = ids.map((id, i) => {
-      const p = V.data.photos[id];
-      return h('div.vue', {}, h('img', { src: adresse(id), alt: texteAlt(p), loading: Math.abs(i - courant) < 2 ? null : 'lazy' }));
-    });
-    const defile = h('div.defile', { tabindex: '0' }, vues);
+    const retour = document.activeElement, hauteur = scrollY;
+    let courant = ids.indexOf(choisie);
+    const image = h('img', { draggable: 'false' });
     const infos = h('div.infos', { 'aria-live': 'polite' });
-    const fleche = (sens, nom, trace) => h('button.rond.' + sens, { type: 'button', 'aria-label': nom, onclick: () => aller(sens === 'avant' ? -1 : 1) }, icone(trace));
-    const avant = fleche('avant', 'Photo précédente', 'M15 4l-8 8 8 8'), apres = fleche('apres', 'Photo suivante', 'M9 4l8 8-8 8');
+    const croix = h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', onclick: () => fermer() }, icone('M5 5l14 14M19 5L5 19'));
+    const avant = h('button.rond.avant', { type: 'button', 'aria-label': 'Photo précédente', onclick: () => aller(-1) }, icone('M15 4l-8 8 8 8'));
+    const apres = h('button.rond.apres', { type: 'button', 'aria-label': 'Photo suivante', onclick: () => aller(1) }, icone('M9 4l8 8-8 8'));
+    const cadre = h('div.cadre', {}, image);
 
-    function montrer(n) {
-      courant = n;
-      const p = V.data.photos[ids[n]];
+    // Charge la grande photo en entier avant de la montrer, pour ne jamais en voir la moitié.
+    const chargees = new Map();
+    const charger = id => {
+      if (!chargees.has(id)) {
+        const g = new Image();
+        g.src = adresse(id);
+        chargees.set(id, g.decode().then(() => g.src));
+        chargees.get(id).catch(() => chargees.delete(id));
+      }
+      return chargees.get(id);
+    };
+    function montrer() {
+      const id = ids[courant], p = V.data.photos[id];
+      image.src = adresse(id, true); // la vignette, déjà chargée, en attendant
+      image.alt = texteAlt(p);
+      charger(id).then(src => { if (ids[courant] === id) image.src = src; }).catch(() => {});
+      for (const voisine of [ids[courant + 1], ids[courant - 1]]) if (voisine) charger(voisine).catch(() => {});
       infos.replaceChildren(
         h('p', {}, p.legende ? h('strong', {}, p.legende) : null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null),
-        ids.length > 1 ? h('span.compte', {}, `${n + 1} / ${ids.length}`) : '');
-      avant.disabled = n === 0;
-      apres.disabled = n === ids.length - 1;
+        ids.length > 1 ? h('span.compte', {}, `${courant + 1} / ${ids.length}`) : '');
+      avant.disabled = courant === 0;
+      apres.disabled = courant === ids.length - 1;
     }
-    let cible = courant;
     function aller(pas) {
-      cible = Math.max(0, Math.min(ids.length - 1, cible + pas));
-      defile.scrollTo({ left: cible * defile.clientWidth, behavior: mouvement });
+      const n = courant + pas;
+      if (n < 0 || n >= ids.length) return;
+      courant = n;
+      montrer();
     }
-    let repos;
-    defile.addEventListener('scroll', () => {
-      if (defile.clientWidth !== largeur) return; // l'écran vient de changer de taille
-      const n = Math.round(defile.scrollLeft / largeur);
-      if (n !== courant && ids[n]) montrer(n);
-      clearTimeout(repos);
-      repos = setTimeout(() => { cible = courant; }, 150);
-    });
-    // Rotation du téléphone, passage en plein écran : on reste sur la même photo.
-    const surveille = new ResizeObserver(() => {
-      if (!defile.clientWidth) return;
-      largeur = defile.clientWidth;
-      defile.scrollTo({ left: courant * largeur, behavior: 'instant' });
+
+    // Glisser au doigt ; à deux doigts on laisse zoomer.
+    let depart = null;
+    cadre.addEventListener('touchstart', e => { depart = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    cadre.addEventListener('touchend', e => {
+      if (!depart || e.touches.length) return;
+      const x = e.changedTouches[0].clientX - depart.clientX, y = e.changedTouches[0].clientY - depart.clientY;
+      depart = null;
+      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) && (window.visualViewport?.scale || 1) < 1.05) aller(x < 0 ? 1 : -1);
     });
 
-    const scene = h('div.scene', {}, defile, infos,
-      h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', onclick: () => boite.close() }, icone('M5 5l14 14M19 5L5 19')),
-      ...(ids.length > 1 ? [avant, apres] : []));
-    boite.style.setProperty('--fond', couleur(theme.couleur));
-    boite.replaceChildren(scene);
-    boite.onkeydown = e => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); aller(e.key === 'ArrowRight' ? 1 : -1); }
+    const clavier = e => {
+      if (e.key === 'ArrowRight') aller(1);
+      else if (e.key === 'ArrowLeft') aller(-1);
+      else if (e.key === 'Escape') fermer();
+      else return;
+      e.preventDefault();
     };
-    montrer(courant);
-    boite.showModal();
+    const sortie = () => { if (!document.fullscreenElement) fermer?.(); };
+    fermer = () => {
+      fermer = null;
+      removeEventListener('keydown', clavier);
+      document.removeEventListener('fullscreenchange', sortie);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      boite.hidden = true;
+      boite.replaceChildren();
+      app.inert = false;
+      document.documentElement.style.overflow = '';
+      if (retour?.isConnected) retour.focus({ preventScroll: true });
+      scrollTo({ top: hauteur, behavior: 'instant' });
+    };
+
+    boite.style.setProperty('--fond', couleur(theme.couleur));
+    boite.replaceChildren(cadre, infos, croix, ...(ids.length > 1 ? [avant, apres] : []));
+    montrer();
+    boite.hidden = false;
+    app.inert = true;
     document.documentElement.style.overflow = 'hidden';
-    surveille.observe(defile);
-    defile.focus({ preventScroll: true });
-    boite.addEventListener('close', () => surveille.disconnect(), { once: true });
+    croix.focus({ preventScroll: true });
+    addEventListener('keydown', clavier);
+    document.addEventListener('fullscreenchange', sortie);
     // Vrai plein écran quand l'appareil le permet ; sinon (iPhone) la photo remplit la fenêtre.
-    scene.requestFullscreen?.().catch(() => {});
+    const celle = fermer;
+    document.documentElement.requestFullscreen?.().then(() => {
+      if (fermer !== celle) document.exitFullscreen().catch(() => {}); // refermée entre-temps
+    }).catch(() => {});
   }
-  boite.addEventListener('close', () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    boite.replaceChildren();
-    document.documentElement.style.overflow = '';
-  });
-  // Quitter le plein écran (touche Échap) ramène directement à la page.
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && boite.open) boite.close(); });
 
   V.afficher = () => {
     const ancre = location.hash.slice(1);
-    if (boite.open) boite.close();
+    fermer?.();
     if (ancre === 'atelier') return V.atelier(app);
     // Un thème sans photo n'apparaît pas sur le site.
     const themes = V.data.themes.filter(t => photosDe(t).length);
