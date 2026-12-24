@@ -14,6 +14,8 @@
   let modifie = false;
   let passe = [];                           // états précédents, pour « Annuler »
   let choisies = new Set();
+  let plusieurs = false;                    // vrai pendant « Choisir plusieurs photos »
+  let sousCible = '';                       // sous-catégorie où vont les photos ajoutées
 
   /* ---------- Mémoire du navigateur ---------- */
   const lireCle = () => { try { return localStorage.getItem(CLE); } catch { return null; } };
@@ -89,8 +91,13 @@
   function retirer(t, id) {
     t.photos = t.photos.filter(x => x !== id);
     if (t.couverture === id) t.couverture = null;
+    if (t.dans) delete t.dans[id];
   }
   function ajouter(t, id) { if (!t.photos.includes(id)) t.photos.push(id); }
+  function classer(t, id, idSous) {
+    t.dans ??= {};
+    if (idSous) t.dans[id] = idSous; else delete t.dans[id];
+  }
   function supprimer(ids) {
     changer(() => ids.forEach(id => {
       V.data.themes.forEach(t => retirer(t, id));
@@ -116,6 +123,21 @@
     champ.focus();
     champ.select();
   }
+  function nouvelleSous(t) {
+    const id = 's' + Math.random().toString(36).slice(2, 8);
+    changer(() => { (t.sous ??= []).push({ id, nom: 'Nouvelle sous-catégorie', texte: '' }); });
+    const champ = document.getElementById('nom-' + id);
+    champ.focus();
+    champ.select();
+  }
+  function supprimerSous(t, s) {
+    changer(() => {
+      t.sous = t.sous.filter(x => x !== s);
+      for (const id of Object.keys(t.dans || {})) if (t.dans[id] === s.id) delete t.dans[id];
+      if (sousCible === s.id) sousCible = '';
+    });
+    dire(`La sous-catégorie « ${s.nom} » est supprimée. Ses photos restent dans le thème.`);
+  }
   // Donne au thème une adresse lisible (#bretagne) d'après son premier vrai nom.
   function nommerAdresse(t) {
     if (!t.id.startsWith('theme-')) return;
@@ -123,6 +145,7 @@
     if (!mot || mot.startsWith('nouveau-theme') || mot.startsWith('theme-') || mot.startsWith('comment-')) return;
     let id = RESERVES.includes(mot) ? mot + '-photos' : mot, n = 2;
     while (V.data.themes.some(x => x !== t && x.id === id)) id = `${mot}-${n++}`;
+    document.querySelectorAll(`[data-nom="${t.id}"]`).forEach(x => x.setAttribute('data-nom', id));
     t.id = rayon = id;
   }
 
@@ -193,7 +216,10 @@
         await garderPhoto(id, im).catch(() => { memoireOk = false; });
         V.data.photos[id] = { legende: '', lieu: '', date: im.date, l: im.l, h: im.h };
         const t = V.data.themes.find(t => t.id === cible);
-        if (t) ajouter(t, id);
+        if (t) {
+          ajouter(t, id);
+          if (t.sous?.some(s => s.id === sousCible)) classer(t, id, sousCible);
+        }
         faites++;
       } catch (e) { console.warn(f.name, e); refusees.push(f.name); }
     }
@@ -315,7 +341,7 @@
       onfocus: () => { avant = copie(); },
       oninput: e => {
         objet[cle] = e.target.value;
-        if (cle === 'nom') document.querySelector('.rayons [aria-current] span').textContent = objet.nom || 'Sans nom';
+        if (cle === 'nom') document.querySelectorAll(`[data-nom="${objet.id}"]`).forEach(x => { x.textContent = objet.nom || 'Sans nom'; });
         sauver();
       },
       onchange: () => { if (avant && avant !== copie()) { passe.push(avant); avant = copie(); } apres?.(); barre(); },
@@ -346,8 +372,8 @@
   function rayons() {
     const item = (id, nom, n, c, t) => h('button', {
       type: 'button', 'aria-current': rayon === id ? 'true' : null,
-      onclick: () => { rayon = t ? t.id : id; choisies.clear(); message = null; dessiner(); scrollTo(0, 0); },
-    }, c ? h('i', { style: { background: c } }) : null, h('span', {}, nom), n == null ? null : h('small', {}, String(n)));
+      onclick: () => { rayon = t ? t.id : id; choisies.clear(); plusieurs = false; sousCible = ''; message = null; dessiner(); scrollTo(0, 0); },
+    }, c ? h('i', { style: { background: c } }) : null, h('span', { 'data-nom': t?.id }, nom), n == null ? null : h('small', {}, String(n)));
     return h('nav.rayons', { 'aria-label': 'Rayons' },
       item('site', 'Titre et textes'),
       item('toutes', 'Toutes les photos', listes.toutes().length),
@@ -361,7 +387,7 @@
     const el = h('article.fiche', {},
       h('div.image', {},
         h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy', draggable: t ? 'true' : 'false' }),
-        h('label.coche', {}, h('input', { type: 'checkbox', 'aria-label': 'Choisir cette photo', checked: choisies.has(id), onchange: e => { e.target.checked ? choisies.add(id) : choisies.delete(id); lot(); } })),
+        plusieurs ? h('label.coche', {}, h('input', { type: 'checkbox', 'aria-label': 'Choisir cette photo', checked: choisies.has(id), onchange: e => { e.target.checked ? choisies.add(id) : choisies.delete(id); lot(); } })) : null,
         t && t.couverture === id ? h('span.marque', {}, 'Couverture') : null),
       h('div.corps', {},
         champ('Légende', p, 'legende', { id: `legende-${id}` }),
@@ -370,11 +396,13 @@
           const dedans = x.photos.includes(id);
           return h('button', { type: 'button', 'aria-pressed': String(dedans), style: { '--c': couleur(x.couleur) }, onclick: () => changer(() => dedans ? retirer(x, id) : ajouter(x, id)) }, x.nom || 'Sans nom');
         }))) : null,
+        t?.sous?.length ? h('div.groupe', {}, 'Sous-catégorie', h('div.puces', {}, [null, ...t.sous].map(s =>
+          h('button', { type: 'button', 'aria-pressed': String(sousDe(t, id) === s), 'data-nom': s?.id, style: { '--c': couleur(t.couleur) }, onclick: () => sousDe(t, id) !== s && changer(() => classer(t, id, s?.id)) }, s ? s.nom || 'Sans nom' : 'Aucune')))) : null,
         h('div.groupe', {}, 'Taille sur le site', h('div.puces', {}, Object.entries(TAILLES).map(([cle, nom]) =>
           h('button', { type: 'button', 'aria-pressed': String(tailleDe(p) === cle), style: { '--c': '#ffd9cc' }, onclick: () => tailleDe(p) !== cle && changer(() => { p.taille = cle; }) }, nom)))),
         h('div.petits', {},
-          t ? bouton('Avant', () => changer(() => deplacer(t.photos, i, i - 1)), '', { disabled: i === 0 }) : null,
-          t ? bouton('Après', () => changer(() => deplacer(t.photos, i, i + 1)), '', { disabled: i === ids.length - 1 }) : null,
+          t ? bouton('Avant', () => changer(() => deplacer(t.photos, t.photos.indexOf(id), t.photos.indexOf(ids[i - 1]))), '', { disabled: i === 0 }) : null,
+          t ? bouton('Après', () => changer(() => deplacer(t.photos, t.photos.indexOf(id), t.photos.indexOf(ids[i + 1]))), '', { disabled: i === ids.length - 1 }) : null,
           t && t.couverture !== id ? bouton('Mettre en couverture', () => changer(() => { t.couverture = id; }), '') : null,
           bouton('Supprimer', () => supprimer([id]), 'rouge'))));
     if (t) {
@@ -386,8 +414,8 @@
         if (!interne(e)) return;
         e.preventDefault();
         el.classList.remove('cible');
-        const de = t.photos.indexOf(e.dataTransfer.getData('application/x-photo')), vers = t.photos.indexOf(id);
-        if (de >= 0 && de !== vers) changer(() => deplacer(t.photos, de, vers));
+        const glissee = e.dataTransfer.getData('application/x-photo'), de = t.photos.indexOf(glissee), vers = t.photos.indexOf(id);
+        if (de >= 0 && de !== vers) changer(() => { classer(t, glissee, sousDe(t, id)?.id); deplacer(t.photos, de, vers); });
       });
     }
     return el;
@@ -396,7 +424,9 @@
   function lot() {
     const zone = document.getElementById('lot');
     if (!zone) return;
-    if (!choisies.size) return zone.replaceChildren();
+    const finir = () => { choisies.clear(); plusieurs = false; dessiner(); };
+    if (!plusieurs) return zone.replaceChildren(visibles().length > 1 ? h('div.barre-lot', {}, bouton('Choisir plusieurs photos', () => { plusieurs = true; dessiner(); })) : '');
+    if (!choisies.size) return zone.replaceChildren(h('div.lot', {}, h('strong', {}, 'Coche les photos à modifier ensemble'), bouton('Terminer', finir)));
     const ids = [...choisies], t = themeActuel();
     zone.replaceChildren(h('div.lot', {},
       h('strong', {}, `${pluriel(ids.length, 'photo')} choisie${ids.length > 1 ? 's' : ''}`),
@@ -404,12 +434,16 @@
         const vers = V.data.themes.find(x => x.id === e.target.value);
         changer(() => { ids.forEach(id => ajouter(vers, id)); choisies.clear(); });
       } }, h('option', { value: '' }, 'Ranger dans…'), V.data.themes.map(x => h('option', { value: x.id }, x.nom))) : null,
+      t?.sous?.length ? h('select', { id: 'vers-sous', 'aria-label': 'Mettre dans une sous-catégorie', onchange: e => {
+        const vers = e.target.value === 'aucune' ? '' : e.target.value;
+        changer(() => { ids.forEach(id => classer(t, id, vers)); choisies.clear(); });
+      } }, h('option', { value: '' }, 'Sous-catégorie…'), t.sous.map(s => h('option', { value: s.id, 'data-nom': s.id }, s.nom || 'Sans nom')), h('option', { value: 'aucune' }, 'Aucune')) : null,
       h('select', { id: 'tailles', 'aria-label': 'Changer la taille', onchange: e => {
         changer(() => { ids.forEach(id => { V.data.photos[id].taille = e.target.value; }); choisies.clear(); });
       } }, h('option', { value: '' }, 'Taille…'), Object.entries(TAILLES).map(([cle, nom]) => h('option', { value: cle }, nom))),
       t ? bouton('Retirer de ce thème', () => changer(() => { ids.forEach(id => retirer(t, id)); choisies.clear(); })) : null,
       bouton('Supprimer', () => supprimer(ids), 'bouton.rouge'),
-      bouton('Tout décocher', () => { choisies.clear(); dessiner(); })));
+      bouton('Terminer', finir)));
   }
 
   function zoneDepot(t) {
@@ -417,11 +451,26 @@
     const zone = h('div.depot', {},
       h('strong', {}, t ? 'Glisse des photos ici pour les ajouter à ce thème' : 'Glisse des photos ici'),
       bouton('Choisir des photos sur l’ordinateur', () => entree.click(), 'bouton.plein'), entree,
+      t?.sous?.length ? h('label.choix-sous', {}, 'Les mettre dans', h('select', { id: 'sous-cible', onchange: e => { sousCible = e.target.value; } },
+        h('option', { value: '' }, 'Aucune sous-catégorie'), t.sous.map(s => h('option', { value: s.id, 'data-nom': s.id, selected: s.id === sousCible }, s.nom || 'Sans nom')))) : null,
       h('p', {}, 'Elles sont allégées toutes seules et la position GPS est retirée. Les originaux ne bougent pas du Mac.'));
     zone.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); zone.classList.add('dessus'); } });
     zone.addEventListener('dragleave', () => zone.classList.remove('dessus'));
     zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dessus'); importer(e.dataTransfer.files); });
     return zone;
+  }
+
+  function reglagesSous(t) {
+    const liste = t.sous || [];
+    return h('div.groupe', {}, 'Sous-catégories (facultatif)', h('div.liste-sous', {},
+      liste.map((s, i) => h('div.sous', {},
+        champ('Nom', s, 'nom', { id: 'nom-' + s.id, maxlength: 60 }),
+        champ('Petit texte (facultatif)', s, 'texte', { id: 'texte-' + s.id }),
+        h('div.petits', {},
+          bouton('Monter', () => changer(() => deplacer(liste, i, i - 1)), '', { disabled: i === 0 }),
+          bouton('Descendre', () => changer(() => deplacer(liste, i, i + 1)), '', { disabled: i === liste.length - 1 }),
+          bouton('Supprimer', () => supprimerSous(t, s), 'rouge'))))),
+      h('div.actions', {}, bouton('Créer une sous-catégorie', () => nouvelleSous(t))));
   }
 
   function reglagesTheme(t) {
@@ -430,6 +479,7 @@
       champ('Nom du thème', t, 'nom', { id: 'nom-theme', class: 'gros', maxlength: 60 }, () => { nommerAdresse(t); sauver(); }),
       champ('Petit texte de présentation (facultatif)', t, 'texte', { id: 'texte-theme', multi: 2 }),
       palette(t),
+      reglagesSous(t),
       h('div.actions', {},
         bouton('Monter dans la liste', () => changer(() => deplacer(V.data.themes, i, i - 1)), 'bouton', { disabled: i === 0 }),
         bouton('Descendre', () => changer(() => deplacer(V.data.themes, i, i + 1)), 'bouton', { disabled: i === V.data.themes.length - 1 }),
@@ -466,8 +516,11 @@
           t ? reglagesTheme(t) : h('h1', { style: { 'margin-bottom': '18px' } }, rayon === 'aclasser' ? 'À classer' : 'Toutes les photos'),
           zoneDepot(t),
           h('div', { id: 'lot' }),
-          ids.length ? h('div.fiches', {}, ids.map(fiche))
-            : h('p.vide', {}, rayon === 'aclasser' ? 'Toutes les photos sont rangées dans un thème.' : 'Pas encore de photo ici. Un thème vide n’apparaît pas sur le site.'),
+          ...[ids.length && t?.sous?.length ? groupes(t, ids).filter(g => g.sous || g.ids.length).map(g => h('section', {},
+            h('h2', {}, h('span', { 'data-nom': g.sous?.id }, g.sous ? g.sous.nom || 'Sans nom' : 'Sans sous-catégorie'), h('small', {}, pluriel(g.ids.length, 'photo'))),
+            g.ids.length ? h('div.fiches', {}, g.ids.map(fiche)) : h('p.vide', { style: { padding: 0 } }, 'Pas encore de photo. Elle apparaîtra sur le site dès la première.')))
+          : ids.length ? h('div.fiches', {}, ids.map(fiche))
+            : h('p.vide', {}, rayon === 'aclasser' ? 'Toutes les photos sont rangées dans un thème.' : 'Pas encore de photo ici. Un thème vide n’apparaît pas sur le site.')].flat(),
         ]))));
     document.querySelector('.rayons').scrollLeft = glissement;
     barre();

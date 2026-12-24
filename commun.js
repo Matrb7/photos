@@ -44,6 +44,10 @@ const adresse = (id, petite) => {
 // Tailles d'affichage sur la page d'un thème. Sans choix, une photo est moyenne.
 const TAILLES = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
 const tailleDe = photo => TAILLES[photo.taille] ? photo.taille : 'moyenne';
+// Un thème peut avoir des sous-catégories : `sous` les liste, `dans` dit où va chaque photo.
+const sousDe = (theme, id) => theme.sous?.find(s => s.id === theme.dans?.[id]) || null;
+// Les photos d'un thème par groupe : d'abord celles sans sous-catégorie, puis chaque sous-catégorie.
+const groupes = (theme, ids) => [null, ...(theme.sous || [])].map(sous => ({ sous, ids: ids.filter(id => sousDe(theme, id) === sous) }));
 const ratio = photo => (photo.l / photo.h) || 1.5;
 const couleur = nom => PASTELS[nom] || PASTELS.Lavande;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;

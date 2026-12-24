@@ -56,15 +56,34 @@
 
   function pageTheme(t, themes) {
     document.body.style.setProperty('--fond', couleur(t.couleur));
-    const ids = photosDe(t);
+    const parties = groupes(t, photosDe(t)).filter(g => g.ids.length);
+    const mur = ids => h('div.mur', {}, ids.map(id => h('figure.' + tailleDe(V.data.photos[id]), { style: { '--r': ratio(V.data.photos[id]) } },
+      vignette(id, ids, t, tailleDe(V.data.photos[id]) === 'grande'), legende(V.data.photos[id]))));
+    const sections = parties.map(g => h('section', {},
+      g.sous ? h('h2', {}, g.sous.nom || 'Sans nom') : null,
+      g.sous?.texte ? h('p.texte', {}, g.sous.texte) : null,
+      mur(g.ids)));
+    // Un bouton par sous-catégorie, pour n'afficher qu'elle.
+    const filtres = parties.some(g => g.sous) && parties.length > 1 ? h('div.filtres', { role: 'group', 'aria-label': 'Sous-catégories' }) : null;
+    const filtrer = choix => {
+      sections.forEach((s, i) => { s.hidden = !!choix && parties[i].sous !== choix; });
+      [...filtres.children].forEach(b => b.setAttribute('aria-pressed', String(b.sous === choix)));
+    };
+    if (filtres) {
+      for (const s of [null, ...parties.map(g => g.sous).filter(Boolean)]) {
+        const b = h('button', { type: 'button', onclick: () => filtrer(s) }, s ? s.nom || 'Sans nom' : 'Tout');
+        b.sous = s;
+        filtres.append(b);
+      }
+      filtrer(null);
+    }
     const suivant = themes[(themes.indexOf(t) + 1) % themes.length];
     return [
       menu(themes, t),
       h('main.bande.theme', {},
         h('h1', {}, t.nom),
         t.texte ? h('p.texte', {}, t.texte) : null,
-        h('div.mur', {}, ids.map(id => h('figure.' + tailleDe(V.data.photos[id]), { style: { '--r': ratio(V.data.photos[id]) } },
-          vignette(id, ids, t, tailleDe(V.data.photos[id]) === 'grande'), legende(V.data.photos[id]))))),
+        filtres, sections),
       suivant !== t ? h('div.bande.suivant', {}, h('p', {}, 'Thème suivant'), h('a', { href: '#' + suivant.id }, suivant.nom)) : null,
       pied(),
     ].filter(Boolean);

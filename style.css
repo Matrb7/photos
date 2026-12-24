@@ -49,6 +49,13 @@ button{cursor:pointer}
 .mur .petite{--t:.55}
 .mur .grande{--t:1.9}
 .mur::after{content:"";flex:1000 1 0}
+[hidden]{display:none!important}
+.theme section+section{margin-top:clamp(40px,5vw,72px)}
+.theme h2{font-size:clamp(28px,3.4vw,42px);margin-top:36px}
+.theme h2+.mur,.theme h2+.texte+.mur{margin-top:20px}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.filtres button{min-height:44px;padding:4px 18px;border:1.5px solid var(--encre);border-radius:22px;background:none;overflow-wrap:anywhere}
+.filtres [aria-pressed=true]{background:var(--encre);color:#fff}
 .legende{padding-top:9px;line-height:1.35}
 .legende span{display:block;color:var(--doux);font-size:15px}
 .suivant{padding-top:0}
@@ -120,6 +127,12 @@ textarea{resize:vertical;line-height:1.4}
 .marque{position:absolute;right:8px;top:8px;background:var(--encre);color:#fff;border-radius:6px;padding:2px 8px;font-size:14px}
 .corps{padding:12px;display:grid;gap:9px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.barre-lot{display:flex;margin-bottom:18px}
+.sous{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px;align-items:end;padding:12px;background:#fff;border-radius:10px}
+.liste-sous{display:grid;gap:8px}
+.etabli h2{font-size:24px;margin:30px 0 14px}
+.etabli h2 small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--doux);margin-left:8px}
+.choix-sous{width:min(320px,100%);text-align:left}
 .puces{display:flex;flex-wrap:wrap;gap:6px}
 .puces button{min-height:36px;padding:2px 12px;border-radius:18px;border:1px solid #a9a6c0;background:#fff;font-size:15px;max-width:100%;overflow-wrap:anywhere}
 .puces [aria-pressed=true]{background:var(--c);border-color:var(--encre);font-weight:600}
@@ -142,6 +155,7 @@ textarea{resize:vertical;line-height:1.4}
  .plan{grid-template-columns:minmax(0,1fr)}
  .rayons{flex-direction:row;overflow-x:auto;padding:10px 12px;border:0;border-bottom:1px solid #d5d3e4}
  .rayons button{flex:none}
+ .sous{grid-template-columns:minmax(0,1fr)}
  .vue .legende{padding:0 58px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
