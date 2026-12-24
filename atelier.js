@@ -1,0 +1,521 @@
+// L'atelier : ajouter, classer, légender et publier les photos sans toucher au code.
+// Sur GitHub Pages, « Publier » enregistre dans le dépôt du site. Ailleurs, l'atelier est en mode essai.
+{
+  const GRANDE = 2000, PETITE = 900;       // plus grand côté, en pixels
+  const RESERVES = ['atelier', 'accueil', 'settings', 'sidebar', 'customize', 'upgrade', 'downloads'];
+  const enLigne = location.hostname.endsWith('.github.io');
+  const proprietaire = location.hostname.split('.')[0];
+  const depot = location.pathname.split('/').filter(p => p && !p.includes('.'))[0] || location.hostname;
+  const API = `https://api.github.com/repos/${proprietaire}/${depot}`;
+  const CLE = `atelier-cle-${depot}`;
+
+  let app, pret = false, rayon = 'site', occupe = '', message = null;
+  let base = null;                          // empreinte du site.json en ligne d'où part le brouillon
+  let modifie = false;
+  let passe = [];                           // états précédents, pour « Annuler »
+  let choisies = new Set();
+
+  /* ---------- Mémoire du navigateur ---------- */
+  const lireCle = () => { try { return localStorage.getItem(CLE); } catch { return null; } };
+  const ecrireCle = v => { try { v ? localStorage.setItem(CLE, v) : localStorage.removeItem(CLE); } catch {} };
+
+  let ouverture;
+  const ouvrirBase = () => ouverture ??= new Promise((ok, non) => {
+    const r = indexedDB.open('atelier-' + depot, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('b');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => non(r.error);
+  });
+  async function memoire(mode, action) {
+    const db = await ouvrirBase();
+    return new Promise((ok, non) => {
+      const tr = db.transaction('b', mode), r = action(tr.objectStore('b'));
+      tr.oncomplete = () => ok(r?.result);
+      tr.onerror = tr.onabort = () => non(tr.error);
+    });
+  }
+  const garderPhoto = (id, { grande, petite, envoi }) => memoire('readwrite', s => s.put({ grande, petite, envoi }, 'photo:' + id));
+
+  let minuterie;
+  function sauver() {
+    modifie = true;
+    clearTimeout(minuterie);
+    minuterie = setTimeout(() => memoire('readwrite', s => s.put({ data: V.data, base }, 'brouillon')).catch(() => {
+      dire('Ce navigateur ne garde pas le brouillon. Publie avant de fermer la page.', 'erreur');
+    }), 400);
+    barre();
+  }
+  async function reprendre() {
+    try {
+      const b = await memoire('readonly', s => s.get('brouillon'));
+      if (!b) return false;
+      const cles = await memoire('readonly', s => s.getAllKeys());
+      for (const c of cles.filter(c => c.startsWith('photo:'))) {
+        const im = await memoire('readonly', s => s.get(c));
+        V.images.set(c.slice(6), avecAdresses(im));
+      }
+      V.data = b.data; base = b.base; modifie = true;
+      return true;
+    } catch (e) { console.warn(e); return false; }
+  }
+  const oublier = () => { clearTimeout(minuterie); return memoire('readwrite', s => s.clear()).catch(() => {}); };
+  const avecAdresses = im => ({ ...im, urlGrande: URL.createObjectURL(im.grande), urlPetite: URL.createObjectURL(im.petite) });
+
+  /* ---------- Modifications ---------- */
+  const copie = () => JSON.stringify(V.data);
+  function changer(action) {
+    passe.push(copie());
+    if (passe.length > 50) passe.shift();
+    action();
+    sauver();
+    dessiner();
+  }
+  function annuler() {
+    if (!passe.length) return;
+    V.data = JSON.parse(passe.pop());
+    if (!['site', 'toutes', 'aclasser'].includes(rayon) && !themeActuel()) rayon = 'toutes';
+    choisies.clear();
+    sauver();
+    dessiner();
+  }
+  const themeActuel = () => V.data.themes.find(t => t.id === rayon);
+  const themesDe = id => V.data.themes.filter(t => t.photos.includes(id));
+  const listes = {
+    toutes: () => Object.keys(V.data.photos),
+    aclasser: () => Object.keys(V.data.photos).filter(id => !themesDe(id).length),
+  };
+  const visibles = () => listes[rayon]?.() || themeActuel()?.photos.filter(id => V.data.photos[id]) || [];
+
+  function retirer(t, id) {
+    t.photos = t.photos.filter(x => x !== id);
+    if (t.couverture === id) t.couverture = null;
+  }
+  function ajouter(t, id) { if (!t.photos.includes(id)) t.photos.push(id); }
+  function supprimer(ids) {
+    changer(() => ids.forEach(id => {
+      V.data.themes.forEach(t => retirer(t, id));
+      delete V.data.photos[id];
+      choisies.delete(id);
+    }));
+    dire(`${pluriel(ids.length, 'photo')} hors du site. Le bouton Annuler permet de revenir en arrière.`);
+  }
+  function deplacer(liste, de, vers) {
+    const [x] = liste.splice(de, 1);
+    liste.splice(vers, 0, x);
+  }
+  function nouveauTheme() {
+    const noms = Object.keys(PASTELS);
+    let id;
+    do id = 'theme-' + Math.random().toString(36).slice(2, 7); while (V.data.themes.some(t => t.id === id));
+    changer(() => {
+      V.data.themes.push({ id, nom: 'Nouveau thème', texte: '', couleur: noms[(V.data.themes.length + 1) % noms.length], couverture: null, photos: [] });
+      rayon = id;
+      choisies.clear();
+    });
+    const champ = document.getElementById('nom-theme');
+    champ.focus();
+    champ.select();
+  }
+  // Donne au thème une adresse lisible (#bretagne) d'après son premier vrai nom.
+  function nommerAdresse(t) {
+    if (!t.id.startsWith('theme-')) return;
+    const mot = t.nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!mot || mot.startsWith('nouveau-theme') || mot.startsWith('theme-') || mot.startsWith('comment-')) return;
+    let id = RESERVES.includes(mot) ? mot + '-photos' : mot, n = 2;
+    while (V.data.themes.some(x => x !== t && x.id === id)) id = `${mot}-${n++}`;
+    t.id = rayon = id;
+  }
+
+  /* ---------- Ajout de photos ---------- */
+  // La date de prise de vue, lue dans les premières données d'un JPEG.
+  async function datePrise(fichier) {
+    try {
+      const v = new DataView(await fichier.slice(0, 262144).arrayBuffer());
+      let o = 2;
+      if (v.getUint16(0) !== 0xffd8) return '';
+      while (v.getUint16(o) !== 0xffe1 || v.getUint32(o + 4) !== 0x45786966) {
+        if (v.getUint8(o) !== 0xff) return '';
+        o += 2 + v.getUint16(o + 2);
+      }
+      const t = o + 10, le = v.getUint16(t) === 0x4949;
+      const chercher = (ifd, tag) => {
+        for (let i = 0, n = v.getUint16(ifd, le); i < n; i++) {
+          const e = ifd + 2 + i * 12;
+          if (v.getUint16(e, le) === tag) return v.getUint32(e + 8, le);
+        }
+      };
+      const sous = chercher(t + v.getUint32(t + 4, le), 0x8769);
+      const ou = sous && chercher(t + sous, 0x9003);
+      if (!ou) return '';
+      let s = '';
+      for (let i = 0; i < 10; i++) s += String.fromCharCode(v.getUint8(t + ou + i));
+      const [a, m, j] = s.split(':').map(Number);
+      if (!(a > 1900 && m >= 1 && m <= 12 && j >= 1)) return '';
+      return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch { return ''; }
+  }
+  function reduire(img, cote, qualite) {
+    const k = Math.min(1, cote / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, c.width, c.height);
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(img, 0, 0, c.width, c.height);
+    return new Promise((ok, non) => c.toBlob(b => b ? ok({ blob: b, l: c.width, h: c.height }) : non(new Error('image')), 'image/jpeg', qualite));
+  }
+  // Redessiner l'image retire aussi les données cachées, dont la position GPS.
+  async function preparer(fichier) {
+    const url = URL.createObjectURL(fichier);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const g = await reduire(img, GRANDE, .86), p = await reduire(img, PETITE, .8);
+      return { grande: g.blob, petite: p.blob, l: g.l, h: g.h, date: await datePrise(fichier) };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function importer(fichiers) {
+    fichiers = [...fichiers].filter(f => !f.name.startsWith('.'));
+    if (!fichiers.length || occupe) return;
+    const cible = themeActuel()?.id, refusees = [];
+    let memoireOk = true, faites = 0;
+    passe.push(copie());
+    for (const [i, f] of fichiers.entries()) {
+      occupe = `Préparation de la photo ${i + 1} sur ${fichiers.length}…`;
+      barre();
+      try {
+        const im = await preparer(f);
+        const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        V.images.set(id, avecAdresses({ grande: im.grande, petite: im.petite }));
+        await garderPhoto(id, im).catch(() => { memoireOk = false; });
+        V.data.photos[id] = { legende: '', lieu: '', date: im.date, l: im.l, h: im.h };
+        const t = V.data.themes.find(t => t.id === cible);
+        if (t) ajouter(t, id);
+        faites++;
+      } catch (e) { console.warn(f.name, e); refusees.push(f.name); }
+    }
+    occupe = '';
+    if (faites) { if (!cible) rayon = 'aclasser'; sauver(); } else passe.pop();
+    message = null;
+    if (refusees.length) dire(`${pluriel(refusees.length, 'fichier')} impossible à lire : ${refusees.join(', ')}. Depuis Photos ou Aperçu sur le Mac, exporte en JPEG, puis ajoute à nouveau.`, 'erreur');
+    else if (!memoireOk) dire('Photos ajoutées, mais ce navigateur ne peut pas garder le brouillon. Publie avant de fermer la page.', 'erreur');
+    else dire(`${pluriel(faites, 'photo')} ajoutée${faites > 1 ? 's' : ''}. Tu peux maintenant écrire les légendes.`);
+  }
+
+  /* ---------- Publication sur GitHub ---------- */
+  class Souci extends Error {}
+  async function api(chemin, options = {}) {
+    let rep;
+    try {
+      rep = await fetch(API + chemin, {
+        ...options, cache: 'no-store',
+        headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + lireCle() },
+      });
+    } catch { throw new Souci('Pas de connexion à GitHub. Vérifie internet, puis réessaie.'); }
+    if (rep.ok) return rep.json();
+    const { message: m = '' } = await rep.json().catch(() => ({}));
+    if (rep.status === 401) throw new Souci('La clé n’est plus valable. Clique sur « Changer la clé » et colle une nouvelle clé.');
+    if (rep.status === 429 || /rate limit/i.test(m)) throw new Souci('GitHub demande une pause car beaucoup de photos ont été envoyées. Rien n’est perdu : reclique sur Publier dans une heure, l’envoi reprendra où il en était.');
+    if (rep.status === 403 || rep.status === 404) throw new Souci('La clé ne donne pas accès au site. Elle doit autoriser l’écriture (« Contents : Read and write ») sur le bon dépôt.');
+    throw new Souci(`GitHub a répondu : ${m || rep.status}`);
+  }
+  const envoyer = (chemin, corps, method = 'POST') => api(chemin, { method, body: JSON.stringify(corps) });
+  const en64 = blob => new Promise((ok, non) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result.split(',')[1]);
+    r.onerror = () => non(r.error);
+    r.readAsDataURL(blob);
+  });
+  async function lireEnLigne() {
+    const f = await api('/contents/data/site.json?ref=main');
+    const octets = Uint8Array.from(atob(f.content.replace(/\s/g, '')), c => c.charCodeAt(0));
+    return { sha: f.sha, data: JSON.parse(new TextDecoder().decode(octets)) };
+  }
+  const pause = ms => new Promise(ok => setTimeout(ok, ms));
+
+  async function publier() {
+    if (occupe) return;
+    if (!enLigne) return dire('Tout est prêt pour la publication. Ici c’est un essai : une fois le site en ligne, ce bouton mettra tes changements sur internet.');
+    message = null;
+    occupe = 'Publication…';
+    dessiner();
+    try {
+      const ici = JSON.parse(copie());
+      const tete = await api('/git/ref/heads/main');
+      const enligne = await lireEnLigne();
+      if (enligne.sha !== base) {
+        occupe = '';
+        return dire('Le site a été modifié depuis un autre ordinateur. Pour ne rien écraser, la publication est arrêtée.', 'erreur',
+          h('button.bouton', { type: 'button', onclick: repartir }, 'Abandonner mon brouillon et prendre la version en ligne'));
+      }
+      const commit = await api('/git/commits/' + tete.object.sha);
+      const arbre = [];
+      const nouvelles = Object.keys(ici.photos).filter(id => V.images.has(id) && !enligne.data.photos[id]);
+      for (const [i, id] of nouvelles.entries()) {
+        occupe = `Envoi de la photo ${i + 1} sur ${nouvelles.length}…`;
+        barre();
+        const im = V.images.get(id);
+        im.envoi ??= {};
+        for (const [taille, fin] of [['grande', ''], ['petite', '-s']]) {
+          if (!im.envoi[taille]) {
+            im.envoi[taille] = (await envoyer('/git/blobs', { content: await en64(im[taille]), encoding: 'base64' })).sha;
+            await garderPhoto(id, im).catch(() => {});
+            await pause(800); // GitHub limite le nombre d'envois par minute
+          }
+          arbre.push({ path: `photos/${id}${fin}.jpg`, mode: '100644', type: 'blob', sha: im.envoi[taille] });
+        }
+      }
+      for (const id of Object.keys(enligne.data.photos)) if (!ici.photos[id])
+        for (const fin of ['', '-s']) arbre.push({ path: `photos/${id}${fin}.jpg`, mode: '100644', type: 'blob', sha: null });
+      occupe = 'Dernière étape…';
+      barre();
+      const json = await envoyer('/git/blobs', { content: JSON.stringify(ici, null, 1), encoding: 'utf-8' });
+      arbre.push({ path: 'data/site.json', mode: '100644', type: 'blob', sha: json.sha });
+      const nouvelArbre = await envoyer('/git/trees', { base_tree: commit.tree.sha, tree: arbre });
+      const nouveau = await envoyer('/git/commits', { message: 'Mise à jour des photos depuis l’atelier', tree: nouvelArbre.sha, parents: [tete.object.sha] });
+      await envoyer('/git/refs/heads/main', { sha: nouveau.sha }, 'PATCH');
+      base = json.sha;
+      occupe = '';
+      if (copie() === JSON.stringify(ici)) { await oublier(); modifie = false; } else sauver();
+      passe = [];
+      dire('C’est publié. Le site se met à jour en ligne d’ici une à deux minutes.');
+    } catch (e) {
+      console.error(e);
+      occupe = '';
+      dire(e instanceof Souci ? e.message : 'La publication n’a pas abouti. Ton travail est gardé ici, réessaie dans un instant.', 'erreur');
+    }
+  }
+  async function repartir() {
+    try {
+      if (enLigne) { const l = await lireEnLigne(); V.data = l.data; base = l.sha; }
+      else V.data = await (await fetch('data/site.json')).json();
+    } catch (e) { return dire(e instanceof Souci ? e.message : 'La version de départ n’a pas pu être chargée.', 'erreur'); }
+    await oublier();
+    V.images.clear();
+    passe = []; choisies.clear(); modifie = false; rayon = 'site'; message = null;
+    dessiner();
+  }
+
+  /* ---------- Affichage ---------- */
+  function dire(texte, genre, action) {
+    message = { texte, genre, action };
+    dessiner();
+  }
+  const bouton = (texte, onclick, classe = 'bouton', props = {}) => h('button' + (classe ? '.' + classe : ''), { type: 'button', onclick, ...props }, texte);
+
+  // Champ relié à une donnée : la frappe est gardée tout de suite, « Annuler » revient à l'état d'avant.
+  function champ(etiquette, objet, cle, props = {}, apres) {
+    const { multi, ...reste } = props;
+    let avant;
+    return h('label', {}, etiquette, h(multi ? 'textarea' : 'input', {
+      value: objet[cle] || '', rows: multi, ...reste,
+      onfocus: () => { avant = copie(); },
+      oninput: e => {
+        objet[cle] = e.target.value;
+        if (cle === 'nom') document.querySelector('.rayons [aria-current] span').textContent = objet.nom || 'Sans nom';
+        sauver();
+      },
+      onchange: () => { if (avant && avant !== copie()) { passe.push(avant); avant = copie(); } apres?.(); barre(); },
+    }));
+  }
+  function palette(objet) {
+    return h('div.groupe', {}, 'Couleur de fond', h('div.couleurs', {}, Object.entries(PASTELS).map(([nom, c]) =>
+      h('button', { type: 'button', title: nom, 'aria-label': nom, 'aria-pressed': String(objet.couleur === nom), style: { background: c }, onclick: () => changer(() => { objet.couleur = nom; }) }))));
+  }
+
+  // La barre est mise à jour sur place : la recréer pendant un clic ferait perdre ce clic.
+  function creerBarre() {
+    return h('div.outils', {},
+      h('strong', {}, 'Atelier'),
+      h('span.etat', { id: 'etat', role: 'status' }),
+      bouton('Annuler', annuler, 'bouton', { id: 'annuler' }),
+      h('a.bouton', { href: '#accueil' }, 'Voir le site'),
+      bouton('Publier', publier, 'bouton.plein', { id: 'publier' }));
+  }
+  function barre() {
+    const etat = document.getElementById('etat');
+    if (!etat) return;
+    etat.textContent = occupe || (enLigne ? (modifie ? 'Changements pas encore publiés' : 'Tout est publié') : 'Mode essai, rien n’est mis en ligne');
+    document.getElementById('annuler').disabled = !passe.length || !!occupe;
+    document.getElementById('publier').disabled = !!occupe || (enLigne && !modifie);
+  }
+
+  function rayons() {
+    const item = (id, nom, n, c, t) => h('button', {
+      type: 'button', 'aria-current': rayon === id ? 'true' : null,
+      onclick: () => { rayon = t ? t.id : id; choisies.clear(); message = null; dessiner(); scrollTo(0, 0); },
+    }, c ? h('i', { style: { background: c } }) : null, h('span', {}, nom), n == null ? null : h('small', {}, String(n)));
+    return h('nav.rayons', { 'aria-label': 'Rayons' },
+      item('site', 'Titre et textes'),
+      item('toutes', 'Toutes les photos', listes.toutes().length),
+      item('aclasser', 'À classer', listes.aclasser().length),
+      V.data.themes.map(t => item(t.id, t.nom || 'Sans nom', t.photos.length, couleur(t.couleur), t)),
+      h('button.nouveau', { type: 'button', onclick: nouveauTheme }, 'Créer un thème'));
+  }
+
+  function fiche(id, i, ids) {
+    const p = V.data.photos[id], t = themeActuel();
+    const el = h('article.fiche', {},
+      h('div.image', {},
+        h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy', draggable: t ? 'true' : 'false' }),
+        h('label.coche', {}, h('input', { type: 'checkbox', 'aria-label': 'Choisir cette photo', checked: choisies.has(id), onchange: e => { e.target.checked ? choisies.add(id) : choisies.delete(id); lot(); } })),
+        t && t.couverture === id ? h('span.marque', {}, 'Couverture') : null),
+      h('div.corps', {},
+        champ('Légende', p, 'legende', { id: `legende-${id}` }),
+        h('div.duo', {}, champ('Lieu', p, 'lieu', { id: `lieu-${id}` }), champ('Date', p, 'date', { id: `date-${id}` })),
+        V.data.themes.length ? h('div.groupe', {}, 'Thèmes', h('div.puces', {}, V.data.themes.map(x => {
+          const dedans = x.photos.includes(id);
+          return h('button', { type: 'button', 'aria-pressed': String(dedans), style: { '--c': couleur(x.couleur) }, onclick: () => changer(() => dedans ? retirer(x, id) : ajouter(x, id)) }, x.nom || 'Sans nom');
+        }))) : null,
+        h('div.petits', {},
+          t ? bouton('Avant', () => changer(() => deplacer(t.photos, i, i - 1)), '', { disabled: i === 0 }) : null,
+          t ? bouton('Après', () => changer(() => deplacer(t.photos, i, i + 1)), '', { disabled: i === ids.length - 1 }) : null,
+          t && t.couverture !== id ? bouton('Mettre en couverture', () => changer(() => { t.couverture = id; }), '') : null,
+          bouton('Supprimer', () => supprimer([id]), 'rouge'))));
+    if (t) {
+      el.querySelector('img').addEventListener('dragstart', e => { e.dataTransfer.setData('application/x-photo', id); e.dataTransfer.effectAllowed = 'move'; });
+      const interne = e => e.dataTransfer.types.includes('application/x-photo');
+      el.addEventListener('dragover', e => { if (interne(e)) { e.preventDefault(); el.classList.add('cible'); } });
+      el.addEventListener('dragleave', () => el.classList.remove('cible'));
+      el.addEventListener('drop', e => {
+        if (!interne(e)) return;
+        e.preventDefault();
+        el.classList.remove('cible');
+        const de = t.photos.indexOf(e.dataTransfer.getData('application/x-photo')), vers = t.photos.indexOf(id);
+        if (de >= 0 && de !== vers) changer(() => deplacer(t.photos, de, vers));
+      });
+    }
+    return el;
+  }
+
+  function lot() {
+    const zone = document.getElementById('lot');
+    if (!zone) return;
+    if (!choisies.size) return zone.replaceChildren();
+    const ids = [...choisies], t = themeActuel();
+    zone.replaceChildren(h('div.lot', {},
+      h('strong', {}, `${pluriel(ids.length, 'photo')} choisie${ids.length > 1 ? 's' : ''}`),
+      V.data.themes.length ? h('select', { id: 'ranger', 'aria-label': 'Ranger dans un thème', onchange: e => {
+        const vers = V.data.themes.find(x => x.id === e.target.value);
+        changer(() => { ids.forEach(id => ajouter(vers, id)); choisies.clear(); });
+      } }, h('option', { value: '' }, 'Ranger dans…'), V.data.themes.map(x => h('option', { value: x.id }, x.nom))) : null,
+      t ? bouton('Retirer de ce thème', () => changer(() => { ids.forEach(id => retirer(t, id)); choisies.clear(); })) : null,
+      bouton('Supprimer', () => supprimer(ids), 'bouton.rouge'),
+      bouton('Tout décocher', () => { choisies.clear(); dessiner(); })));
+  }
+
+  function zoneDepot(t) {
+    const entree = h('input', { type: 'file', id: 'fichiers', accept: 'image/*,.heic,.heif', multiple: true, onchange: e => importer(e.target.files) });
+    const zone = h('div.depot', {},
+      h('strong', {}, t ? 'Glisse des photos ici pour les ajouter à ce thème' : 'Glisse des photos ici'),
+      bouton('Choisir des photos sur l’ordinateur', () => entree.click(), 'bouton.plein'), entree,
+      h('p', {}, 'Elles sont allégées toutes seules et la position GPS est retirée. Les originaux ne bougent pas du Mac.'));
+    zone.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); zone.classList.add('dessus'); } });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dessus'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dessus'); importer(e.dataTransfer.files); });
+    return zone;
+  }
+
+  function reglagesTheme(t) {
+    const i = V.data.themes.indexOf(t);
+    return h('div.champs', {},
+      champ('Nom du thème', t, 'nom', { id: 'nom-theme', class: 'gros', maxlength: 60 }, () => { nommerAdresse(t); sauver(); }),
+      champ('Petit texte de présentation (facultatif)', t, 'texte', { id: 'texte-theme', multi: 2 }),
+      palette(t),
+      h('div.actions', {},
+        bouton('Monter dans la liste', () => changer(() => deplacer(V.data.themes, i, i - 1)), 'bouton', { disabled: i === 0 }),
+        bouton('Descendre', () => changer(() => deplacer(V.data.themes, i, i + 1)), 'bouton', { disabled: i === V.data.themes.length - 1 }),
+        bouton('Supprimer le thème', () => {
+          changer(() => { V.data.themes.splice(i, 1); rayon = 'toutes'; });
+          dire(`Le thème « ${t.nom} » est supprimé. Ses photos sont toujours là.`);
+        }, 'bouton.rouge')));
+  }
+
+  function reglagesSite() {
+    return [
+      h('h1', {}, 'Titre et textes'),
+      h('div.champs', { style: { 'margin-top': '18px' } },
+        champ('Titre du site', V.data, 'titre', { id: 'titre-site', class: 'gros', maxlength: 80 }),
+        champ('Phrase d’accueil', V.data, 'sousTitre', { id: 'sous-titre', multi: 2 }),
+        champ('Texte en bas de page (contact, droits…)', V.data, 'apropos', { id: 'apropos', multi: 3 }),
+        palette(V.data),
+        h('div.actions', {},
+          modifie ? bouton(enLigne ? 'Abandonner mes changements' : 'Remettre les exemples', repartir, 'bouton.rouge') : null,
+          enLigne ? bouton('Changer la clé', () => { ecrireCle(null); pret = false; V.atelier(app); }) : null)),
+    ];
+  }
+
+  function dessiner() {
+    if (location.hash !== '#atelier') return;
+    const t = themeActuel(), ids = visibles(), haut = scrollY;
+    const glissement = document.querySelector('.rayons')?.scrollLeft || 0;
+    app.className = 'atelier';
+    app.replaceChildren(
+      creerBarre(),
+      h('div.plan', {}, rayons(), h('main.etabli', {},
+        message ? h('div.message' + (message.genre ? '.erreur' : ''), { role: 'status' }, h('p', {}, message.texte), message.action ? h('div.actions', {}, message.action) : null) : null,
+        ...(rayon === 'site' ? reglagesSite() : [
+          t ? reglagesTheme(t) : h('h1', { style: { 'margin-bottom': '18px' } }, rayon === 'aclasser' ? 'À classer' : 'Toutes les photos'),
+          zoneDepot(t),
+          h('div', { id: 'lot' }),
+          ids.length ? h('div.fiches', {}, ids.map(fiche))
+            : h('p.vide', {}, rayon === 'aclasser' ? 'Toutes les photos sont rangées dans un thème.' : 'Pas encore de photo ici. Un thème vide n’apparaît pas sur le site.'),
+        ]))));
+    document.querySelector('.rayons').scrollLeft = glissement;
+    barre();
+    lot();
+    scrollTo({ top: haut, behavior: 'instant' });
+  }
+
+  function demanderCle() {
+    const lien = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({
+      name: 'Atelier photo', target_name: proprietaire, contents: 'write', expires_in: 'none',
+    });
+    const erreur = h('p.rouge', { role: 'alert' });
+    const saisie = h('input', { id: 'cle', type: 'password', autocomplete: 'off', required: true });
+    app.className = 'atelier';
+    app.replaceChildren(h('form.cle', { onsubmit: async e => {
+      e.preventDefault();
+      ecrireCle(saisie.value.trim());
+      erreur.textContent = '';
+      try { await lireEnLigne(); V.atelier(app); }
+      catch (x) { ecrireCle(null); erreur.textContent = x instanceof Souci ? x.message : 'Cette clé n’a pas fonctionné.'; }
+    } },
+      h('h1', {}, 'Ouvrir l’atelier'),
+      h('p', {}, 'Une clé prouve à GitHub que tu as le droit de modifier le site. Elle se colle une seule fois, puis ce navigateur s’en souvient.'),
+      h('ol', {},
+        h('li', {}, 'Ouvre ', h('a', { href: lien, target: '_blank', rel: 'noopener' }, 'la page de création de clé'), '.'),
+        h('li', {}, `Dans « Repository access », choisis « Only select repositories », puis « ${depot} ».`),
+        h('li', {}, 'Vérifie que « Contents » est sur « Read and write », puis crée la clé et copie-la.')),
+      h('label', {}, 'Clé', saisie), erreur,
+      h('div.actions', {}, h('button.bouton.plein', { type: 'submit' }, 'Entrer'), h('a.bouton', { href: '#accueil' }, 'Retour au site')),
+      h('p', {}, 'Ne partage jamais cette clé et ne la colle que sur ton propre ordinateur.')));
+  }
+
+  V.atelier = async racine => {
+    app = racine;
+    document.title = 'Atelier · ' + V.data.titre;
+    document.body.style.setProperty('--fond', '#f1f0f8');
+    if (enLigne && !lireCle()) return demanderCle();
+    if (!pret) {
+      app.className = 'atelier';
+      app.replaceChildren(h('p.attente', {}, 'Ouverture de l’atelier…'));
+      const brouillon = await reprendre();
+      if (enLigne && !brouillon) {
+        try { const l = await lireEnLigne(); V.data = l.data; base = l.sha; }
+        catch (e) { return app.replaceChildren(h('div.cle', {}, h('p', {}, e instanceof Souci ? e.message : 'L’atelier n’a pas pu s’ouvrir.'),
+          h('div.actions', {}, bouton('Réessayer', () => V.atelier(app)), bouton('Changer la clé', () => { ecrireCle(null); demanderCle(); })))); }
+      }
+      pret = true;
+      V.apercu = true;
+    }
+    dessiner();
+  };
+
+  addEventListener('beforeunload', e => { if (occupe) e.preventDefault(); });
+  // Une photo lâchée à côté de la zone prévue ne doit pas remplacer la page.
+  for (const n of ['dragover', 'drop']) addEventListener(n, e => { if (location.hash === '#atelier' && e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+}

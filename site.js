@@ -1,0 +1,129 @@
+// Le site public : accueil, pages de thème, photo en plein écran.
+{
+  const app = document.getElementById('app');
+  const boite = document.getElementById('visionneuse');
+
+  const texteAlt = p => [p.legende, p.lieu].filter(Boolean).join(', ') || 'Photo';
+  const lieuDate = p => [p.lieu, p.date].filter(Boolean).join(', ');
+  const photosDe = t => t.photos.filter(id => V.data.photos[id]);
+
+  function legende(p) {
+    if (!p.legende && !lieuDate(p)) return null;
+    return h('figcaption.legende', {}, p.legende || null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null);
+  }
+
+  function vignette(id, ids, theme, grande) {
+    const p = V.data.photos[id];
+    return h('button.photo', { type: 'button', style: { '--r': ratio(p) }, onclick: () => ouvrir(ids, ids.indexOf(id), theme) },
+      h('img', { src: adresse(id, !grande), alt: texteAlt(p), loading: grande ? null : 'lazy', decoding: 'async' }));
+  }
+
+  function menu(themes, actuel) {
+    return h('nav.menu', { 'aria-label': 'Thèmes' },
+      h('a.nom', { href: '#accueil' }, V.data.titre),
+      themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom)));
+  }
+
+  function pied() {
+    return h('footer.pied', {},
+      h('p', {}, V.data.apropos || ''),
+      h('a', { href: '#atelier' }, 'Atelier'));
+  }
+
+  function accueil(themes) {
+    document.body.style.setProperty('--fond', couleur(V.data.couleur));
+    const premier = themes[0];
+    const une = premier && (photosDe(premier).includes(premier.couverture) ? premier.couverture : photosDe(premier)[0]);
+    return [
+      menu(themes),
+      h('header.bande.tete', { style: { 'max-width': '1400px', 'margin-inline': 'auto' } },
+        h('div', {}, h('h1', {}, V.data.titre), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null),
+        une ? vignette(une, photosDe(premier), premier, true) : h('p.vide', {}, 'Les premières photos arrivent bientôt.')),
+      ...themes.map(t => {
+        const ids = photosDe(t);
+        // La couverture d'abord ; sur le premier thème elle est déjà en grand au-dessus.
+        const choix = [...new Set([t.couverture, ...ids])].filter(id => ids.includes(id) && (id !== une || ids.length < 3));
+        return h('section.bande', { style: { background: couleur(t.couleur) } },
+          h('div.titre-theme', {},
+            h('h2', {}, h('a', { href: '#' + t.id }, t.nom)),
+            h('p', {}, t.texte || ''),
+            h('a.lien', { href: '#' + t.id }, ids.length > 1 ? `Voir les ${ids.length} photos` : 'Voir la photo')),
+          h('div.rangee', {}, choix.slice(0, 3).map(id => vignette(id, ids, t))));
+      }),
+      pied(),
+    ];
+  }
+
+  function pageTheme(t, themes) {
+    document.body.style.setProperty('--fond', couleur(t.couleur));
+    const ids = photosDe(t);
+    const suivant = themes[(themes.indexOf(t) + 1) % themes.length];
+    return [
+      menu(themes, t),
+      h('main.bande.theme', {},
+        h('h1', {}, t.nom),
+        t.texte ? h('p.texte', {}, t.texte) : null,
+        h('div.mur', {}, ids.map(id => h('figure', { style: { '--r': ratio(V.data.photos[id]) } },
+          vignette(id, ids, t), legende(V.data.photos[id]))))),
+      suivant !== t ? h('div.bande.suivant', {}, h('p', {}, 'Thème suivant'), h('a', { href: '#' + suivant.id }, suivant.nom)) : null,
+      pied(),
+    ].filter(Boolean);
+  }
+
+  function ouvrir(ids, depart, theme) {
+    const fluide = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    const vues = ids.map(id => {
+      const p = V.data.photos[id];
+      return h('figure.vue', { style: { margin: 0 } },
+        h('img', { src: adresse(id), alt: texteAlt(p), loading: 'lazy' }), legende(p) || h('figcaption.legende'));
+    });
+    const defile = h('div.defile', { tabindex: '0' }, vues);
+    const position = () => Math.round(defile.scrollLeft / defile.clientWidth);
+    const aller = pas => {
+      const n = Math.max(0, Math.min(vues.length - 1, position() + pas));
+      defile.scrollTo({ left: n * defile.clientWidth, behavior: fluide });
+    };
+    boite.style.setProperty('--fond', couleur(theme.couleur));
+    boite.replaceChildren(defile,
+      h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', onclick: () => boite.close() }, icone('M5 5l14 14M19 5L5 19')),
+      ...(vues.length > 1 ? [
+        h('button.rond.avant', { type: 'button', 'aria-label': 'Photo précédente', onclick: () => aller(-1) }, icone('M15 4l-8 8 8 8')),
+        h('button.rond.apres', { type: 'button', 'aria-label': 'Photo suivante', onclick: () => aller(1) }, icone('M9 4l8 8-8 8'))] : []));
+    boite.onkeydown = e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); aller(e.key === 'ArrowRight' ? 1 : -1); }
+    };
+    boite.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    defile.scrollTo({ left: depart * defile.clientWidth, behavior: 'instant' });
+    defile.focus({ preventScroll: true });
+  }
+  boite.addEventListener('close', () => { boite.replaceChildren(); document.documentElement.style.overflow = ''; });
+
+  V.afficher = () => {
+    const ancre = location.hash.slice(1);
+    if (boite.open) boite.close();
+    if (ancre === 'atelier') return V.atelier(app);
+    // Un thème sans photo n'apparaît pas sur le site.
+    const themes = V.data.themes.filter(t => photosDe(t).length);
+    const theme = themes.find(t => t.id === ancre);
+    document.title = theme ? `${theme.nom} · ${V.data.titre}` : V.data.titre;
+    app.className = '';
+    app.replaceChildren(
+      ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
+      ...(theme ? pageTheme(theme, themes) : accueil(themes)));
+    scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  addEventListener('hashchange', () => V.data && V.afficher());
+  addEventListener('DOMContentLoaded', async () => {
+    try {
+      const rep = await fetch('data/site.json', { cache: 'no-cache' });
+      if (!rep.ok) throw new Error(rep.status);
+      V.data = await rep.json();
+      V.afficher();
+    } catch (e) {
+      console.error(e);
+      app.replaceChildren(h('p.attente', {}, 'Les photos n’ont pas pu être chargées. Recharge la page dans un instant.'));
+    }
+  });
+}

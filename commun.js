@@ -1,0 +1,46 @@
+// Ce que le site et l'atelier partagent : les données, les couleurs, quelques outils.
+const PASTELS = {
+  Lavande: '#dcd9f1', Rose: '#f6d7da', Pêche: '#fbdcc6', Citron: '#f7ebb4',
+  Menthe: '#cde8d6', Ciel: '#cbe2f2', Lilas: '#ecd5ec', Sable: '#eae0d1',
+};
+
+const V = {
+  data: null,        // contenu de data/site.json
+  images: new Map(), // photos ajoutées dans l'atelier, pas encore publiées
+  apercu: false,     // vrai quand on regarde le site depuis l'atelier
+};
+
+// Crée un élément. Les textes passent toujours par des nœuds texte, jamais par du HTML.
+function h(type, props = {}, ...enfants) {
+  const [balise, ...classes] = type.split('.');
+  const el = document.createElement(balise || 'div');
+  if (classes.length) el.className = classes.join(' ');
+  for (const [cle, val] of Object.entries(props)) {
+    if (val == null || val === false) continue;
+    if (cle.startsWith('on')) el.addEventListener(cle.slice(2), val);
+    else if (cle === 'style') for (const [n, v] of Object.entries(val)) el.style.setProperty(n, v);
+    else if (cle === 'value' || cle === 'checked') el[cle] = val;
+    else el.setAttribute(cle, val === true ? '' : val);
+  }
+  el.append(...enfants.flat().filter(e => e != null && e !== false));
+  return el;
+}
+
+function icone(trace) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(svg.namespaceURI, 'path');
+  p.setAttribute('d', trace);
+  svg.append(p);
+  return svg;
+}
+
+const adresse = (id, petite) => {
+  const locale = V.images.get(id);
+  if (locale) return petite ? locale.urlPetite : locale.urlGrande;
+  return `photos/${encodeURIComponent(id)}${petite ? '-s' : ''}.jpg`;
+};
+const ratio = photo => (photo.l / photo.h) || 1.5;
+const couleur = nom => PASTELS[nom] || PASTELS.Lavande;
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;

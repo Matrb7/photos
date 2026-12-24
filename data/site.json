@@ -1,0 +1,153 @@
+{
+ "titre": "Les photos de Véro",
+ "sousTitre": "Paris, la Bretagne, des vélos qui filent, des façades et des reflets.",
+ "apropos": "Images et légendes provisoires, en attendant les vraies photos.",
+ "couleur": "Lavande",
+ "themes": [
+  {
+   "id": "paris",
+   "nom": "Paris",
+   "texte": "Les toits, la Seine et la lumière du soir.",
+   "couleur": "Pêche",
+   "couverture": "exemple-toits",
+   "photos": [
+    "exemple-toits",
+    "exemple-pont",
+    "exemple-velo2"
+   ]
+  },
+  {
+   "id": "bretagne",
+   "nom": "Bretagne",
+   "texte": "Le vent, les phares et la marée basse.",
+   "couleur": "Ciel",
+   "couverture": "exemple-phare",
+   "photos": [
+    "exemple-phare",
+    "exemple-maree"
+   ]
+  },
+  {
+   "id": "velos-en-mouvement",
+   "nom": "Vélos en mouvement",
+   "texte": "Des passages trop rapides pour être nets.",
+   "couleur": "Citron",
+   "couverture": "exemple-velo1",
+   "photos": [
+    "exemple-velo1",
+    "exemple-velo2",
+    "exemple-velo3"
+   ]
+  },
+  {
+   "id": "batiments-modernes",
+   "nom": "Bâtiments modernes",
+   "texte": "Des lignes, des angles et des façades.",
+   "couleur": "Rose",
+   "couverture": "exemple-courbes",
+   "photos": [
+    "exemple-courbes",
+    "exemple-tour",
+    "exemple-facade"
+   ]
+  },
+  {
+   "id": "reflets",
+   "nom": "Reflets",
+   "texte": "La ville à l’envers, dans l’eau et dans les vitres.",
+   "couleur": "Menthe",
+   "couverture": "exemple-flaque",
+   "photos": [
+    "exemple-flaque",
+    "exemple-vitrine",
+    "exemple-tour"
+   ]
+  }
+ ],
+ "photos": {
+  "exemple-toits": {
+   "legende": "Les toits au couchant",
+   "lieu": "Paris",
+   "date": "",
+   "l": 1500,
+   "h": 1000
+  },
+  "exemple-pont": {
+   "legende": "Un pont, tôt le matin",
+   "lieu": "Paris",
+   "date": "",
+   "l": 1000,
+   "h": 1300
+  },
+  "exemple-phare": {
+   "legende": "Le phare un jour de vent",
+   "lieu": "Bretagne",
+   "date": "",
+   "l": 1500,
+   "h": 1000
+  },
+  "exemple-maree": {
+   "legende": "Marée basse",
+   "lieu": "Bretagne",
+   "date": "",
+   "l": 1500,
+   "h": 1000
+  },
+  "exemple-velo1": {
+   "legende": "Casque rouge",
+   "lieu": "Paris",
+   "date": "",
+   "l": 1500,
+   "h": 1000
+  },
+  "exemple-velo2": {
+   "legende": "La nuit, boulevard",
+   "lieu": "Paris",
+   "date": "",
+   "l": 1500,
+   "h": 850
+  },
+  "exemple-velo3": {
+   "legende": "Au bord du parc",
+   "lieu": "Paris",
+   "date": "",
+   "l": 1000,
+   "h": 1250
+  },
+  "exemple-courbes": {
+   "legende": "Balcons",
+   "lieu": "",
+   "date": "",
+   "l": 1500,
+   "h": 1000
+  },
+  "exemple-tour": {
+   "legende": "Façade de verre",
+   "lieu": "",
+   "date": "",
+   "l": 1000,
+   "h": 1350
+  },
+  "exemple-facade": {
+   "legende": "L’angle",
+   "lieu": "",
+   "date": "",
+   "l": 1200,
+   "h": 1200
+  },
+  "exemple-flaque": {
+   "legende": "La ville dans une flaque",
+   "lieu": "Paris",
+   "date": "",
+   "l": 1500,
+   "h": 1000
+  },
+  "exemple-vitrine": {
+   "legende": "Immeuble dans l’immeuble",
+   "lieu": "",
+   "date": "",
+   "l": 1000,
+   "h": 1250
+  }
+ }
+}
