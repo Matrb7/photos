@@ -24,7 +24,9 @@
   function menu(themes, actuel) {
     return h('nav.menu', { 'aria-label': 'Thèmes' },
       h('a.nom', { href: '#accueil' }, V.data.titre),
-      themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom)));
+      themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom)),
+      // Pour ceux qui gèrent le site : visible seulement là où la clé est enregistrée.
+      V.gere() && !V.apercu ? h('a.vers-atelier', { href: '#atelier' }, 'Atelier') : null);
   }
 
   function pied() {
@@ -173,7 +175,11 @@
       scrollTo({ top: hauteur, behavior: 'instant' });
     };
 
-    boite.style.setProperty('--fond', couleur(theme.couleur));
+    // Fond fondu : la couleur du thème en version profonde, plus claire derrière la photo que sur les bords.
+    const teinte = nuance(couleur(theme.couleur));
+    boite.style.setProperty('--centre', `hsl(${teinte}, 19%, 36%)`);
+    boite.style.setProperty('--bord', `hsl(${teinte}, 22%, 10%)`);
+    boite.style.setProperty('--clair', couleur(theme.couleur));
     boite.replaceChildren(cadre, infos, croix, ...(ids.length > 1 ? [avant, apres] : []));
     montrer();
     boite.hidden = false;
@@ -201,7 +207,7 @@
     document.title = theme ? `${theme.nom} · ${V.data.titre}` : V.data.titre;
     app.className = '';
     app.replaceChildren(
-      ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
+      ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)));
     scrollTo({ top: 0, behavior: 'instant' });
   };

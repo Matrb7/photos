@@ -19,6 +19,7 @@
 
   /* ---------- Mémoire du navigateur ---------- */
   const lireCle = () => { try { return localStorage.getItem(CLE); } catch { return null; } };
+  V.gere = () => enLigne && !!lireCle();
   const ecrireCle = v => { try { v ? localStorage.setItem(CLE, v) : localStorage.removeItem(CLE); } catch {} };
 
   let ouverture;
