@@ -24,7 +24,8 @@
    "couverture": "exemple-phare",
    "photos": [
     "exemple-phare",
-    "exemple-maree"
+    "exemple-maree",
+    "pmy24ea2nwzk"
    ]
   },
   {
@@ -148,6 +149,13 @@
    "date": "",
    "l": 1000,
    "h": 1250
+  },
+  "pmy24ea2nwzk": {
+   "legende": "Heure dorée",
+   "lieu": "LE PORT",
+   "date": "22 juillet 2026",
+   "l": 2000,
+   "h": 1438
   }
  }
 }
