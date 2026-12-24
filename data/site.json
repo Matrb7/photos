@@ -25,7 +25,8 @@
    "photos": [
     "exemple-phare",
     "pmy24ea2nwzk",
-    "exemple-maree"
+    "exemple-maree",
+    "pmy24x3k2rvh"
    ]
   },
   {
@@ -166,6 +167,13 @@
    "l": 2000,
    "h": 1438,
    "taille": "grande"
+  },
+  "pmy24x3k2rvh": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1337,
+   "h": 2000
   }
  }
 }
