@@ -12,9 +12,12 @@
     return h('figcaption.legende', {}, p.legende || null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null);
   }
 
-  function vignette(id, ids, theme, grande, immediate) {
+  // Toutes les photos du thème, dans l'ordre où la page les montre.
+  const ordreDe = t => groupes(t, photosDe(t)).flatMap(g => g.ids);
+
+  function vignette(id, theme, grande, immediate) {
     const p = V.data.photos[id];
-    return h('button.photo', { type: 'button', style: { '--r': ratio(p) }, onclick: () => ouvrir(ids, ids.indexOf(id), theme) },
+    return h('button.photo', { type: 'button', style: { '--r': ratio(p) }, onclick: () => ouvrir(ordreDe(theme), id, theme) },
       h('img', { src: adresse(id, !grande), alt: texteAlt(p), loading: immediate ? null : 'lazy', decoding: 'async' }));
   }
 
@@ -38,7 +41,7 @@
       menu(themes),
       h('header.bande.tete', { style: { 'max-width': '1400px', 'margin-inline': 'auto' } },
         h('div', {}, h('h1', {}, V.data.titre), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null),
-        une ? vignette(une, photosDe(premier), premier, true, true) : h('p.vide', {}, 'Les premières photos arrivent bientôt.')),
+        une ? vignette(une, premier, true, true) : h('p.vide', {}, 'Les premières photos arrivent bientôt.')),
       ...themes.map(t => {
         const ids = photosDe(t);
         // La couverture d'abord ; sur le premier thème elle est déjà en grand au-dessus.
@@ -48,7 +51,7 @@
             h('h2', {}, h('a', { href: '#' + t.id }, t.nom)),
             h('p', {}, t.texte || ''),
             h('a.lien', { href: '#' + t.id }, ids.length > 1 ? `Voir les ${ids.length} photos` : 'Voir la photo')),
-          h('div.rangee', {}, choix.slice(0, 3).map(id => vignette(id, ids, t))));
+          h('div.rangee', {}, choix.slice(0, 3).map(id => vignette(id, t))));
       }),
       pied(),
     ];
@@ -58,7 +61,7 @@
     document.body.style.setProperty('--fond', couleur(t.couleur));
     const parties = groupes(t, photosDe(t)).filter(g => g.ids.length);
     const mur = ids => h('div.mur', {}, ids.map(id => h('figure.' + tailleDe(V.data.photos[id]), { style: { '--r': ratio(V.data.photos[id]) } },
-      vignette(id, ids, t, tailleDe(V.data.photos[id]) === 'grande'), legende(V.data.photos[id]))));
+      vignette(id, t, tailleDe(V.data.photos[id]) === 'grande'), legende(V.data.photos[id]))));
     const sections = parties.map(g => h('section', {},
       g.sous ? h('h2', {}, g.sous.nom || 'Sans nom') : null,
       g.sous?.texte ? h('p.texte', {}, g.sous.texte) : null,
@@ -89,34 +92,72 @@
     ].filter(Boolean);
   }
 
-  function ouvrir(ids, depart, theme) {
-    const fluide = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    const vues = ids.map(id => {
+  // La photo occupe tout l'écran, sans être coupée ; les autres photos du thème défilent à côté.
+  function ouvrir(ids, choisie, theme) {
+    const mouvement = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    let courant = ids.indexOf(choisie), largeur = 0;
+    const vues = ids.map((id, i) => {
       const p = V.data.photos[id];
-      return h('figure.vue', { style: { margin: 0 } },
-        h('img', { src: adresse(id), alt: texteAlt(p), loading: 'lazy' }), legende(p) || h('figcaption.legende'));
+      return h('div.vue', {}, h('img', { src: adresse(id), alt: texteAlt(p), loading: Math.abs(i - courant) < 2 ? null : 'lazy' }));
     });
     const defile = h('div.defile', { tabindex: '0' }, vues);
-    const position = () => Math.round(defile.scrollLeft / defile.clientWidth);
-    const aller = pas => {
-      const n = Math.max(0, Math.min(vues.length - 1, position() + pas));
-      defile.scrollTo({ left: n * defile.clientWidth, behavior: fluide });
-    };
-    boite.style.setProperty('--fond', couleur(theme.couleur));
-    boite.replaceChildren(defile,
+    const infos = h('div.infos', { 'aria-live': 'polite' });
+    const fleche = (sens, nom, trace) => h('button.rond.' + sens, { type: 'button', 'aria-label': nom, onclick: () => aller(sens === 'avant' ? -1 : 1) }, icone(trace));
+    const avant = fleche('avant', 'Photo précédente', 'M15 4l-8 8 8 8'), apres = fleche('apres', 'Photo suivante', 'M9 4l8 8-8 8');
+
+    function montrer(n) {
+      courant = n;
+      const p = V.data.photos[ids[n]];
+      infos.replaceChildren(
+        h('p', {}, p.legende ? h('strong', {}, p.legende) : null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null),
+        ids.length > 1 ? h('span.compte', {}, `${n + 1} / ${ids.length}`) : '');
+      avant.disabled = n === 0;
+      apres.disabled = n === ids.length - 1;
+    }
+    let cible = courant;
+    function aller(pas) {
+      cible = Math.max(0, Math.min(ids.length - 1, cible + pas));
+      defile.scrollTo({ left: cible * defile.clientWidth, behavior: mouvement });
+    }
+    let repos;
+    defile.addEventListener('scroll', () => {
+      if (defile.clientWidth !== largeur) return; // l'écran vient de changer de taille
+      const n = Math.round(defile.scrollLeft / largeur);
+      if (n !== courant && ids[n]) montrer(n);
+      clearTimeout(repos);
+      repos = setTimeout(() => { cible = courant; }, 150);
+    });
+    // Rotation du téléphone, passage en plein écran : on reste sur la même photo.
+    const surveille = new ResizeObserver(() => {
+      if (!defile.clientWidth) return;
+      largeur = defile.clientWidth;
+      defile.scrollTo({ left: courant * largeur, behavior: 'instant' });
+    });
+
+    const scene = h('div.scene', {}, defile, infos,
       h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', onclick: () => boite.close() }, icone('M5 5l14 14M19 5L5 19')),
-      ...(vues.length > 1 ? [
-        h('button.rond.avant', { type: 'button', 'aria-label': 'Photo précédente', onclick: () => aller(-1) }, icone('M15 4l-8 8 8 8')),
-        h('button.rond.apres', { type: 'button', 'aria-label': 'Photo suivante', onclick: () => aller(1) }, icone('M9 4l8 8-8 8'))] : []));
+      ...(ids.length > 1 ? [avant, apres] : []));
+    boite.style.setProperty('--fond', couleur(theme.couleur));
+    boite.replaceChildren(scene);
     boite.onkeydown = e => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); aller(e.key === 'ArrowRight' ? 1 : -1); }
     };
+    montrer(courant);
     boite.showModal();
     document.documentElement.style.overflow = 'hidden';
-    defile.scrollTo({ left: depart * defile.clientWidth, behavior: 'instant' });
+    surveille.observe(defile);
     defile.focus({ preventScroll: true });
+    boite.addEventListener('close', () => surveille.disconnect(), { once: true });
+    // Vrai plein écran quand l'appareil le permet ; sinon (iPhone) la photo remplit la fenêtre.
+    scene.requestFullscreen?.().catch(() => {});
   }
-  boite.addEventListener('close', () => { boite.replaceChildren(); document.documentElement.style.overflow = ''; });
+  boite.addEventListener('close', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    boite.replaceChildren();
+    document.documentElement.style.overflow = '';
+  });
+  // Quitter le plein écran (touche Échap) ramène directement à la page.
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && boite.open) boite.close(); });
 
   V.afficher = () => {
     const ancre = location.hash.slice(1);
