@@ -115,6 +115,12 @@
       }
       return chargees.get(id);
     };
+    // Une longue légende prend plus de place : l'espace du haut grandit d'autant.
+    const regler = () => {
+      boite.style.removeProperty('--marge');
+      const voulue = parseFloat(getComputedStyle(boite).getPropertyValue('--marge'));
+      if (infos.offsetHeight > voulue) boite.style.setProperty('--marge', infos.offsetHeight + 'px');
+    };
     function montrer() {
       const id = ids[courant], p = V.data.photos[id];
       image.src = adresse(id, true); // la vignette, déjà chargée, en attendant
@@ -124,6 +130,7 @@
       infos.replaceChildren(
         h('p', {}, p.legende ? h('strong', {}, p.legende) : null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null),
         ids.length > 1 ? h('span.compte', {}, `${courant + 1} / ${ids.length}`) : '');
+      regler();
       avant.disabled = courant === 0;
       apres.disabled = courant === ids.length - 1;
     }
@@ -155,6 +162,7 @@
     fermer = () => {
       fermer = null;
       removeEventListener('keydown', clavier);
+      removeEventListener('resize', regler);
       document.removeEventListener('fullscreenchange', sortie);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       boite.hidden = true;
@@ -169,6 +177,8 @@
     boite.replaceChildren(cadre, infos, croix, ...(ids.length > 1 ? [avant, apres] : []));
     montrer();
     boite.hidden = false;
+    regler();
+    addEventListener('resize', regler);
     app.inert = true;
     document.documentElement.style.overflow = 'hidden';
     croix.focus({ preventScroll: true });
