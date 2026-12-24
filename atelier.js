@@ -256,10 +256,10 @@
     r.onerror = () => non(r.error);
     r.readAsDataURL(blob);
   });
+  const decoder = f => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
   async function lireEnLigne() {
     const f = await api('/contents/data/site.json?ref=main');
-    const octets = Uint8Array.from(atob(f.content.replace(/\s/g, '')), c => c.charCodeAt(0));
-    return { sha: f.sha, data: JSON.parse(new TextDecoder().decode(octets)) };
+    return { sha: f.sha, data: decoder(f) };
   }
   const pause = ms => new Promise(ok => setTimeout(ok, ms));
 
@@ -270,14 +270,22 @@
     occupe = 'Publication…';
     dessiner();
     try {
-      const ici = JSON.parse(copie());
       const tete = await api('/git/ref/heads/main');
       const enligne = await lireEnLigne();
+      let reuni = false;
       if (enligne.sha !== base) {
-        occupe = '';
-        return dire('Le site a été modifié depuis un autre ordinateur. Pour ne rien écraser, la publication est arrêtée.', 'erreur',
-          h('button.bouton', { type: 'button', onclick: repartir }, 'Abandonner mon brouillon et prendre la version en ligne'));
+        // Le site a changé ailleurs depuis le début du brouillon : on réunit les deux versions.
+        const depart = decoder(await api('/git/blobs/' + base));
+        V.data = fusionner(depart, V.data, enligne.data);
+        base = enligne.sha;
+        passe = [];
+        choisies.clear();
+        if (!['site', 'toutes', 'aclasser'].includes(rayon) && !themeActuel()) rayon = 'toutes';
+        reuni = true;
+        sauver();
+        dessiner();
       }
+      const ici = JSON.parse(copie());
       const commit = await api('/git/commits/' + tete.object.sha);
       const arbre = [];
       const nouvelles = Object.keys(ici.photos).filter(id => V.images.has(id) && !enligne.data.photos[id]);
@@ -308,7 +316,7 @@
       occupe = '';
       if (copie() === JSON.stringify(ici)) { await oublier(); modifie = false; } else sauver();
       passe = [];
-      dire('C’est publié. Le site se met à jour en ligne d’ici une à deux minutes.');
+      dire('C’est publié. Le site se met à jour en ligne d’ici une à deux minutes.' + (reuni ? ' Le site avait aussi été modifié ailleurs : les deux versions ont été réunies.' : ''));
     } catch (e) {
       console.error(e);
       occupe = '';

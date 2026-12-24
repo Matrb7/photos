@@ -57,3 +57,44 @@ const fondDe = data => FONDS[data.fond] ? data.fond : 'neutre';
 const blancCasse = hex => '#' + [1, 3, 5].map((i, n) =>
   Math.round(parseInt(hex.slice(i, i + 2), 16) * .1 + [251, 250, 248][n] * .9).toString(16).padStart(2, '0')).join('');
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+// Réunit deux versions du site parties d'une même base : `ici` (le brouillon) et `la` (en ligne).
+// Un changement fait d'un seul côté est gardé ; si les deux ont changé la même chose, le brouillon l'emporte.
+function fusionner(base, ici, la) {
+  const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const simple = (b, i, l) => pareil(i, b) ? l : i;
+  // Listes d'identifiants : l'ordre du brouillon, sans ce qui a été retiré, avec ce qui a été ajouté.
+  const suite = (b = [], i = [], l = []) => {
+    if (pareil(i, b)) return [...l];
+    return [...i.filter(x => l.includes(x) || !b.includes(x)), ...l.filter(x => !i.includes(x) && !b.includes(x))];
+  };
+  const objet = (b = {}, i = {}, l = {}, regle = simple) => {
+    const r = {};
+    for (const c of new Set([...Object.keys(i), ...Object.keys(l)])) {
+      const v = regle(b[c], i[c], l[c], c);
+      if (v !== undefined) r[c] = v;
+    }
+    return r;
+  };
+  // Éléments ayant un identifiant (thèmes, sous-catégories).
+  const elements = (b = [], i = [], l = [], regle) => {
+    const de = (liste, id) => liste.find(x => x.id === id);
+    return suite(b.map(x => x.id), i.map(x => x.id), l.map(x => x.id)).map(id =>
+      de(i, id) && de(l, id) ? objet(de(b, id), de(i, id), de(l, id), regle) : de(i, id) || de(l, id));
+  };
+  const theme = (b, i, l, cle) =>
+    cle === 'photos' ? suite(b, i, l) : cle === 'dans' ? objet(b, i, l) : cle === 'sous' ? elements(b, i, l, simple) : simple(b, i, l);
+  const r = objet(base, ici, la, (b, i, l, cle) => {
+    if (cle === 'themes') return elements(b, i, l, theme);
+    if (cle !== 'photos') return simple(b, i, l);
+    // Une photo retirée d'un côté reste retirée.
+    return Object.fromEntries(suite(Object.keys(b || {}), Object.keys(i), Object.keys(l)).map(id =>
+      [id, i[id] && l[id] ? objet(b?.[id], i[id], l[id]) : i[id] || l[id]]));
+  });
+  for (const t of r.themes) {
+    t.photos = t.photos.filter(id => r.photos[id]);
+    if (t.couverture && !r.photos[t.couverture]) t.couverture = null;
+    for (const id of Object.keys(t.dans || {})) if (!r.photos[id]) delete t.dans[id];
+  }
+  return r;
+}
