@@ -23,13 +23,10 @@
    "couleur": "Lavande",
    "couverture": "pmy24ea2nwzk",
    "photos": [
-    "exemple-phare",
     "pmy24ea2nwzk",
-    "exemple-maree",
-    "pmy24x3k2rvh",
-    "pmy257mf2iyl",
     "pmy25sb3br9z",
     "pmy25sb4jnah",
+    "pmy24x3k2rvh",
     "pmy25sb69vs9",
     "pmy25sbbzwxm",
     "pmy25sbdn0cy",
@@ -87,46 +84,30 @@
     "exemple-vitrine",
     "exemple-tour",
     "pmy262054x9z",
-    "pmy26207e2m9",
     "pmy26209iu4t",
     "pmy2620ciqo5",
-    "pmy2620fnbsi",
     "pmy2620iopm3",
-    "pmy2620lppz5",
     "pmy2620ohi1s",
     "pmy2620rauil",
-    "pmy2620uy62p",
     "pmy2620x5vsv",
     "pmy2621088ms",
     "pmy262135kw2",
     "pmy26215zfjt",
-    "pmy26219t8gg",
-    "pmy2621cnsnu",
-    "pmy2621h5dd4",
     "pmy2621kn3nj",
     "pmy2621p5xg5",
-    "pmy2621tlz4u",
-    "pmy2621w8mta",
-    "pmy2621z2itb",
-    "pmy262222g88",
     "pmy262263j5x",
     "pmy2622bn0uu",
     "pmy2622jx2iw",
     "pmy2622shuir",
     "pmy26230oq6g",
     "pmy26232qs9f",
-    "pmy26234rjf8",
-    "pmy26236t1bb",
     "pmy262390vwq",
     "pmy2623deygf",
     "pmy2623hdvnm",
-    "pmy2623ldzbv",
     "pmy2623pud5n",
     "pmy2623ucg0b",
     "pmy2623yaplq",
     "pmy26240ng1q",
-    "pmy26243sudq",
-    "pmy26246a53m",
     "pmy26248ob5r",
     "pmy2624bym6n"
    ]
@@ -152,7 +133,6 @@
     "pmy26d7ujc6j",
     "pmy26d81z9it",
     "pmy26d82zp1h",
-    "pmy26d83t04l",
     "pmy26d8550qp",
     "pmy26d86dtlh",
     "pmy26d87tgy8",
@@ -186,21 +166,6 @@
    "date": "",
    "l": 1000,
    "h": 1300
-  },
-  "exemple-phare": {
-   "legende": "Le phare un jour de vent",
-   "lieu": "Bretagne",
-   "date": "",
-   "l": 1500,
-   "h": 1000
-  },
-  "exemple-maree": {
-   "legende": "Marée basse",
-   "lieu": "Bretagne",
-   "date": "",
-   "l": 1500,
-   "h": 1000,
-   "taille": "moyenne"
   },
   "exemple-velo1": {
    "legende": "Casque rouge",
@@ -264,7 +229,7 @@
    "date": "22 juillet 2026",
    "l": 2000,
    "h": 1438,
-   "taille": "grande"
+   "taille": "petite"
   },
   "pmy24x3k2rvh": {
    "legende": "Saut du phare",
@@ -272,14 +237,6 @@
    "date": "juillet 2026",
    "l": 1337,
    "h": 2000,
-   "taille": "grande"
-  },
-  "pmy257mf2iyl": {
-   "legende": "Le plongeoir en miroir",
-   "lieu": "Saint Quay Portrieux",
-   "date": "24 juillet 2026",
-   "l": 1548,
-   "h": 1126,
    "taille": "grande"
   },
   "pmy25sb3br9z": {
@@ -294,7 +251,8 @@
    "lieu": "",
    "date": "24 juillet 2026",
    "l": 2000,
-   "h": 1251
+   "h": 1251,
+   "taille": "grande"
   },
   "pmy25sb69vs9": {
    "legende": "",
@@ -394,13 +352,6 @@
    "l": 2000,
    "h": 1511
   },
-  "pmy26207e2m9": {
-   "legende": "",
-   "lieu": "",
-   "date": "14 septembre 2025",
-   "l": 1432,
-   "h": 2000
-  },
   "pmy26209iu4t": {
    "legende": "",
    "lieu": "",
@@ -415,21 +366,7 @@
    "l": 1709,
    "h": 2000
   },
-  "pmy2620fnbsi": {
-   "legende": "",
-   "lieu": "",
-   "date": "14 septembre 2025",
-   "l": 2000,
-   "h": 1938
-  },
   "pmy2620iopm3": {
-   "legende": "",
-   "lieu": "",
-   "date": "14 septembre 2025",
-   "l": 2000,
-   "h": 1938
-  },
-  "pmy2620lppz5": {
    "legende": "",
    "lieu": "",
    "date": "14 septembre 2025",
@@ -448,13 +385,6 @@
    "lieu": "",
    "date": "14 septembre 2025",
    "l": 1626,
-   "h": 2000
-  },
-  "pmy2620uy62p": {
-   "legende": "",
-   "lieu": "",
-   "date": "22 octobre 2025",
-   "l": 1333,
    "h": 2000
   },
   "pmy2620x5vsv": {
@@ -485,27 +415,6 @@
    "l": 1333,
    "h": 2000
   },
-  "pmy26219t8gg": {
-   "legende": "",
-   "lieu": "",
-   "date": "2 novembre 2025",
-   "l": 1333,
-   "h": 2000
-  },
-  "pmy2621cnsnu": {
-   "legende": "",
-   "lieu": "",
-   "date": "2 novembre 2025",
-   "l": 1333,
-   "h": 2000
-  },
-  "pmy2621h5dd4": {
-   "legende": "",
-   "lieu": "",
-   "date": "2 novembre 2025",
-   "l": 1333,
-   "h": 2000
-  },
   "pmy2621kn3nj": {
    "legende": "",
    "lieu": "",
@@ -519,34 +428,6 @@
    "date": "6 décembre 2025",
    "l": 2000,
    "h": 1333
-  },
-  "pmy2621tlz4u": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 décembre 2025",
-   "l": 2000,
-   "h": 1234
-  },
-  "pmy2621w8mta": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 décembre 2025",
-   "l": 2000,
-   "h": 1200
-  },
-  "pmy2621z2itb": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 décembre 2025",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy262222g88": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 décembre 2025",
-   "l": 2000,
-   "h": 1471
   },
   "pmy262263j5x": {
    "legende": "",
@@ -590,20 +471,6 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy26234rjf8": {
-   "legende": "",
-   "lieu": "",
-   "date": "3 janvier 2026",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy26236t1bb": {
-   "legende": "",
-   "lieu": "",
-   "date": "3 janvier 2026",
-   "l": 2000,
-   "h": 1333
-  },
   "pmy262390vwq": {
    "legende": "",
    "lieu": "",
@@ -619,13 +486,6 @@
    "h": 1333
   },
   "pmy2623hdvnm": {
-   "legende": "",
-   "lieu": "",
-   "date": "17 janvier 2026",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy2623ldzbv": {
    "legende": "",
    "lieu": "",
    "date": "17 janvier 2026",
@@ -659,20 +519,6 @@
    "date": "20 octobre 2024",
    "l": 2000,
    "h": 1467
-  },
-  "pmy26243sudq": {
-   "legende": "",
-   "lieu": "",
-   "date": "",
-   "l": 2000,
-   "h": 1648
-  },
-  "pmy26246a53m": {
-   "legende": "",
-   "lieu": "",
-   "date": "",
-   "l": 1791,
-   "h": 2000
   },
   "pmy26248ob5r": {
    "legende": "",
@@ -729,13 +575,6 @@
    "date": "10 août 2026",
    "l": 1611,
    "h": 897
-  },
-  "pmy26d83t04l": {
-   "legende": "",
-   "lieu": "",
-   "date": "10 août 2026",
-   "l": 1280,
-   "h": 1413
   },
   "pmy26d8550qp": {
    "legende": "",
