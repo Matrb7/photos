@@ -393,10 +393,6 @@
       h('div.corps', {},
         champ('Légende', p, 'legende', { id: `legende-${id}` }),
         h('div.duo', {}, champ('Lieu', p, 'lieu', { id: `lieu-${id}` }), champ('Date', p, 'date', { id: `date-${id}` })),
-        V.data.themes.length ? h('div.groupe', {}, 'Thèmes', h('div.puces', {}, V.data.themes.map(x => {
-          const dedans = x.photos.includes(id);
-          return h('button', { type: 'button', 'aria-pressed': String(dedans), style: { '--c': couleur(x.couleur) }, onclick: () => changer(() => dedans ? retirer(x, id) : ajouter(x, id)) }, x.nom || 'Sans nom');
-        }))) : null,
         t?.sous?.length ? h('div.groupe', {}, 'Sous-catégorie', h('div.puces', {}, [null, ...t.sous].map(s =>
           h('button', { type: 'button', 'aria-pressed': String(sousDe(t, id) === s), 'data-nom': s?.id, style: { '--c': couleur(t.couleur) }, onclick: () => sousDe(t, id) !== s && changer(() => classer(t, id, s?.id)) }, s ? s.nom || 'Sans nom' : 'Aucune')))) : null,
         h('div.groupe', {}, 'Taille sur le site', h('div.puces', {}, Object.entries(TAILLES).map(([cle, nom]) =>
@@ -426,14 +422,15 @@
     const zone = document.getElementById('lot');
     if (!zone) return;
     const finir = () => { choisies.clear(); plusieurs = false; dessiner(); };
-    if (!plusieurs) return zone.replaceChildren(visibles().length > 1 ? h('div.barre-lot', {}, bouton('Choisir plusieurs photos', () => { plusieurs = true; dessiner(); })) : '');
+    if (!plusieurs) return zone.replaceChildren(visibles().length ? h('div.barre-lot', {}, bouton('Choisir plusieurs photos', () => { plusieurs = true; dessiner(); })) : '');
     if (!choisies.size) return zone.replaceChildren(h('div.lot', {}, h('strong', {}, 'Coche les photos à modifier ensemble'), bouton('Terminer', finir)));
     const ids = [...choisies], t = themeActuel();
     zone.replaceChildren(h('div.lot', {},
       h('strong', {}, `${pluriel(ids.length, 'photo')} choisie${ids.length > 1 ? 's' : ''}`),
       V.data.themes.length ? h('select', { id: 'ranger', 'aria-label': 'Ranger dans un thème', onchange: e => {
         const vers = V.data.themes.find(x => x.id === e.target.value);
-        changer(() => { ids.forEach(id => ajouter(vers, id)); choisies.clear(); });
+        // Les photos restent cochées : pour les déplacer, il suffit ensuite de les retirer de ce thème.
+        changer(() => { ids.forEach(id => ajouter(vers, id)); choisies = new Set(visibles().filter(id => choisies.has(id))); });
       } }, h('option', { value: '' }, 'Ranger dans…'), V.data.themes.map(x => h('option', { value: x.id }, x.nom))) : null,
       t?.sous?.length ? h('select', { id: 'vers-sous', 'aria-label': 'Mettre dans une sous-catégorie', onchange: e => {
         const vers = e.target.value === 'aucune' ? '' : e.target.value;
