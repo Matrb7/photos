@@ -21,11 +21,11 @@
    "nom": "Bretagne",
    "texte": "Le vent, les phares et la marée basse.",
    "couleur": "Menthe",
-   "couverture": "exemple-phare",
+   "couverture": "pmy24ea2nwzk",
    "photos": [
     "exemple-phare",
-    "exemple-maree",
-    "pmy24ea2nwzk"
+    "pmy24ea2nwzk",
+    "exemple-maree"
    ]
   },
   {
@@ -63,6 +63,14 @@
     "exemple-vitrine",
     "exemple-tour"
    ]
+  },
+  {
+   "id": "photos-rue",
+   "nom": "Photos rue",
+   "texte": "",
+   "couleur": "Lilas",
+   "couverture": null,
+   "photos": []
   }
  ],
  "photos": {
@@ -92,7 +100,8 @@
    "lieu": "Bretagne",
    "date": "",
    "l": 1500,
-   "h": 1000
+   "h": 1000,
+   "taille": "moyenne"
   },
   "exemple-velo1": {
    "legende": "Casque rouge",
@@ -155,7 +164,8 @@
    "lieu": "LE PORT",
    "date": "22 juillet 2026",
    "l": 2000,
-   "h": 1438
+   "h": 1438,
+   "taille": "grande"
   }
  }
 }
