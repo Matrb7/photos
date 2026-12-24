@@ -20,14 +20,29 @@
    "id": "bretagne",
    "nom": "Bretagne",
    "texte": "Le vent, les phares et la marée basse.",
-   "couleur": "Menthe",
+   "couleur": "Lavande",
    "couverture": "pmy24ea2nwzk",
    "photos": [
     "exemple-phare",
     "pmy24ea2nwzk",
     "exemple-maree",
     "pmy24x3k2rvh",
-    "pmy257mf2iyl"
+    "pmy257mf2iyl",
+    "pmy25sb3br9z",
+    "pmy25sb4jnah",
+    "pmy25sb69vs9",
+    "pmy25sbbzwxm",
+    "pmy25sbdn0cy",
+    "pmy25sbkd4ng",
+    "pmy25sbn8c4d",
+    "pmy25sbq2xo0",
+    "pmy25sbymbrw",
+    "pmy25sc78v5t",
+    "pmy25scf6hyp",
+    "pmy25scnhcr3",
+    "pmy25scvi61q",
+    "pmy25sd14dhq",
+    "pmy25sdaoj03"
    ],
    "sous": [
     {
@@ -191,6 +206,111 @@
    "l": 1548,
    "h": 1126,
    "taille": "grande"
+  },
+  "pmy25sb3br9z": {
+   "legende": "",
+   "lieu": "",
+   "date": "24 juillet 2026",
+   "l": 1548,
+   "h": 1126
+  },
+  "pmy25sb4jnah": {
+   "legende": "",
+   "lieu": "",
+   "date": "24 juillet 2026",
+   "l": 2000,
+   "h": 1251
+  },
+  "pmy25sb69vs9": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 août 2026",
+   "l": 2000,
+   "h": 1068
+  },
+  "pmy25sbbzwxm": {
+   "legende": "",
+   "lieu": "",
+   "date": "10 août 2026",
+   "l": 2000,
+   "h": 1436
+  },
+  "pmy25sbdn0cy": {
+   "legende": "",
+   "lieu": "",
+   "date": "11 août 2026",
+   "l": 1344,
+   "h": 2000
+  },
+  "pmy25sbkd4ng": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy25sbn8c4d": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy25sbq2xo0": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy25sbymbrw": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1196
+  },
+  "pmy25sc78v5t": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy25scf6hyp": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy25scnhcr3": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy25scvi61q": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy25sd14dhq": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1306
+  },
+  "pmy25sdaoj03": {
+   "legende": "",
+   "lieu": "",
+   "date": "20 août 2026",
+   "l": 2000,
+   "h": 1333
   }
  }
 }
