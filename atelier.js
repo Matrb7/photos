@@ -349,7 +349,7 @@
     }));
   }
   function palette(objet) {
-    return h('div.groupe', {}, 'Couleur de fond', h('div.couleurs', {}, Object.entries(PASTELS).map(([nom, c]) =>
+    return h('div.groupe', {}, 'Couleur', h('div.couleurs', {}, Object.entries(PASTELS).map(([nom, c]) =>
       h('button', { type: 'button', title: nom, 'aria-label': nom, 'aria-pressed': String(objet.couleur === nom), style: { background: c }, onclick: () => changer(() => { objet.couleur = nom; }) }))));
   }
 
@@ -498,6 +498,8 @@
         champ('Phrase d’accueil', V.data, 'sousTitre', { id: 'sous-titre', multi: 2 }),
         champ('Texte en bas de page (contact, droits…)', V.data, 'apropos', { id: 'apropos', multi: 3 }),
         palette(V.data),
+        h('div.groupe', {}, 'Fond des pages', h('div.puces', {}, Object.entries(FONDS).map(([cle, nom]) =>
+          h('button', { type: 'button', 'aria-pressed': String(fondDe(V.data) === cle), style: { '--c': '#ffd9cc' }, onclick: () => fondDe(V.data) !== cle && changer(() => { V.data.fond = cle; }) }, nom)))),
         h('div.actions', {},
           modifie ? bouton(enLigne ? 'Abandonner mes changements' : 'Remettre les exemples', repartir, 'bouton.rouge') : null,
           enLigne ? bouton('Changer la clé', () => { ecrireCle(null); pret = false; V.atelier(app); }) : null)),

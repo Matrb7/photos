@@ -50,6 +50,12 @@ const sousDe = (theme, id) => theme.sous?.find(s => s.id === theme.dans?.[id]) |
 const groupes = (theme, ids) => [null, ...(theme.sous || [])].map(sous => ({ sous, ids: ids.filter(id => sousDe(theme, id) === sous) }));
 const ratio = photo => (photo.l / photo.h) || 1.5;
 const couleur = nom => PASTELS[nom] || PASTELS.Lavande;
+// Fond des pages : « neutre » (blanc cassé, pastel en touches) ou « pastel » (pastel partout).
+const FONDS = { neutre: 'Blanc cassé, pastel en touches', pastel: 'Pastel partout' };
+const fondDe = data => FONDS[data.fond] ? data.fond : 'neutre';
+// Un blanc cassé à peine teinté par la couleur donnée.
+const blancCasse = hex => '#' + [1, 3, 5].map((i, n) =>
+  Math.round(parseInt(hex.slice(i, i + 2), 16) * .1 + [251, 250, 248][n] * .9).toString(16).padStart(2, '0')).join('');
 // La nuance d'une couleur « #rrggbb » sur le cercle chromatique, de 0 à 360.
 function nuance(hex) {
   const [r, v, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));

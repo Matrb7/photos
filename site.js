@@ -35,8 +35,15 @@
       h('a', { href: '#atelier' }, 'Atelier'));
   }
 
+  function colorer(teinte) {
+    const fond = fondDe(V.data);
+    document.body.dataset.fond = fond;
+    document.body.style.setProperty('--teinte', teinte);
+    document.body.style.setProperty('--fond', fond === 'neutre' ? blancCasse(teinte) : teinte);
+  }
+
   function accueil(themes) {
-    document.body.style.setProperty('--fond', couleur(V.data.couleur));
+    colorer(couleur(V.data.couleur));
     const premier = themes[0];
     const une = premier && (photosDe(premier).includes(premier.couverture) ? premier.couverture : photosDe(premier)[0]);
     return [
@@ -48,7 +55,7 @@
         const ids = photosDe(t);
         // La couverture d'abord ; sur le premier thème elle est déjà en grand au-dessus.
         const choix = [...new Set([t.couverture, ...ids])].filter(id => ids.includes(id) && (id !== une || ids.length < 3));
-        return h('section.bande', { style: { background: couleur(t.couleur) } },
+        return h('section.bande.rayon', { style: { '--teinte': couleur(t.couleur) } },
           h('div.titre-theme', {},
             h('h2', {}, h('a', { href: '#' + t.id }, t.nom)),
             h('p', {}, t.texte || ''),
@@ -60,7 +67,7 @@
   }
 
   function pageTheme(t, themes) {
-    document.body.style.setProperty('--fond', couleur(t.couleur));
+    colorer(couleur(t.couleur));
     const parties = groupes(t, photosDe(t)).filter(g => g.ids.length);
     const mur = ids => h('div.mur', {}, ids.map(id => h('figure.' + tailleDe(V.data.photos[id]), { style: { '--r': ratio(V.data.photos[id]) } },
       vignette(id, t, tailleDe(V.data.photos[id]) === 'grande'), legende(V.data.photos[id]))));
@@ -85,10 +92,11 @@
     const suivant = themes[(themes.indexOf(t) + 1) % themes.length];
     return [
       menu(themes, t),
-      h('main.bande.theme', {},
+      h('header.bande.entete', {},
         h('h1', {}, t.nom),
         t.texte ? h('p.texte', {}, t.texte) : null,
-        filtres, sections),
+        filtres),
+      h('main.bande.theme', {}, sections),
       suivant !== t ? h('div.bande.suivant', {}, h('p', {}, 'Thème suivant'), h('a', { href: '#' + suivant.id }, suivant.nom)) : null,
       pied(),
     ].filter(Boolean);
@@ -205,7 +213,7 @@
     const themes = V.data.themes.filter(t => photosDe(t).length);
     const theme = themes.find(t => t.id === ancre);
     document.title = theme ? `${theme.nom} · ${V.data.titre}` : V.data.titre;
-    app.className = '';
+    app.className = theme ? 'page-theme' : 'page-accueil';
     app.replaceChildren(
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)));

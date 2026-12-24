@@ -44,10 +44,11 @@ button{cursor:pointer}
 .photo{display:block;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
 .photo img{width:100%;aspect-ratio:var(--r);object-fit:cover;background:#fff6}
 .photo:hover img{filter:brightness(1.04)}
-.theme{min-height:100vh}
-.theme h1{font-size:clamp(42px,6.4vw,80px)}
-.theme .texte{margin-top:14px;padding-right:max(0px,100% - 60ch);font-size:19px;color:var(--doux);white-space:pre-line}
-.mur{--h:330px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px clamp(10px,1.4vw,20px);margin-top:36px}
+.theme{min-height:70vh;padding-top:36px}
+.entete{padding-bottom:0}
+.entete h1{font-size:clamp(42px,6.4vw,80px)}
+.texte{margin-top:14px;padding-right:max(0px,100% - 60ch);font-size:19px;color:var(--doux);white-space:pre-line}
+.mur{--h:330px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px clamp(10px,1.4vw,20px)}
 /* --t : hauteur par rapport à une photo moyenne. Dans une rangée, toutes grandissent dans la même proportion. */
 .mur figure{--t:1;margin:0;flex:calc(var(--r)*var(--t)) 1 calc(var(--r)*var(--t)*var(--h))}
 .mur .petite{--t:.55}
@@ -68,6 +69,19 @@ button{cursor:pointer}
 .pied p{margin-right:auto;max-width:70ch;white-space:pre-line}
 .pied a{display:inline-flex;align-items:center;min-height:44px}
 .vide{padding:36px 0;color:var(--doux)}
+
+/* Pastel partout : chaque thème a sa bande de couleur. */
+[data-fond=pastel] .rayon{background:var(--teinte)}
+/* Fond neutre : les photos sur blanc cassé, le pastel sur les bandeaux et les titres. */
+[data-fond=neutre] .photo img{background:#0000000d}
+[data-fond=neutre] .rayon{padding-top:0}
+[data-fond=neutre] .rayon .titre-theme{max-width:none;margin:0 calc(-1*max(4vw,16px)) clamp(20px,2vw,30px);padding:18px max(4vw,16px,50% - 700px);background:var(--teinte)}
+[data-fond=neutre] .page-theme .menu,[data-fond=neutre] .entete{background:var(--teinte)}
+[data-fond=neutre] .entete{padding-bottom:clamp(24px,3vw,44px)}
+[data-fond=neutre] .theme h2{display:table;padding:6px 16px 9px;background:var(--teinte)}
+[data-fond=neutre] .tete{align-items:stretch}
+[data-fond=neutre] .tete>div{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,2.4vw,36px);background:var(--teinte)}
+[data-fond=neutre] .pied{background:var(--teinte)}
 
 /* Plein écran */
 #visionneuse{position:fixed;inset:0;z-index:10;--marge:48px;background:var(--bord) radial-gradient(ellipse 72% 78% at center,var(--centre),var(--bord));color:#fff}
