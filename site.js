@@ -17,7 +17,7 @@
 
   function vignette(id, theme, grande, immediate) {
     const p = V.data.photos[id];
-    return h('button.photo', { type: 'button', style: { '--r': ratio(p) }, onclick: () => ouvrir(ordreDe(theme), id, theme) },
+    return h('button.photo', { type: 'button', style: { '--r': ratio(p) }, onclick: () => ouvrir(ordreDe(theme), id) },
       h('img', { src: adresse(id, !grande), alt: texteAlt(p), loading: immediate ? null : 'lazy', decoding: 'async' }));
   }
 
@@ -104,7 +104,7 @@
 
   // La photo occupe tout l'écran, sans être coupée. Une seule photo est affichée à la fois.
   let fermer = null; // ferme la visionneuse ouverte
-  function ouvrir(ids, choisie, theme) {
+  function ouvrir(ids, choisie) {
     const retour = document.activeElement, hauteur = scrollY;
     let courant = ids.indexOf(choisie);
     const image = h('img', { draggable: 'false' });
@@ -183,11 +183,6 @@
       scrollTo({ top: hauteur, behavior: 'instant' });
     };
 
-    // Fond fondu : la couleur du thème en version profonde, plus claire derrière la photo que sur les bords.
-    const teinte = nuance(couleur(theme.couleur));
-    boite.style.setProperty('--centre', `hsl(${teinte}, 19%, 36%)`);
-    boite.style.setProperty('--bord', `hsl(${teinte}, 22%, 10%)`);
-    boite.style.setProperty('--clair', couleur(theme.couleur));
     boite.replaceChildren(cadre, infos, croix, ...(ids.length > 1 ? [avant, apres] : []));
     montrer();
     boite.hidden = false;

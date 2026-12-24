@@ -56,11 +56,4 @@ const fondDe = data => FONDS[data.fond] ? data.fond : 'neutre';
 // Un blanc cassé à peine teinté par la couleur donnée.
 const blancCasse = hex => '#' + [1, 3, 5].map((i, n) =>
   Math.round(parseInt(hex.slice(i, i + 2), 16) * .1 + [251, 250, 248][n] * .9).toString(16).padStart(2, '0')).join('');
-// La nuance d'une couleur « #rrggbb » sur le cercle chromatique, de 0 à 360.
-function nuance(hex) {
-  const [r, v, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const max = Math.max(r, v, b), d = max - Math.min(r, v, b) || 1;
-  const n = max === r ? (v - b) / d : max === v ? 2 + (b - r) / d : 4 + (r - v) / d;
-  return Math.round((n * 60 + 360) % 360);
-}
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
