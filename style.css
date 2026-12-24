@@ -43,8 +43,11 @@ button{cursor:pointer}
 .theme{min-height:100vh}
 .theme h1{font-size:clamp(42px,6.4vw,80px)}
 .theme .texte{margin-top:14px;padding-right:max(0px,100% - 60ch);font-size:19px;color:var(--doux);white-space:pre-line}
-.mur{display:flex;flex-wrap:wrap;gap:28px clamp(10px,1.4vw,20px);margin-top:36px}
-.mur figure{margin:0;flex:var(--r) 1 calc(var(--r)*330px)}
+.mur{--h:330px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px clamp(10px,1.4vw,20px);margin-top:36px}
+/* --t : hauteur par rapport à une photo moyenne. Dans une rangée, toutes grandissent dans la même proportion. */
+.mur figure{--t:1;margin:0;flex:calc(var(--r)*var(--t)) 1 calc(var(--r)*var(--t)*var(--h))}
+.mur .petite{--t:.55}
+.mur .grande{--t:1.9}
 .mur::after{content:"";flex:1000 1 0}
 .legende{padding-top:9px;line-height:1.35}
 .legende span{display:block;color:var(--doux);font-size:15px}
@@ -134,7 +137,8 @@ textarea{resize:vertical;line-height:1.4}
  .tete .photo{order:-1}
  .tete .photo img{height:44vh}
  .rangee .photo:nth-child(n+3){display:none}
- .mur figure{flex-basis:calc(var(--r)*220px)}
+ .mur{--h:220px}
+ .mur .petite{--t:.48}
  .plan{grid-template-columns:minmax(0,1fr)}
  .rayons{flex-direction:row;overflow-x:auto;padding:10px 12px;border:0;border-bottom:1px solid #d5d3e4}
  .rayons button{flex:none}

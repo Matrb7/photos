@@ -370,6 +370,8 @@
           const dedans = x.photos.includes(id);
           return h('button', { type: 'button', 'aria-pressed': String(dedans), style: { '--c': couleur(x.couleur) }, onclick: () => changer(() => dedans ? retirer(x, id) : ajouter(x, id)) }, x.nom || 'Sans nom');
         }))) : null,
+        h('div.groupe', {}, 'Taille sur le site', h('div.puces', {}, Object.entries(TAILLES).map(([cle, nom]) =>
+          h('button', { type: 'button', 'aria-pressed': String(tailleDe(p) === cle), style: { '--c': '#ffd9cc' }, onclick: () => tailleDe(p) !== cle && changer(() => { p.taille = cle; }) }, nom)))),
         h('div.petits', {},
           t ? bouton('Avant', () => changer(() => deplacer(t.photos, i, i - 1)), '', { disabled: i === 0 }) : null,
           t ? bouton('Après', () => changer(() => deplacer(t.photos, i, i + 1)), '', { disabled: i === ids.length - 1 }) : null,
@@ -402,6 +404,9 @@
         const vers = V.data.themes.find(x => x.id === e.target.value);
         changer(() => { ids.forEach(id => ajouter(vers, id)); choisies.clear(); });
       } }, h('option', { value: '' }, 'Ranger dans…'), V.data.themes.map(x => h('option', { value: x.id }, x.nom))) : null,
+      h('select', { id: 'tailles', 'aria-label': 'Changer la taille', onchange: e => {
+        changer(() => { ids.forEach(id => { V.data.photos[id].taille = e.target.value; }); choisies.clear(); });
+      } }, h('option', { value: '' }, 'Taille…'), Object.entries(TAILLES).map(([cle, nom]) => h('option', { value: cle }, nom))),
       t ? bouton('Retirer de ce thème', () => changer(() => { ids.forEach(id => retirer(t, id)); choisies.clear(); })) : null,
       bouton('Supprimer', () => supprimer(ids), 'bouton.rouge'),
       bouton('Tout décocher', () => { choisies.clear(); dessiner(); })));

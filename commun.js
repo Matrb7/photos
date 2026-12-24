@@ -41,6 +41,9 @@ const adresse = (id, petite) => {
   if (locale) return petite ? locale.urlPetite : locale.urlGrande;
   return `photos/${encodeURIComponent(id)}${petite ? '-s' : ''}.jpg`;
 };
+// Tailles d'affichage sur la page d'un thème. Sans choix, une photo est moyenne.
+const TAILLES = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
+const tailleDe = photo => TAILLES[photo.taille] ? photo.taille : 'moyenne';
 const ratio = photo => (photo.l / photo.h) || 1.5;
 const couleur = nom => PASTELS[nom] || PASTELS.Lavande;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;

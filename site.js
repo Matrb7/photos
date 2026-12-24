@@ -12,10 +12,10 @@
     return h('figcaption.legende', {}, p.legende || null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null);
   }
 
-  function vignette(id, ids, theme, grande) {
+  function vignette(id, ids, theme, grande, immediate) {
     const p = V.data.photos[id];
     return h('button.photo', { type: 'button', style: { '--r': ratio(p) }, onclick: () => ouvrir(ids, ids.indexOf(id), theme) },
-      h('img', { src: adresse(id, !grande), alt: texteAlt(p), loading: grande ? null : 'lazy', decoding: 'async' }));
+      h('img', { src: adresse(id, !grande), alt: texteAlt(p), loading: immediate ? null : 'lazy', decoding: 'async' }));
   }
 
   function menu(themes, actuel) {
@@ -38,7 +38,7 @@
       menu(themes),
       h('header.bande.tete', { style: { 'max-width': '1400px', 'margin-inline': 'auto' } },
         h('div', {}, h('h1', {}, V.data.titre), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null),
-        une ? vignette(une, photosDe(premier), premier, true) : h('p.vide', {}, 'Les premières photos arrivent bientôt.')),
+        une ? vignette(une, photosDe(premier), premier, true, true) : h('p.vide', {}, 'Les premières photos arrivent bientôt.')),
       ...themes.map(t => {
         const ids = photosDe(t);
         // La couverture d'abord ; sur le premier thème elle est déjà en grand au-dessus.
@@ -63,8 +63,8 @@
       h('main.bande.theme', {},
         h('h1', {}, t.nom),
         t.texte ? h('p.texte', {}, t.texte) : null,
-        h('div.mur', {}, ids.map(id => h('figure', { style: { '--r': ratio(V.data.photos[id]) } },
-          vignette(id, ids, t), legende(V.data.photos[id]))))),
+        h('div.mur', {}, ids.map(id => h('figure.' + tailleDe(V.data.photos[id]), { style: { '--r': ratio(V.data.photos[id]) } },
+          vignette(id, ids, t, tailleDe(V.data.photos[id]) === 'grande'), legende(V.data.photos[id]))))),
       suivant !== t ? h('div.bande.suivant', {}, h('p', {}, 'Thème suivant'), h('a', { href: '#' + suivant.id }, suivant.nom)) : null,
       pied(),
     ].filter(Boolean);
