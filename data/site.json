@@ -9,12 +9,8 @@
    "nom": "Paris",
    "texte": "Les toits, la Seine et la lumière du soir.",
    "couleur": "Pêche",
-   "couverture": "exemple-toits",
-   "photos": [
-    "exemple-toits",
-    "exemple-pont",
-    "exemple-velo2"
-   ]
+   "couverture": null,
+   "photos": []
   },
   {
    "id": "bretagne",
@@ -37,7 +33,6 @@
     "pmy25sc78v5t",
     "pmy25scf6hyp",
     "pmy25scnhcr3",
-    "pmy25scvi61q",
     "pmy25sd14dhq",
     "pmy25sdaoj03"
    ],
@@ -54,35 +49,24 @@
    "nom": "Vélos en mouvement",
    "texte": "Des passages trop rapides pour être nets.",
    "couleur": "Citron",
-   "couverture": "exemple-velo1",
-   "photos": [
-    "exemple-velo1",
-    "exemple-velo2",
-    "exemple-velo3"
-   ]
+   "couverture": null,
+   "photos": []
   },
   {
    "id": "batiments-modernes",
    "nom": "Bâtiments modernes",
    "texte": "Des lignes, des angles et des façades.",
    "couleur": "Rose",
-   "couverture": "exemple-courbes",
-   "photos": [
-    "exemple-courbes",
-    "exemple-tour",
-    "exemple-facade"
-   ]
+   "couverture": null,
+   "photos": []
   },
   {
    "id": "reflets",
    "nom": "Reflets",
    "texte": "La ville à l’envers, dans l’eau et dans les vitres.",
    "couleur": "Menthe",
-   "couverture": "exemple-flaque",
+   "couverture": null,
    "photos": [
-    "exemple-flaque",
-    "exemple-vitrine",
-    "exemple-tour",
     "pmy262054x9z",
     "pmy26209iu4t",
     "pmy2620ciqo5",
@@ -137,7 +121,6 @@
     "pmy26d86dtlh",
     "pmy26d87tgy8",
     "pmy26d89jb67",
-    "pmy26d8a8rl8",
     "pmy26d8ccmtb",
     "pmy26d8eh4nk",
     "pmy26d8grimh",
@@ -153,76 +136,6 @@
   }
  ],
  "photos": {
-  "exemple-toits": {
-   "legende": "Les toits au couchant",
-   "lieu": "Paris",
-   "date": "",
-   "l": 1500,
-   "h": 1000
-  },
-  "exemple-pont": {
-   "legende": "Un pont, tôt le matin",
-   "lieu": "Paris",
-   "date": "",
-   "l": 1000,
-   "h": 1300
-  },
-  "exemple-velo1": {
-   "legende": "Casque rouge",
-   "lieu": "Paris",
-   "date": "",
-   "l": 1500,
-   "h": 1000
-  },
-  "exemple-velo2": {
-   "legende": "La nuit, boulevard",
-   "lieu": "Paris",
-   "date": "",
-   "l": 1500,
-   "h": 850
-  },
-  "exemple-velo3": {
-   "legende": "Au bord du parc",
-   "lieu": "Paris",
-   "date": "",
-   "l": 1000,
-   "h": 1250
-  },
-  "exemple-courbes": {
-   "legende": "Balcons",
-   "lieu": "",
-   "date": "",
-   "l": 1500,
-   "h": 1000
-  },
-  "exemple-tour": {
-   "legende": "Façade de verre",
-   "lieu": "",
-   "date": "",
-   "l": 1000,
-   "h": 1350
-  },
-  "exemple-facade": {
-   "legende": "L’angle",
-   "lieu": "",
-   "date": "",
-   "l": 1200,
-   "h": 1200
-  },
-  "exemple-flaque": {
-   "legende": "La ville dans une flaque",
-   "lieu": "Paris",
-   "date": "",
-   "l": 1500,
-   "h": 1000
-  },
-  "exemple-vitrine": {
-   "legende": "Immeuble dans l’immeuble",
-   "lieu": "",
-   "date": "",
-   "l": 1000,
-   "h": 1250
-  },
   "pmy24ea2nwzk": {
    "legende": "Heure dorée",
    "lieu": "LE PORT",
@@ -318,13 +231,6 @@
    "h": 1333
   },
   "pmy25scnhcr3": {
-   "legende": "",
-   "lieu": "",
-   "date": "20 août 2026",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy25scvi61q": {
    "legende": "",
    "lieu": "",
    "date": "20 août 2026",
@@ -603,13 +509,6 @@
    "date": "10 août 2026",
    "l": 2000,
    "h": 1725
-  },
-  "pmy26d8a8rl8": {
-   "legende": "",
-   "lieu": "",
-   "date": "10 août 2026",
-   "l": 1254,
-   "h": 860
   },
   "pmy26d8ccmtb": {
    "legende": "",
