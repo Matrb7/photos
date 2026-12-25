@@ -101,14 +101,10 @@
    "couleur": "Menthe",
    "couverture": null,
    "photos": [
-    "pmy262054x9z",
-    "pmy26209iu4t",
     "pmy2620ciqo5",
     "pmy2620iopm3",
-    "pmy2620ohi1s",
     "pmy2620rauil",
     "pmy2620x5vsv",
-    "pmy2621088ms",
     "pmy262135kw2",
     "pmy26215zfjt",
     "pmy2621kn3nj",
@@ -125,7 +121,6 @@
     "pmy2623pud5n",
     "pmy2623ucg0b",
     "pmy2623yaplq",
-    "pmy26240ng1q",
     "pmy26248ob5r",
     "pmy2624bym6n"
    ]
@@ -265,20 +260,6 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy262054x9z": {
-   "legende": "",
-   "lieu": "",
-   "date": "14 septembre 2025",
-   "l": 2000,
-   "h": 1511
-  },
-  "pmy26209iu4t": {
-   "legende": "",
-   "lieu": "",
-   "date": "14 septembre 2025",
-   "l": 1432,
-   "h": 2000
-  },
   "pmy2620ciqo5": {
    "legende": "",
    "lieu": "",
@@ -293,13 +274,6 @@
    "l": 2000,
    "h": 1938
   },
-  "pmy2620ohi1s": {
-   "legende": "",
-   "lieu": "",
-   "date": "14 septembre 2025",
-   "l": 1659,
-   "h": 2000
-  },
   "pmy2620rauil": {
    "legende": "",
    "lieu": "",
@@ -312,13 +286,6 @@
    "lieu": "",
    "date": "24 octobre 2025",
    "l": 1284,
-   "h": 2000
-  },
-  "pmy2621088ms": {
-   "legende": "",
-   "lieu": "",
-   "date": "2 novembre 2025",
-   "l": 1333,
    "h": 2000
   },
   "pmy262135kw2": {
@@ -432,13 +399,6 @@
    "date": "18 janvier 2026",
    "l": 2000,
    "h": 1333
-  },
-  "pmy26240ng1q": {
-   "legende": "",
-   "lieu": "",
-   "date": "20 octobre 2024",
-   "l": 2000,
-   "h": 1467
   },
   "pmy26248ob5r": {
    "legende": "",
