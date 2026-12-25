@@ -31,10 +31,7 @@
     "pmy25sbq2xo0",
     "pmy25sbymbrw",
     "pmy25sc78v5t",
-    "pmy25scf6hyp",
-    "pmy25scnhcr3",
-    "pmy25sd14dhq",
-    "pmy25sdaoj03"
+    "pmy25scnhcr3"
    ],
    "sous": [
     {
@@ -179,7 +176,8 @@
    "lieu": "",
    "date": "10 août 2026",
    "l": 2000,
-   "h": 1436
+   "h": 1436,
+   "taille": "grande"
   },
   "pmy25sbdn0cy": {
    "legende": "",
@@ -223,28 +221,7 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy25scf6hyp": {
-   "legende": "",
-   "lieu": "",
-   "date": "20 août 2026",
-   "l": 2000,
-   "h": 1333
-  },
   "pmy25scnhcr3": {
-   "legende": "",
-   "lieu": "",
-   "date": "20 août 2026",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy25sd14dhq": {
-   "legende": "",
-   "lieu": "",
-   "date": "20 août 2026",
-   "l": 2000,
-   "h": 1306
-  },
-  "pmy25sdaoj03": {
    "legende": "",
    "lieu": "",
    "date": "20 août 2026",
