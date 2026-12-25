@@ -298,6 +298,14 @@
      "texte": ""
     }
    ]
+  },
+  {
+   "id": "le-havre",
+   "nom": "Le Havre",
+   "texte": "",
+   "couleur": "Pêche",
+   "couverture": null,
+   "photos": []
   }
  ],
  "photos": {
