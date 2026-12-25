@@ -341,7 +341,7 @@
           const p = V.data.photos[id], themes = themesDe(id);
           const role = [V.data.ouverture === id && 'Ouverture du site', themes.some(t => t.couverture === id) && 'Couverture'].filter(Boolean).join(' · ');
           return h('article', { id: 'compare-' + id },
-            h('div.image', {}, h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy' }), role ? h('span.marque', {}, role) : null),
+            h('div.image', {}, agrandissable(h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy' }), id, 'Photos qui se ressemblent', () => ids), role ? h('span.marque', {}, role) : null),
             h('div.corps', {},
               h('p', {}, [p.legende, p.date, themes.map(t => t.nom || 'Sans nom').join(', ') || 'À classer'].filter(Boolean).join(' · ')),
               Math.max(p.l, p.h) < 800 ? h('p.rouge', {}, `Très petite image (${p.l} × ${p.h}), floue en grand`) : null,
@@ -541,11 +541,26 @@
       h('button.nouveau', { type: 'button', onclick: nouveauTheme }, 'Créer un thème'));
   }
 
+  // Rend une image cliquable : elle s'ouvre en plein écran, puis on fait défiler les photos de `ids()`.
+  function agrandissable(img, id, nom, ids) {
+    const ouvrir = () => V.agrandir(nom, ids(), id, vue => {
+      // Après avoir fait défiler, la page montre la dernière photo vue.
+      if (vue !== id) (document.getElementById('fiche-' + vue) || document.getElementById('compare-' + vue))?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    img.classList.add('agrandissable');
+    img.title = 'Voir en plein écran';
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', ouvrir);
+    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); } });
+    return img;
+  }
   function fiche(id, i, ids) {
     const p = V.data.photos[id], t = themeActuel();
     const el = h('article.fiche', { id: `fiche-${id}`, 'data-id': id },
       h('div.image', {},
-        h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy', draggable: t ? 'true' : 'false' }),
+        agrandissable(h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy', draggable: t ? 'true' : 'false' }), id,
+          t ? t.nom || 'Sans nom' : rayon === 'aclasser' ? 'À classer' : 'Toutes les photos', () => t ? groupes(t, visibles()).flatMap(g => g.ids) : visibles()),
         plusieurs ? h('label.coche', {}, h('input', { type: 'checkbox', 'aria-label': 'Choisir cette photo', checked: choisies.has(id), onchange: e => { e.target.checked ? choisies.add(id) : choisies.delete(id); lot(); } })) : null,
         V.data.ouverture === id || (t && t.couverture === id) ? h('span.marque', {}, [V.data.ouverture === id && 'Ouverture du site', t && t.couverture === id && 'Couverture'].filter(Boolean).join(' · ')) : null,
         h('p.doublon', { hidden: true }, 'Forte probabilité de doublon')),

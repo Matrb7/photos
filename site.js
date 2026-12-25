@@ -172,10 +172,11 @@
   let fermer = null; // ferme la visionneuse ouverte
   let retrouver = null; // photo à remontrer dans la page après un changement de thème
   const visibles = () => V.data.themes.filter(t => photosDe(t).length);
-  function ouvrir(depuis, choisie) {
+  // Depuis l'atelier : `liste` donne les photos à faire défiler, `auRetour` reçoit la dernière photo vue.
+  function ouvrir(depuis, choisie, liste, auRetour) {
     const retour = document.activeElement, hauteur = scrollY;
-    let theme = depuis, ids = ordreDe(theme), courant = ids.indexOf(choisie);
-    const suivant = () => { const l = visibles(), t = l[(l.indexOf(theme) + 1) % l.length]; return t === theme ? null : t; };
+    let theme = depuis, ids = liste || ordreDe(theme), courant = ids.indexOf(choisie);
+    const suivant = () => { if (liste) return null; const l = visibles(), t = l[(l.indexOf(theme) + 1) % l.length]; return t === theme ? null : t; };
     const infos = h('div.infos', { 'aria-live': 'polite' });
     const croix = h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', onclick: () => fermer() }, icone('M5 5l14 14M19 5L5 19'));
     const avant = h('button.rond.avant', { type: 'button', 'aria-label': 'Photo précédente', onclick: () => aller(-1) }, icone('M15 4l-8 8 8 8'));
@@ -287,6 +288,7 @@
       }
       if (retour?.isConnected) retour.focus({ preventScroll: true });
       scrollTo({ top: hauteur, behavior: 'instant' });
+      auRetour?.(ids[courant]);
     };
 
     boite.replaceChildren(cadre, infos, croix, avant, apres, versSuivant);
@@ -305,6 +307,8 @@
       if (fermer !== celle) document.exitFullscreen().catch(() => {}); // refermée entre-temps
     }).catch(() => {});
   }
+
+  V.agrandir = (nom, ids, id, auRetour) => ouvrir({ nom }, id, ids, auRetour);
 
   V.afficher = () => {
     const ancre = location.hash.slice(1);
