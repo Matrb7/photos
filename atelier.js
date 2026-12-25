@@ -57,6 +57,8 @@
         const im = await memoire('readonly', s => s.get(c));
         V.images.set(c.slice(6), avecAdresses(im));
       }
+      // Un brouillon commencé avant ce réglage reprend les paires déjà jugées différentes en ligne.
+      b.data.distinctes ??= V.data.distinctes;
       V.data = b.data; base = b.base; modifie = true;
       return true;
     } catch (e) { console.warn(e); return false; }
@@ -205,7 +207,7 @@
   async function importer(fichiers) {
     fichiers = [...fichiers].filter(f => !f.name.startsWith('.'));
     if (!fichiers.length || occupe) return;
-    const cible = themeActuel()?.id, refusees = [];
+    const cible = themeActuel()?.id, refusees = [], ajoutees = [];
     let memoireOk = true, faites = 0;
     passe.push(copie());
     for (const [i, f] of fichiers.entries()) {
@@ -223,14 +225,110 @@
           if (t.sous?.some(s => s.id === sousCible)) classer(t, id, sousCible);
         }
         faites++;
+        ajoutees.push(id);
       } catch (e) { console.warn(f.name, e); refusees.push(f.name); }
     }
+    if (faites) { occupe = 'Recherche de doublons…'; barre(); await analyser(); }
     occupe = '';
     if (faites) { if (!cible) rayon = 'aclasser'; sauver(); } else passe.pop();
     message = null;
     if (refusees.length) dire(`${pluriel(refusees.length, 'fichier')} impossible à lire : ${refusees.join(', ')}. Depuis Photos ou Aperçu sur le Mac, exporte en JPEG, puis ajoute à nouveau.`, 'erreur');
     else if (!memoireOk) dire('Photos ajoutées, mais ce navigateur ne peut pas garder le brouillon. Publie avant de fermer la page.', 'erreur');
-    else dire(`${pluriel(faites, 'photo')} ajoutée${faites > 1 ? 's' : ''}. Tu peux maintenant écrire les légendes.`);
+    else {
+      const n = ajoutees.filter(id => jumelles(id).length).length;
+      dire(`${pluriel(faites, 'photo')} ajoutée${faites > 1 ? 's' : ''}. ` + (n
+        ? `${n} ${n > 1 ? 'ont' : 'a'} une forte probabilité de doublon : c’est écrit sur la photo.`
+        : 'Tu peux maintenant écrire les légendes.'));
+    }
+  }
+
+  /* ---------- Doublons ---------- */
+  // Les signatures et les paires trouvées restent dans ce navigateur : seules les nouvelles photos sont comparées.
+  const COMPAREES = `atelier-doublons-1-${depot}`;
+  let comparees = null, formes = new Map(), analyse = Promise.resolve();
+  const paire = (a, b) => [a, b].sort().join(' ');
+
+  function lireComparees() {
+    try { comparees = JSON.parse(localStorage.getItem(COMPAREES)); } catch {}
+    comparees ??= { signatures: {}, paires: [] };
+    const existe = id => V.data.photos[id];
+    for (const id of Object.keys(comparees.signatures)) if (!existe(id)) delete comparees.signatures[id];
+    comparees.paires = comparees.paires.filter(p => p.split(' ').every(existe));
+  }
+  const garderComparees = () => { try { localStorage.setItem(COMPAREES, JSON.stringify(comparees)); } catch {} };
+  async function signer(id) {
+    const img = new Image();
+    img.src = adresse(id, true);
+    await img.decode();
+    return Doublons.signature(img);
+  }
+  // Compare les photos pas encore vues à toutes les autres, par petits bouts pour ne pas figer la page.
+  function analyser() {
+    return analyse = analyse.then(async () => {
+      if (!comparees) lireComparees();
+      const forme = id => formes.get(id) || formes.set(id, Doublons.preparer(comparees.signatures[id])).get(id);
+      const nouvelles = Object.keys(V.data.photos).filter(id => !comparees.signatures[id]);
+      let debut = performance.now();
+      while (nouvelles.length) {
+        const groupe = nouvelles.splice(0, 6);
+        // Une photo illisible pour l'instant sera reprise à la prochaine analyse.
+        const signatures = await Promise.all(groupe.map(id => signer(id).catch(() => null)));
+        for (const [i, id] of groupe.entries()) {
+          if (!signatures[i]) continue;
+          const autres = Object.keys(comparees.signatures), trouvees = [];
+          const celle = Doublons.preparer(signatures[i]);
+          for (const autre of autres) {
+            if (Doublons.note(celle, forme(autre)) >= Doublons.SEUIL) trouvees.push(paire(id, autre));
+            if (performance.now() - debut > 30) { await pause(0); debut = performance.now(); }
+          }
+          comparees.signatures[id] = signatures[i];
+          comparees.paires.push(...trouvees);
+          formes.set(id, celle);
+        }
+        garderComparees();
+      }
+      marquer();
+    }).catch(e => console.warn('Doublons', e));
+  }
+  // Les photos du site qui ressemblent trop à celle-ci, sauf celles que l'on a choisi de garder.
+  function jumelles(id) {
+    return (comparees?.paires || []).filter(p => p.split(' ').includes(id) && !V.data.distinctes?.includes(p))
+      .map(p => p.split(' ').find(x => x !== id)).filter(x => V.data.photos[x]);
+  }
+  function garderQuandMeme(id) {
+    const ids = jumelles(id);
+    changer(() => {
+      V.data.distinctes = [...(V.data.distinctes || []).filter(p => p.split(' ').every(x => V.data.photos[x])), ...ids.map(x => paire(id, x))];
+    });
+  }
+  function allerA(id) {
+    if (!visibles().includes(id)) {
+      rayon = themesDe(id)[0]?.id || 'aclasser';
+      choisies.clear(); plusieurs = false; sousCible = ''; message = null;
+      dessiner();
+    }
+    const el = document.getElementById('fiche-' + id);
+    el.scrollIntoView({ block: 'center' });
+    el.classList.add('cible');
+    setTimeout(() => el.classList.remove('cible'), 2500);
+  }
+  // Remplit les fiches sur place : redessiner la page pendant la frappe ferait perdre le curseur.
+  function marquer() {
+    for (const el of document.querySelectorAll('.fiche')) {
+      const id = el.dataset.id, ids = jumelles(id), MAX = 3;
+      el.querySelector('.doublon').hidden = !ids.length;
+      const zone = el.querySelector('.jumelles');
+      zone.hidden = !ids.length;
+      zone.replaceChildren(...(ids.length ? [
+        h('span', {}, 'Ressemble à' + (ids.length > MAX ? ` ces photos et ${ids.length - MAX} de plus` : '')),
+        h('div', {}, ids.slice(0, MAX).map(x => {
+          const ou = themesDe(x)[0]?.nom || 'À classer';
+          return h('button', { type: 'button', title: `Voir cette photo (${ou})`, 'aria-label': `Voir la photo ressemblante, ${ou}`, onclick: () => allerA(x) },
+            h('img', { src: adresse(x, true), alt: '', loading: 'lazy', draggable: 'false' }));
+        })),
+        h('div.petits', {}, bouton('Garder quand même', () => garderQuandMeme(id), '')),
+      ] : []));
+    }
   }
 
   /* ---------- Publication sur GitHub ---------- */
@@ -331,6 +429,7 @@
     } catch (e) { return dire(e instanceof Souci ? e.message : 'La version de départ n’a pas pu être chargée.', 'erreur'); }
     await oublier();
     V.images.clear();
+    analyser();
     passe = []; choisies.clear(); modifie = false; rayon = 'site'; message = null;
     dessiner();
   }
@@ -394,12 +493,14 @@
 
   function fiche(id, i, ids) {
     const p = V.data.photos[id], t = themeActuel();
-    const el = h('article.fiche', {},
+    const el = h('article.fiche', { id: `fiche-${id}`, 'data-id': id },
       h('div.image', {},
         h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy', draggable: t ? 'true' : 'false' }),
         plusieurs ? h('label.coche', {}, h('input', { type: 'checkbox', 'aria-label': 'Choisir cette photo', checked: choisies.has(id), onchange: e => { e.target.checked ? choisies.add(id) : choisies.delete(id); lot(); } })) : null,
-        V.data.ouverture === id || (t && t.couverture === id) ? h('span.marque', {}, [V.data.ouverture === id && 'Ouverture du site', t && t.couverture === id && 'Couverture'].filter(Boolean).join(' · ')) : null),
+        V.data.ouverture === id || (t && t.couverture === id) ? h('span.marque', {}, [V.data.ouverture === id && 'Ouverture du site', t && t.couverture === id && 'Couverture'].filter(Boolean).join(' · ')) : null,
+        h('p.doublon', { hidden: true }, 'Forte probabilité de doublon')),
       h('div.corps', {},
+        h('div.groupe.jumelles', { hidden: true }),
         champ('Légende', p, 'legende', { id: `legende-${id}` }),
         h('div.duo', {}, champ('Lieu', p, 'lieu', { id: `lieu-${id}` }), champ('Date', p, 'date', { id: `date-${id}` })),
         t?.sous?.length ? h('div.groupe', {}, 'Sous-catégorie', h('div.puces', {}, [null, ...t.sous].map(s =>
@@ -536,6 +637,7 @@
     document.querySelector('.rayons').scrollLeft = glissement;
     barre();
     lot();
+    marquer();
     scrollTo({ top: haut, behavior: 'instant' });
   }
 
@@ -580,6 +682,7 @@
       }
       pret = true;
       V.apercu = true;
+      analyser();
     }
     dessiner();
   };

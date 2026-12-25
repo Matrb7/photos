@@ -86,6 +86,7 @@ function fusionner(base, ici, la) {
     cle === 'photos' ? suite(b, i, l) : cle === 'dans' ? objet(b, i, l) : cle === 'sous' ? elements(b, i, l, simple) : simple(b, i, l);
   const r = objet(base, ici, la, (b, i, l, cle) => {
     if (cle === 'themes') return elements(b, i, l, theme);
+    if (cle === 'distinctes') return suite(b, i, l);
     if (cle !== 'photos') return simple(b, i, l);
     // Une photo retirée d'un côté reste retirée.
     return Object.fromEntries(suite(Object.keys(b || {}), Object.keys(i), Object.keys(l)).map(id =>
