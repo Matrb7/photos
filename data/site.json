@@ -10,7 +10,14 @@
    "texte": "Les toits, la Seine et la lumière du soir.",
    "couleur": "Pêche",
    "couverture": null,
-   "photos": []
+   "photos": [],
+   "sous": [
+    {
+     "id": "shpmly4",
+     "nom": "Le Louvre",
+     "texte": ""
+    }
+   ]
   },
   {
    "id": "bretagne",
