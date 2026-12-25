@@ -64,7 +64,7 @@
    "nom": "Bretagne",
    "texte": "Le vent, les phares et la marée basse.",
    "couleur": "Lavande",
-   "couverture": "pmy24ea2nwzk",
+   "couverture": "pmy25sb3br9z",
    "photos": [
     "pmy24ea2nwzk",
     "pmy25sb3br9z",
@@ -196,7 +196,8 @@
    "lieu": "",
    "date": "24 juillet 2026",
    "l": 1548,
-   "h": 1126
+   "h": 1126,
+   "taille": "grande"
   },
   "pmy25sb4jnah": {
    "legende": "",
