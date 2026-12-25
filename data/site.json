@@ -9,7 +9,7 @@
    "nom": "Paris",
    "texte": "Les toits, la Seine et la lumière du soir.",
    "couleur": "Pêche",
-   "couverture": null,
+   "couverture": "pmy2qb3xcf9m",
    "photos": [
     "pmy2q416gwsa",
     "pmy2q41aj3xg",
@@ -677,7 +677,8 @@
    "lieu": "",
    "date": "29 avril 2026",
    "l": 2000,
-   "h": 1439
+   "h": 1439,
+   "taille": "grande"
   },
   "pmy2qb40mnnc": {
    "legende": "",
