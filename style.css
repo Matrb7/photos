@@ -49,7 +49,7 @@ button{cursor:pointer}
 .carte{text-decoration:none}
 .carte img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#0000000d}
 /* Un nombre impair de thèmes : le dernier prend toute la largeur. */
-@media(min-width:801px){.carte:last-child:nth-child(odd){grid-column:1/-1}.carte:last-child:nth-child(odd) img{aspect-ratio:21/9}}
+@media(min-width:801px){.cartes .carte:last-child:nth-child(odd){grid-column:1/-1}.cartes .carte:last-child:nth-child(odd) img{aspect-ratio:21/9}}
 .carte:hover h2{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
 .etiquette{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 18px 14px;background:var(--bande)}
 .etiquette h2{font-size:clamp(26px,2.8vw,38px)}
@@ -76,13 +76,22 @@ button{cursor:pointer}
 .theme section+section{margin-top:clamp(40px,5vw,72px)}
 .theme h2{font-size:clamp(28px,3.4vw,42px);margin-top:36px}
 .theme h2+.mur,.theme h2+.texte+.mur{margin-top:20px}
-.filtres{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.reglages{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:26px}
+.filtres{display:flex;flex-wrap:wrap;gap:8px}
+.bascule{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;border:0;background:none;text-decoration:underline;text-underline-offset:6px}
+.filtres+.bascule{margin-left:auto}
+.bascule svg{width:20px;height:20px;fill:currentColor}
+/* Vue d'ensemble */
+.ensemble :is(.mur,.ligne){gap:10px}
+.ensemble .seule{margin-block:0}
 .filtres button{min-height:44px;padding:4px 18px;border:1.5px solid var(--encre);border-radius:22px;background:none;overflow-wrap:anywhere}
 .filtres [aria-pressed=true]{background:var(--encre);color:#fff}
 .legende{padding-top:9px;line-height:1.35}
 .legende span{display:block;color:var(--doux);font-size:15px}
-.suivant{padding-top:0}
-.suivant a{font-size:clamp(26px,3vw,38px);font-weight:700;text-underline-offset:8px;text-decoration-thickness:2px}
+.suite{padding-top:0}
+.suite>h2{font-size:clamp(26px,2.8vw,36px);margin-bottom:18px}
+.cartes-suite{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
+.cartes-suite h2{font-size:clamp(20px,2vw,28px)}
 .pied{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:22px max(4vw,84px) 22px max(4vw,16px);font-size:15px}
 .pied p{margin-right:auto;max-width:70ch;white-space:pre-line}
 .pied a{display:inline-flex;align-items:center;min-height:44px}
@@ -219,6 +228,10 @@ textarea{resize:vertical;line-height:1.4}
  .liens small{display:inline-block!important;flex:none;font-size:15px;color:var(--doux)}
  .ouverture .photo img{height:auto;aspect-ratio:4/3}
  .cartes{grid-template-columns:minmax(0,1fr)}
+ .cartes-suite{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cartes-suite .carte:nth-child(3){display:none}
+ .cartes-suite .etiquette{display:block;padding:9px 12px 11px}
+ .cartes-suite .etiquette span{font-size:15px;color:var(--doux)}
  .plan{grid-template-columns:minmax(0,1fr)}
  .rayons{flex-direction:row;overflow-x:auto;padding:10px 12px;border:0;border-bottom:1px solid #dcd8d2}
  .rayons button{flex:none}
@@ -228,7 +241,8 @@ textarea{resize:vertical;line-height:1.4}
 @media(max-width:599px){
  .theme{padding:6px 0 28px}
  .theme h2,.theme section>.texte{margin-inline:16px}
- .mur,.ligne{gap:6px}
+ .mur,.ligne,.ensemble :is(.mur,.ligne){gap:6px}
+ .filtres+.bascule{margin-left:0}
  .legende{padding:7px 16px 12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cadre img{animation:none}.cadre .sort{display:none}}
@@ -237,7 +251,7 @@ textarea{resize:vertical;line-height:1.4}
 @media(max-height:500px){#visionneuse{--marge:38px}.infos{padding-block:8px}}
 
 /* Titres du site dans une police à empattements ; l'atelier garde la police des textes. */
-#app:not(.atelier) :is(h1,h2),.suivant a,.menu .nom{font-family:"Newsreader",Georgia,serif;font-weight:420;letter-spacing:-.015em}
+#app:not(.atelier) :is(h1,h2),.menu .nom{font-family:"Newsreader",Georgia,serif;font-weight:420;letter-spacing:-.015em}
 .menu .nom{font-size:1.3em;font-weight:500;letter-spacing:0;padding-top:5px}
 #app:not(.atelier) :is(h1,h2){padding-top:.1em}
 #app:not(.atelier) .theme h2{padding:9px 16px 5px}

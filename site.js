@@ -13,6 +13,8 @@
     return h('figcaption.legende', {}, p.legende || null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null);
   }
 
+  const couvertureDe = t => photosDe(t).includes(t.couverture) ? t.couverture : photosDe(t)[0];
+
   // Toutes les photos du thème, dans l'ordre où la page les montre.
   const ordreDe = t => groupes(t, photosDe(t)).flatMap(g => g.ids);
 
@@ -89,9 +91,14 @@
       versInstagram('a.suivre', h('span', {}, 'Suivre sur Instagram ', h('b', {}, '@' + INSTAGRAM))));
   }
 
+  function carte(t, photo, large) {
+    return h('a.carte', { href: '#' + t.id },
+      image(photo, large, { alt: '', loading: 'lazy' }),
+      h('div.etiquette', {}, h('h2', {}, t.nom), h('span', {}, pluriel(photosDe(t).length, 'photo'))));
+  }
+
   function accueil(themes) {
     // La photo d'ouverture choisie dans l'atelier ; à défaut, la couverture du premier thème.
-    const couvertureDe = t => photosDe(t).includes(t.couverture) ? t.couverture : photosDe(t)[0];
     const choisi = themes.find(t => photosDe(t).includes(V.data.ouverture)), source = choisi || themes[0];
     const une = choisi ? V.data.ouverture : source && couvertureDe(source);
     return [
@@ -101,10 +108,8 @@
         h('div.enseigne', {}, h('h1', {}, V.data.titre), versInstagram('a.insta'), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null)),
       h('main.bande.cartes', {}, themes.map((t, i) => {
         // La photo d'ouverture n'est pas répétée sur la carte de son thème.
-        const carte = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
-        return h('a.carte', { href: '#' + t.id },
-          image(carte, i === themes.length - 1 && i % 2 === 0 ? '92vw' : '(max-width: 800px) 92vw, 46vw', { alt: '', loading: 'lazy' }),
-          h('div.etiquette', {}, h('h2', {}, t.nom), h('span', {}, pluriel(photosDe(t).length, 'photo'))));
+        const photo = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
+        return carte(t, photo, i === themes.length - 1 && i % 2 === 0 ? '92vw' : '(max-width: 800px) 92vw, 46vw');
       })),
       pied(),
     ];
@@ -113,15 +118,17 @@
   // Répartit les photos en rangées pleines : dans une rangée, même hauteur, d'un bord à l'autre.
   // La taille choisie dans l'atelier donne la hauteur souhaitée ; on garde le découpage qui s'en approche le plus.
   const POIDS = { petite: .7, moyenne: 1, grande: 1.75 };
-  function ranger(ids, large) {
-    const etroit = large < 600, base = etroit ? 210 : 350, trou = etroit ? 6 : 16;
+  // `petites` : la vue d'ensemble, toutes les photos à la même petite hauteur.
+  function ranger(ids, large, petites) {
+    const etroit = large < 600, trou = etroit ? 6 : petites ? 10 : 16;
+    const base = petites ? (etroit ? 92 : 135) : etroit ? 210 : 350, parRangee = petites ? 16 : 6;
     const cout = [0], coupe = [0];
     for (let fin = 1; fin <= ids.length; fin++) {
       cout[fin] = Infinity;
-      for (let debut = fin - 1; debut >= 0 && fin - debut <= 6; debut--) {
+      for (let debut = fin - 1; debut >= 0 && fin - debut <= parRangee; debut--) {
         const lot = ids.slice(debut, fin).map(id => V.data.photos[id]);
         const haut = (large - trou * (lot.length - 1)) / lot.reduce((n, p) => n + ratio(p), 0);
-        const voulu = base * Math.max(...lot.map(p => POIDS[tailleDe(p)]));
+        const voulu = petites ? base : base * Math.max(...lot.map(p => POIDS[tailleDe(p)]));
         const c = cout[debut] + Math.log(haut / voulu) ** 2 + (haut > innerHeight * .95 ? 2 : 0);
         if (c < cout[fin]) { cout[fin] = c; coupe[fin] = debut; }
       }
@@ -164,12 +171,12 @@
     const mur = ids => { const el = h('div.mur'); murs.push([el, ids]); return el; };
     replacer = () => {
       const large = largeurMur();
-      for (const [el, ids] of murs) el.replaceChildren(...respirer(ids, large).map(lot => {
+      for (const [el, ids] of murs) el.replaceChildren(...(ensemble ? ranger(ids, large, true) : respirer(ids, large)).map(lot => {
         const somme = lot.reduce((n, id) => n + ratio(V.data.photos[id]), 0);
         return h(lot.length === 1 ? 'div.ligne.seule' : 'div.ligne', {}, lot.map(id => {
           const p = V.data.photos[id];
           return h('figure', { style: { '--r': ratio(p) } }, vignette(id, t, Math.round(large * ratio(p) / somme) + 'px'),
-            p.legende || p.lieu ? legende(p) : null); // une date seule ne se montre qu'en plein écran
+            !ensemble && (p.legende || p.lieu) ? legende(p) : null); // une date seule ne se montre qu'en plein écran
         }));
       }));
     };
@@ -193,16 +200,30 @@
       const garde = !retrouver && !V.apercu && place(t.id)?.filtre;
       filtrer(parties.find(g => g.sous && g.sous.id === garde)?.sous || null);
     }
-    replacer();
-    const suivant = themes[(themes.indexOf(t) + 1) % themes.length];
+    // Toutes les photos en petit, d'un coup d'œil : utile seulement pour les thèmes fournis.
+    const murale = h('main.bande.theme', {}, sections);
+    let bascule = null;
+    if (photosDe(t).length >= 12) {
+      bascule = h('button.bascule', { type: 'button', onclick: () => changerVue(!ensemble) });
+      const changerVue = voulue => {
+        ensemble = voulue;
+        murale.classList.toggle('ensemble', ensemble);
+        bascule.replaceChildren(icone(ensemble ? 'M4 4h16v7H4zM4 14h16v6H4z' : 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z'), ensemble ? 'Grandes photos' : 'Vue d’ensemble');
+        replacer();
+      };
+      changerVue(!V.apercu && !!place(t.id)?.ensemble);
+    } else replacer();
+    // Pour continuer la visite : les thèmes qui suivent, en images.
+    const suite = themes.slice(1).map((_, i) => themes[(themes.indexOf(t) + 1 + i) % themes.length]).slice(0, 3);
     return [
       menu(themes, t),
       h('header.bande.entete', {},
         h('h1', {}, t.nom),
         t.texte ? h('p.texte', {}, t.texte) : null,
-        filtres),
-      h('main.bande.theme', {}, sections),
-      suivant !== t ? h('div.bande.suivant', {}, h('p', {}, 'Thème suivant'), h('a', { href: '#' + suivant.id }, suivant.nom)) : null,
+        filtres || bascule ? h('div.reglages', {}, filtres, bascule) : null),
+      murale,
+      suite.length ? h('nav.bande.suite', { 'aria-label': 'Autres thèmes' }, h('h2', {}, 'À voir ensuite'),
+        h('div.cartes-suite', {}, suite.map(a => carte(a, couvertureDe(a), '(max-width: 800px) 46vw, 30vw')))) : null,
       pied(),
     ].filter(Boolean);
   }
@@ -358,7 +379,7 @@
 
   // La place où l'on s'est arrêté dans chaque page, gardée le temps de la visite.
   history.scrollRestoration = 'manual';
-  let page = null, filtre = null; // page affichée et sous-catégorie choisie
+  let page = null, filtre = null, ensemble = false; // page affichée, sous-catégorie choisie, vue d'ensemble
   const places = (() => { try { return JSON.parse(sessionStorage.getItem('places')) || {}; } catch { return {}; } })();
   const place = id => places[id];
   const oublier = id => { delete places[id]; };
@@ -367,7 +388,7 @@
     const haut = document.documentElement.scrollHeight;
     // Une page parcourue jusqu'au bout se reprend au début.
     if (page !== 'accueil' && scrollY + innerHeight * 1.6 > haut) oublier(page);
-    else places[page] = { y: scrollY, haut, filtre };
+    else places[page] = { y: scrollY, haut, filtre, ensemble };
     try { sessionStorage.setItem('places', JSON.stringify(places)); } catch { /* navigation privée */ }
   }
   addEventListener('pagehide', retenir);
@@ -389,6 +410,7 @@
     retenir();
     page = null;
     filtre = null;
+    ensemble = false;
     replacer = null;
     if (ancre === 'atelier') return V.atelier(app);
     // Un thème sans photo n'apparaît pas sur le site.
