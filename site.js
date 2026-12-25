@@ -110,7 +110,16 @@
     b.hidden = true;
     return b;
   }
+  // Sur l'accueil, le menu est posé sur la photo d'ouverture ; il reprend son fond clair une fois la photo passée.
+  function poserMenu() {
+    const nav = app.querySelector('.menu'), photo = nav && app.querySelector('.titree');
+    if (!photo) return;
+    nav.style.marginBottom = -nav.offsetHeight + 'px';
+    nav.classList.toggle('sur-photo', photo.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom + 80);
+  }
+  addEventListener('resize', poserMenu);
   addEventListener('scroll', () => {
+    poserMenu();
     const b = app.querySelector('.haut');
     if (b) b.hidden = scrollY < innerHeight;
     // Le filet sous le menu : plein quand la dernière photo du thème est à l'écran.
@@ -157,8 +166,8 @@
 
   function carte(t, photo, large) {
     return h('a.carte', { href: '#' + t.id },
-      image(photo, large, { alt: '', loading: 'lazy' }),
-      h('div.etiquette', {}, h('h2', {}, t.nom), h('span', {}, pluriel(photosDe(t).length, 'photo'))));
+      h('div.fenetre', {}, image(photo, large, { alt: '', loading: 'lazy' })),
+      h('div.etiquette', {}, h('h2', {}, t.nom), icone('M4 12h15M12 5l7 7-7 7'), h('span', {}, pluriel(photosDe(t).length, 'photo'))));
   }
 
   function accueil(themes) {
@@ -290,9 +299,10 @@
     return [
       menu(themes, t),
       h('header.bande.entete', {},
-        h('h1', {}, t.nom),
-        t.texte ? h('p.texte', {}, t.texte) : null,
-        filtres || bascule ? h('div.reglages', {}, filtres, bascule) : null),
+        h('div.tete', {},
+          h('h1', {}, t.nom),
+          t.texte ? h('p.texte', {}, t.texte) : null,
+          filtres || bascule ? h('div.reglages', {}, filtres, bascule) : null)),
       murale,
       suite.length ? h('nav.bande.suite', { 'aria-label': 'Autres thèmes' }, h('h2', {}, 'À voir ensuite'),
         h('div.cartes-suite', {}, suite.map(a => carte(a, couvertureDe(a), '(max-width: 800px) 46vw, 30vw')))) : null,
@@ -352,10 +362,17 @@
       return image;
     }
     // Une longue légende prend plus de place : l'espace du haut grandit d'autant.
+    // `--pied` : la hauteur de la légende. Sur un écran assez haut, la bande de vignettes a sa propre place sous la photo,
+    // avec un peu d'air ; l'espace du haut est le même. Ailleurs, elle passe par-dessus un instant.
+    const AIR = 16;
     const regler = () => {
       boite.style.removeProperty('--marge');
+      boite.style.removeProperty('--pied');
       const voulue = parseFloat(getComputedStyle(boite).getPropertyValue('--marge'));
-      if (voulue && infos.offsetHeight > voulue) boite.style.setProperty('--marge', infos.offsetHeight + 'px');
+      if (!voulue) return; // téléphone à l'horizontale : la photo prend tout
+      const pied = infos.offsetHeight, reserve = !bande.hidden && innerWidth >= 600 && innerHeight >= 680;
+      boite.style.setProperty('--pied', pied + 'px');
+      boite.style.setProperty('--marge', Math.max(voulue, reserve ? pied + bande.offsetHeight + AIR : pied) + 'px');
     };
     const redresser = () => { poserGlisse(); regler(); finZoom(); caler(); reveiller(); };
     // La place de la photo à l'écran, sans les bandes vides autour.
@@ -438,12 +455,11 @@
       }
       bande.querySelector('[aria-current]')?.removeAttribute('aria-current');
       bande.children[courant].setAttribute('aria-current', 'true');
-      caler();
     }
     function caler() {
       if (bande.hidden) return;
       const b = bande.children[courant], a = placePhoto();
-      bande.classList.toggle('fixe', cadre.clientHeight / 2 - a.haut / 2 - parseFloat(getComputedStyle(cadre).paddingTop) >= bande.offsetHeight);
+      bande.classList.toggle('fixe', cadre.clientHeight / 2 - a.haut / 2 >= infos.offsetHeight + bande.offsetHeight + AIR - 1);
       bande.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - bande.clientWidth / 2;
     }
     function reveiller() {
@@ -479,8 +495,9 @@
       infos.replaceChildren(
         h('p', {}, p.legende ? h('strong', {}, p.legende) : null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null),
         ids.length > 1 ? h('span.compte', {}, theme.nom + ' ', h('b', {}, `${courant + 1} / ${ids.length}`)) : '');
-      regler();
       regarnir();
+      regler();
+      caler();
       avant.disabled = courant === 0;
       const auBout = courant === ids.length - 1, focus = document.activeElement;
       apres.hidden = auBout;
@@ -717,6 +734,7 @@
     app.replaceChildren(
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)), hautDePage());
+    poserMenu();
     const ici = V.apercu ? null : place(page);
     scrollTo({ top: ici ? ici.y * document.documentElement.scrollHeight / ici.haut : 0, behavior: 'instant' });
     // Au retour d'un plein écran passé d'un thème à l'autre : revenir à la photo quittée.
@@ -743,7 +761,13 @@
     } catch { /* hors ligne : rien à faire */ }
   }
   addEventListener('popstate', () => fermer?.('retour'));
-  addEventListener('hashchange', () => V.data && V.afficher());
+  // D'une page à l'autre : l'ancienne s'efface pendant que la nouvelle apparaît, quand le navigateur sait le faire.
+  addEventListener('hashchange', () => {
+    if (!V.data) return;
+    if (!document.startViewTransition || fermer || calme() || !page || location.hash === '#atelier') return V.afficher();
+    const passage = document.startViewTransition(() => V.afficher());
+    for (const p of [passage.ready, passage.finished]) p.catch(() => {}); // interrompu par un autre clic : rien à faire
+  });
   addEventListener('DOMContentLoaded', async () => {
     try {
       const rep = await fetch('data/site.json', { cache: 'no-cache' });

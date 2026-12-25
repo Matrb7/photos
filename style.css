@@ -44,9 +44,18 @@ button{cursor:pointer}
 .coup-doeil img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#0000000d}
 @media(min-width:801px) and (max-width:1150px){.menu,.liens{column-gap:16px}}
 
+/* Posé sur la photo d'ouverture : transparent et blanc. Le nom du site, déjà écrit en grand sur la photo, n'y est pas répété. */
+.menu{transition:background-color .25s,color .25s}
+.sur-photo:not(.deplie){background:none;color:#fff;box-shadow:none;text-shadow:0 1px 10px #0009}
+.sur-photo:not(.deplie) .insta{color:#fff;margin-left:-11px}
+.sur-photo:not(.deplie) .nom{display:none}
+.sur-photo:not(.deplie) .ouvre-menu{margin-left:auto;border-color:#fff;background:#0000004d;text-shadow:none}
+.sur-photo .vers-atelier{text-shadow:none}
+.titree::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:130px;background:linear-gradient(#00000080,#0000);pointer-events:none}
+
 /* Accueil : une photo d'ouverture, puis une carte par thème */
 .ouverture .photo{width:100%}
-.ouverture .photo img{aspect-ratio:auto;height:min(78vh,62.5vw)}
+.ouverture .photo img{aspect-ratio:auto;height:min(88vh,66vw)}
 .enseigne{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 32px;padding:22px max(4vw,16px,env(safe-area-inset-left),50% - 700px)}
 .enseigne h1{font-size:clamp(36px,4.6vw,64px)}
 .enseigne p{font-size:19px;color:var(--doux)}
@@ -58,6 +67,16 @@ button{cursor:pointer}
 @media(min-width:801px){.cartes .carte:last-child:nth-child(odd){grid-column:1/-1}.cartes .carte:last-child:nth-child(odd) img{aspect-ratio:21/9}}
 .carte:hover h2{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
 .etiquette{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 18px 14px;background:var(--bande)}
+/* À la souris : la photo avance doucement dans son cadre et une flèche apparaît près du nom. */
+.fenetre{overflow:hidden}
+.etiquette svg{display:none}
+@media(hover:hover){
+ .carte img{transition:transform 1.6s cubic-bezier(.2,.6,.2,1)}
+ .carte:is(:hover,:focus-visible) img{transform:scale(1.05)}
+ .etiquette svg{display:block;align-self:center;flex:none;width:24px;height:24px;margin:0 auto 0 -4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .3s}
+ .carte:is(:hover,:focus-visible) .etiquette svg{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){.carte:is(:hover,:focus-visible) img{transform:none}}
 .etiquette h2{font-size:clamp(26px,2.8vw,38px)}
 .etiquette h2::first-letter{text-transform:uppercase}
 .etiquette span{flex:none}
@@ -92,9 +111,10 @@ button{cursor:pointer}
 .photo{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
 .photo img{width:100%;aspect-ratio:var(--r);object-fit:cover;background:#0000000d}
 .photo:hover img{filter:brightness(1.04)}
-.theme{min-height:70vh;padding-top:36px}
-.entete{padding-bottom:0}
-.entete h1{font-size:clamp(42px,6.4vw,80px)}
+.theme{min-height:70vh;padding-top:26px}
+.tete{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline}
+.entete h1{font-size:clamp(34px,3.8vw,54px)}
+.tete .texte{margin:0;padding:0;max-width:60ch}
 .texte{margin-top:14px;padding-right:max(0px,100% - 60ch);font-size:19px;color:var(--doux);white-space:pre-line}
 .mur,.ligne{display:grid;gap:16px}
 .ligne{display:flex}
@@ -108,10 +128,9 @@ button{cursor:pointer}
 .theme section+section{margin-top:clamp(40px,5vw,72px)}
 .theme h2{font-size:clamp(28px,3.4vw,42px);margin-top:36px}
 .theme h2+.mur,.theme h2+.texte+.mur{margin-top:20px}
-.reglages{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:26px}
+.reglages{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-left:auto}
 .filtres{display:flex;flex-wrap:wrap;gap:8px}
 .bascule{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;border:0;background:none;text-decoration:underline;text-underline-offset:6px}
-.filtres+.bascule{margin-left:auto}
 .bascule svg{width:20px;height:20px;fill:currentColor}
 /* Vue d'ensemble */
 .ensemble :is(.mur,.ligne){gap:10px}
@@ -135,13 +154,17 @@ button{cursor:pointer}
 .vide{padding:36px 0;color:var(--doux)}
 
 .page-theme .menu,.entete{background:var(--bande)}
-.entete{padding-bottom:clamp(24px,3vw,44px)}
+.entete{padding-block:clamp(10px,1.4vw,20px) clamp(14px,1.8vw,26px)}
 .theme h2{display:table;padding:6px 16px 9px;background:var(--bande)}
 .enseigne,.pied{background:var(--bande)}
 
+/* Passage en fondu d'une page à l'autre ; le menu reste en place. */
+::view-transition{pointer-events:none}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.32s}
+
 /* Plein écran */
 /* Le même fond pour toutes les photos : le blanc cassé des pages, assombri, plus clair derrière la photo. */
-#visionneuse{position:fixed;inset:0;z-index:10;--marge:48px;color:#fff}
+#visionneuse{position:fixed;inset:0;z-index:10;--marge:48px;--pied:34px;color:#fff}
 #visionneuse::before{content:"";position:absolute;inset:0;z-index:-1;background:#11100f radial-gradient(ellipse 78% 85% at center,#716e68,#3a3835 52%,#11100f)}
 /* À l'ouverture, le fond et les boutons arrivent pendant que la photo grandit. */
 .arrive::before,.arrive>:not(.cadre,.vignettes){animation:apparait .38s ease both}
@@ -164,11 +187,11 @@ button{cursor:pointer}
 .glisse .cadre img:not(.sort){transition:none}
 .lache .cadre img:not(.sort){transition:transform .23s ease-out}
 /* Bande de vignettes, juste au-dessus de la légende */
-.vignettes{position:absolute;left:0;right:0;bottom:var(--marge);display:flex;gap:4px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;background:#000000a6;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.vignettes{position:absolute;left:0;right:0;bottom:var(--pied);display:flex;gap:4px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;background:#000000a6;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .vignettes::-webkit-scrollbar{display:none}
 .vignettes:is(.vue,.fixe){opacity:1;visibility:visible}
 .vignettes.fixe{background:none}
-.vignettes button{flex:none;width:66px;height:46px;padding:0;border:0;background:#ffffff1f;opacity:.6}
+.vignettes button{flex:none;width:62px;height:42px;padding:0;border:0;background:#ffffff1f;opacity:.6}
 .vignettes button:first-child{margin-left:auto}
 .vignettes button:last-child{margin-right:auto}
 .vignettes button:hover{opacity:1}
@@ -294,7 +317,7 @@ textarea{resize:vertical;line-height:1.4}
  .liens small{display:inline-block!important;flex:none;font-size:15px;color:var(--doux)}
 }
 @media(max-width:800px){
- .ouverture .photo img{height:auto;aspect-ratio:1}
+ .ouverture .photo img{height:auto;aspect-ratio:5/6}
  .titree .enseigne{gap:2px 32px}
  .titree .enseigne p{flex-basis:100%;padding-right:64px;font-size:17px;line-height:1.35}
  .decouvrir{position:absolute;right:16px;bottom:20px;width:48px;padding:0;justify-content:center}
@@ -315,12 +338,17 @@ textarea{resize:vertical;line-height:1.4}
  .theme{padding:6px 0 28px}
  .theme h2,.theme section>.texte{margin-inline:16px}
  .mur,.ligne,.ensemble :is(.mur,.ligne){gap:6px}
- .filtres+.bascule{margin-left:0}
+ .entete{padding-block:8px 14px}
+ .tete{gap:2px 16px}
+ .tete h1{margin-right:auto}
+ .tete .texte{order:2;flex-basis:100%;font-size:17px}
+ .reglages{display:contents}
+ .filtres{order:3;margin-top:8px}
  .legende{padding:7px 16px 12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cadre img:not(.sort){animation:none;transition:none}.cadre .sort{display:none}}
 /* Téléphone tenu droit : les flèches passent sous la photo. */
-@media(max-width:600px) and (orientation:portrait){.avant,.apres,.vers-suivant{top:auto;bottom:calc(var(--marge) + 66px)}}
+@media(max-width:600px) and (orientation:portrait){.avant,.apres,.vers-suivant{top:auto;bottom:calc(var(--pied) + 64px)}}
 @media(max-height:500px){#visionneuse{--marge:38px}.infos{padding-block:8px}}
 /* Téléphone à l'horizontale : la photo prend tout l'écran ; une touche montre ou cache les boutons. */
 .couche #visionneuse{--marge:0px}
