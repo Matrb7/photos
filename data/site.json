@@ -280,12 +280,11 @@
    "id": "minimalisme",
    "nom": "Minimalisme",
    "texte": "",
-   "couleur": "Rose",
+   "couleur": "Lavande",
    "couverture": null,
    "photos": [
     "pmy2svh3mfw1",
     "pmy2svh4y5gb",
-    "pmy2svh6bpgw",
     "pmy2svh7hxn4",
     "pmy2svh8fus4",
     "pmy2svh98atf",
@@ -1213,13 +1212,6 @@
    "date": "17 juillet 2026",
    "l": 2000,
    "h": 1333
-  },
-  "pmy2svh6bpgw": {
-   "legende": "",
-   "lieu": "",
-   "date": "17 juillet 2026",
-   "l": 2000,
-   "h": 1073
   },
   "pmy2svh7hxn4": {
    "legende": "",
