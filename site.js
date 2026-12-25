@@ -56,7 +56,7 @@
       h('div.liens', { id: 'liens' },
         h('a.vers-accueil', { href: '#accueil', 'aria-current': actuel ? null : 'page' }, 'Accueil'),
         themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom, h('small', {}, pluriel(photosDe(t).length, 'photo')))),
-        themes.length > 1 ? h('a', { href: '#' + TOUTES, 'aria-current': actuel?.tout ? 'page' : null }, 'Tout voir', h('small', {}, pluriel(toutes(themes).photos.length, 'photo'))) : null),
+        themes.length > 1 ? h('a.tout', { href: '#' + TOUTES, 'aria-current': actuel?.tout ? 'page' : null }, 'Tout voir', h('small', {}, pluriel(toutes(themes).photos.length, 'photo'))) : null),
       // Pour ceux qui gèrent le site : visible seulement là où la clé est enregistrée.
       V.gere() && !V.apercu ? h('a.vers-atelier', { href: '#atelier' }, 'Atelier') : null,
       actuel ? h('span.progres', { 'aria-hidden': 'true' }) : null);
@@ -126,7 +126,7 @@
   function pied(themes, actuel) {
     return h('footer.pied', {},
       themes.length > 1 ? h('nav.plan-site', { 'aria-label': 'Tous les thèmes' },
-        [...themes, { id: TOUTES, nom: 'Toutes les photos', tout: true }].filter(t => t.id !== actuel?.id).map(t => h('a', { href: '#' + t.id }, t.nom))) : null,
+        [...themes, { id: TOUTES, nom: 'Toutes les photos', tout: true }].filter(t => t.id !== actuel?.id).map(t => h(t.tout ? 'a.tout' : 'a', { href: '#' + t.id }, t.nom))) : null,
       h('p', {}, V.data.apropos || ''),
       versInstagram('a.suivre', h('span', {}, 'Suivre sur Instagram ', h('b', {}, '@' + INSTAGRAM))),
       partager());

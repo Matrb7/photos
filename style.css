@@ -385,3 +385,15 @@ textarea{resize:vertical;line-height:1.4}
 .progres{height:3px;background:var(--touche)}
 .etiquette svg{color:var(--touche)}
 .vignettes [aria-current]{outline-color:#f0863f}
+
+/* « Tout voir » n'est pas un thème : un petit bouton au contour fin, un peu à l'écart. */
+:is(.liens,.plan-site) .tout{align-self:center;min-height:36px;margin-left:8px;padding:0 16px;border:1.5px solid currentColor;border-radius:18px;text-decoration:none}
+:is(.liens,.plan-site) .tout:is(:hover,[aria-current]){background:var(--encre);border-color:var(--encre);color:#fff;text-shadow:none}
+.sur-photo:not(.deplie) .tout{background:#0000004d;border-color:#ffffffb3;text-shadow:none}
+.sur-photo:not(.deplie) .tout:hover{background:#fff;border-color:#fff;color:var(--encre)}
+@media(max-width:800px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ .liens .tout{align-self:auto;min-height:50px;margin:16px 0 4px;padding:0 20px;align-items:center;border:1.5px solid var(--encre);border-radius:25px;font-size:19px}
+ .liens .tout:is(:hover,[aria-current]) small{color:#fff}
+ .plan-site .tout{margin:6px 0}
+}
+@media(min-width:801px) and (max-width:1000px){.menu,.liens{column-gap:13px;font-size:16px}.liens .tout{margin-left:2px;padding:0 11px}}
