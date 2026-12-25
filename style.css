@@ -49,7 +49,7 @@ button{cursor:pointer}
 .etiquette span{flex:none}
 
 /* Photos */
-.photo{display:block;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
+.photo{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
 .photo img{width:100%;aspect-ratio:var(--r);object-fit:cover;background:#fff6}
 .photo:hover img{filter:brightness(1.04)}
 .theme{min-height:70vh;padding-top:36px}
