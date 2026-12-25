@@ -52,15 +52,7 @@
       h('a', { href: '#atelier' }, 'Atelier'));
   }
 
-  function colorer(teinte) {
-    const fond = fondDe(V.data);
-    document.body.dataset.fond = fond;
-    document.body.style.setProperty('--teinte', teinte);
-    document.body.style.setProperty('--fond', fond === 'neutre' ? blancCasse(teinte) : teinte);
-  }
-
   function accueil(themes) {
-    colorer(couleur(V.data.couleur));
     // La photo d'ouverture choisie dans l'atelier ; à défaut, la couverture du premier thème.
     const couvertureDe = t => photosDe(t).includes(t.couverture) ? t.couverture : photosDe(t)[0];
     const choisi = themes.find(t => photosDe(t).includes(V.data.ouverture)), source = choisi || themes[0];
@@ -73,7 +65,7 @@
       h('main.bande.cartes', {}, themes.map(t => {
         // La photo d'ouverture n'est pas répétée sur la carte de son thème.
         const carte = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
-        return h('a.carte', { href: '#' + t.id, style: { '--teinte': couleur(t.couleur) } },
+        return h('a.carte', { href: '#' + t.id },
           image(carte, '(max-width: 800px) 92vw, 46vw', { alt: '', loading: 'lazy' }),
           h('div.etiquette', {}, h('h2', {}, t.nom), h('span', {}, pluriel(photosDe(t).length, 'photo'))));
       })),
@@ -130,7 +122,6 @@
   }
 
   function pageTheme(t, themes) {
-    colorer(couleur(t.couleur));
     const parties = groupes(t, photosDe(t)).filter(g => g.ids.length);
     const murs = [];
     const mur = ids => { const el = h('div.mur'); murs.push([el, ids]); return el; };
@@ -324,6 +315,7 @@
     const themes = visibles();
     const theme = themes.find(t => t.id === ancre);
     document.title = theme ? `${theme.nom} · ${V.data.titre}` : V.data.titre;
+    document.body.style.removeProperty('--fond'); // posé par l'atelier
     app.className = theme ? 'page-theme' : 'page-accueil';
     app.replaceChildren(
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),

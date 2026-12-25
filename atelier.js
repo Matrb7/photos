@@ -115,11 +115,10 @@
     liste.splice(vers, 0, x);
   }
   function nouveauTheme() {
-    const noms = Object.keys(PASTELS);
     let id;
     do id = 'theme-' + Math.random().toString(36).slice(2, 7); while (V.data.themes.some(t => t.id === id));
     changer(() => {
-      V.data.themes.push({ id, nom: 'Nouveau thème', texte: '', couleur: noms[(V.data.themes.length + 1) % noms.length], couverture: null, photos: [] });
+      V.data.themes.push({ id, nom: 'Nouveau thème', texte: '', couverture: null, photos: [] });
       rayon = id;
       choisies.clear();
     });
@@ -456,10 +455,6 @@
       onchange: () => { if (avant && avant !== copie()) { passe.push(avant); avant = copie(); } apres?.(); barre(); },
     }));
   }
-  function palette(objet) {
-    return h('div.groupe', {}, 'Couleur', h('div.couleurs', {}, Object.entries(PASTELS).map(([nom, c]) =>
-      h('button', { type: 'button', title: nom, 'aria-label': nom, 'aria-pressed': String(objet.couleur === nom), style: { background: c }, onclick: () => changer(() => { objet.couleur = nom; }) }))));
-  }
 
   // La barre est mise à jour sur place : la recréer pendant un clic ferait perdre ce clic.
   function creerBarre() {
@@ -479,15 +474,15 @@
   }
 
   function rayons() {
-    const item = (id, nom, n, c, t) => h('button', {
+    const item = (id, nom, n, t) => h('button', {
       type: 'button', 'aria-current': rayon === id ? 'true' : null,
       onclick: () => { rayon = t ? t.id : id; choisies.clear(); plusieurs = false; sousCible = ''; message = null; dessiner(); scrollTo(0, 0); },
-    }, c ? h('i', { style: { background: c } }) : null, h('span', { 'data-nom': t?.id }, nom), n == null ? null : h('small', {}, String(n)));
+    }, h('span', { 'data-nom': t?.id }, nom), n == null ? null : h('small', {}, String(n)));
     return h('nav.rayons', { 'aria-label': 'Rayons' },
       item('site', 'Titre et textes'),
       item('toutes', 'Toutes les photos', listes.toutes().length),
       item('aclasser', 'À classer', listes.aclasser().length),
-      V.data.themes.map(t => item(t.id, t.nom || 'Sans nom', t.photos.length, couleur(t.couleur), t)),
+      V.data.themes.map(t => item(t.id, t.nom || 'Sans nom', t.photos.length, t)),
       h('button.nouveau', { type: 'button', onclick: nouveauTheme }, 'Créer un thème'));
   }
 
@@ -504,9 +499,9 @@
         champ('Légende', p, 'legende', { id: `legende-${id}` }),
         h('div.duo', {}, champ('Lieu', p, 'lieu', { id: `lieu-${id}` }), champ('Date', p, 'date', { id: `date-${id}` })),
         t?.sous?.length ? h('div.groupe', {}, 'Sous-catégorie', h('div.puces', {}, [null, ...t.sous].map(s =>
-          h('button', { type: 'button', 'aria-pressed': String(sousDe(t, id) === s), 'data-nom': s?.id, style: { '--c': couleur(t.couleur) }, onclick: () => sousDe(t, id) !== s && changer(() => classer(t, id, s?.id)) }, s ? s.nom || 'Sans nom' : 'Aucune')))) : null,
+          h('button', { type: 'button', 'aria-pressed': String(sousDe(t, id) === s), 'data-nom': s?.id, onclick: () => sousDe(t, id) !== s && changer(() => classer(t, id, s?.id)) }, s ? s.nom || 'Sans nom' : 'Aucune')))) : null,
         h('div.groupe', {}, 'Taille sur le site', h('div.puces', {}, Object.entries(TAILLES).map(([cle, nom]) =>
-          h('button', { type: 'button', 'aria-pressed': String(tailleDe(p) === cle), style: { '--c': '#ffd9cc' }, onclick: () => tailleDe(p) !== cle && changer(() => { p.taille = cle; }) }, nom)))),
+          h('button', { type: 'button', 'aria-pressed': String(tailleDe(p) === cle), onclick: () => tailleDe(p) !== cle && changer(() => { p.taille = cle; }) }, nom)))),
         h('div.petits', {},
           t ? bouton('Avant', () => changer(() => deplacer(t.photos, t.photos.indexOf(id), t.photos.indexOf(ids[i - 1]))), '', { disabled: i === 0 }) : null,
           t ? bouton('Après', () => changer(() => deplacer(t.photos, t.photos.indexOf(id), t.photos.indexOf(ids[i + 1]))), '', { disabled: i === ids.length - 1 }) : null,
@@ -588,7 +583,6 @@
     return h('div.champs', {},
       champ('Nom du thème', t, 'nom', { id: 'nom-theme', class: 'gros', maxlength: 60 }, () => { nommerAdresse(t); sauver(); }),
       champ('Petit texte de présentation (facultatif)', t, 'texte', { id: 'texte-theme', multi: 2 }),
-      palette(t),
       reglagesSous(t),
       h('div.actions', {},
         bouton('Monter dans la liste', () => changer(() => deplacer(V.data.themes, i, i - 1)), 'bouton', { disabled: i === 0 }),
@@ -606,9 +600,6 @@
         champ('Titre du site', V.data, 'titre', { id: 'titre-site', class: 'gros', maxlength: 80 }),
         champ('Phrase d’accueil', V.data, 'sousTitre', { id: 'sous-titre', multi: 2 }),
         champ('Texte en bas de page (contact, droits…)', V.data, 'apropos', { id: 'apropos', multi: 3 }),
-        palette(V.data),
-        h('div.groupe', {}, 'Fond des pages', h('div.puces', {}, Object.entries(FONDS).map(([cle, nom]) =>
-          h('button', { type: 'button', 'aria-pressed': String(fondDe(V.data) === cle), style: { '--c': '#ffd9cc' }, onclick: () => fondDe(V.data) !== cle && changer(() => { V.data.fond = cle; }) }, nom)))),
         h('div.actions', {},
           modifie ? bouton(enLigne ? 'Abandonner mes changements' : 'Remettre les exemples', repartir, 'bouton.rouge') : null,
           enLigne ? bouton('Changer la clé', () => { ecrireCle(null); pret = false; V.atelier(app); }) : null)),
@@ -669,7 +660,7 @@
   V.atelier = async racine => {
     app = racine;
     document.title = 'Atelier · ' + V.data.titre;
-    document.body.style.setProperty('--fond', '#f1f0f8');
+    document.body.style.setProperty('--fond', '#f4f2ef');
     if (enLigne && !lireCle()) return demanderCle();
     if (!pret) {
       app.className = 'atelier';

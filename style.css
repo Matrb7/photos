@@ -3,8 +3,8 @@
 @font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
 
-/* Une seule ambiance pastel, le jour comme la nuit. */
-:root{color-scheme:light;--encre:#2b2a3d;--doux:#55536b;--fond:#dcd9f1;--accent:#b8402f}
+/* Une seule couleur neutre pour tout le site : `--bande` pour les bandeaux, `--fond` pour les pages. */
+:root{color-scheme:light;--encre:#211f1d;--doux:#5e5a55;--fond:#faf9f7;--bande:#e8e5e0;--accent:#b8402f}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -30,7 +30,7 @@ button{cursor:pointer}
 .menu a:hover,.menu [aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 /* Deux classes : le bouton passe devant les règles des liens du menu et de l'aperçu. */
 .menu .vers-atelier,.apercu .vers-atelier{min-height:52px;padding:0 26px;border-radius:10px;font-size:20px;font-weight:700;text-decoration:none;background:var(--encre);color:#fff}
-.apercu .vers-atelier{background:#ffd9cc;color:var(--encre)}
+.apercu .vers-atelier{background:#f4f2ef;color:var(--encre)}
 .menu .vers-atelier:hover,.apercu .vers-atelier:hover{text-decoration:underline;text-underline-offset:5px}
 .menu .nom{font-weight:700;margin-right:auto}
 
@@ -45,14 +45,14 @@ button{cursor:pointer}
 .carte{text-decoration:none}
 .carte img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#0000000d}
 .carte:hover h2{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
-.etiquette{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 18px 14px;background:var(--teinte)}
+.etiquette{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 18px 14px;background:var(--bande)}
 .etiquette h2{font-size:clamp(26px,2.8vw,38px)}
 .etiquette h2::first-letter{text-transform:uppercase}
 .etiquette span{flex:none}
 
 /* Photos */
 .photo{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
-.photo img{width:100%;aspect-ratio:var(--r);object-fit:cover;background:#fff6}
+.photo img{width:100%;aspect-ratio:var(--r);object-fit:cover;background:#0000000d}
 .photo:hover img{filter:brightness(1.04)}
 .theme{min-height:70vh;padding-top:36px}
 .entete{padding-bottom:0}
@@ -78,12 +78,10 @@ button{cursor:pointer}
 .pied a{display:inline-flex;align-items:center;min-height:44px}
 .vide{padding:36px 0;color:var(--doux)}
 
-/* Fond neutre : les photos sur blanc cassé, le pastel sur les bandeaux et les titres. */
-[data-fond=neutre] .photo img{background:#0000000d}
-[data-fond=neutre] .page-theme .menu,[data-fond=neutre] .entete{background:var(--teinte)}
-[data-fond=neutre] .entete{padding-bottom:clamp(24px,3vw,44px)}
-[data-fond=neutre] .theme h2{display:table;padding:6px 16px 9px;background:var(--teinte)}
-[data-fond=neutre] .enseigne,[data-fond=neutre] .pied{background:var(--teinte)}
+.page-theme .menu,.entete{background:var(--bande)}
+.entete{padding-bottom:clamp(24px,3vw,44px)}
+.theme h2{display:table;padding:6px 16px 9px;background:var(--bande)}
+.enseigne,.pied{background:var(--bande)}
 
 /* Plein écran */
 /* Le même fond pour toutes les photos : le blanc cassé des pages, assombri, plus clair derrière la photo. */
@@ -118,45 +116,42 @@ button{cursor:pointer}
 .apercu a{display:inline-flex;min-height:40px;align-items:center;font-weight:600}
 
 /* Atelier */
-.atelier{--fond:#f1f0f8;background:#f1f0f8;min-height:100vh}
+.atelier{--fond:#f4f2ef;background:#f4f2ef;min-height:100vh}
 .outils{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(2vw,16px);background:var(--encre);color:#fff}
 .outils strong{font-size:20px}
-.outils .etat{margin-right:auto;color:#d9d7ea;font-size:15px}
+.outils .etat{margin-right:auto;color:#d6d2cb;font-size:15px}
 .outils :focus-visible{outline-color:#fff}
 .bouton{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid currentColor;border-radius:8px;background:none;text-decoration:none;font-weight:600}
 .bouton:disabled{opacity:.45;cursor:default}
 .plein{background:var(--encre);border-color:var(--encre);color:#fff}
-.outils .plein{background:#ffd9cc;border-color:#ffd9cc;color:var(--encre)}
+.outils .plein{background:#f4f2ef;border-color:#f4f2ef;color:var(--encre)}
 .rouge{color:var(--accent)}
 .plan{display:grid;grid-template-columns:250px minmax(0,1fr)}
-.rayons{padding:20px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #d5d3e4}
+.rayons{padding:20px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #dcd8d2}
 .rayons button{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:0;border-radius:8px;background:none;text-align:left;white-space:nowrap}
 .rayons button span{overflow:hidden;text-overflow:ellipsis}
-.rayons button:hover{background:#e4e2f0}
+.rayons button:hover{background:#e8e5e0}
 .rayons [aria-current]{background:#fff;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--encre)}
 .rayons small{margin-left:auto;font-size:14px;color:var(--doux);font-weight:400}
-.rayons i{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid #0003}
 .rayons .nouveau{font-weight:600;color:var(--accent)}
 .etabli{padding:24px max(2vw,16px) 80px}
 .etabli h1{font-size:34px;margin-bottom:6px}
 .champs{display:grid;gap:14px;max-width:760px;margin-bottom:26px}
 label,.groupe{display:grid;gap:5px;font-size:15px;color:var(--doux)}
-input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #a9a6c0;border-radius:8px;background:#fff;color:var(--encre);font-size:16px}
+input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #aaa59d;border-radius:8px;background:#fff;color:var(--encre);font-size:16px}
 textarea{resize:vertical;line-height:1.4}
 .gros{font-size:26px;font-weight:700}
-.couleurs,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.couleurs button{width:44px;height:44px;border-radius:50%;border:1px solid #0003}
-.couleurs [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--encre)}
-.depot{display:grid;justify-items:center;gap:10px;padding:30px 20px;margin-bottom:22px;border:2px dashed #8f8bad;border-radius:14px;background:#fff;text-align:center}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.depot{display:grid;justify-items:center;gap:10px;padding:30px 20px;margin-bottom:22px;border:2px dashed #8f8a82;border-radius:14px;background:#fff;text-align:center}
 .depot.dessus{background:#ffe9e0;border-color:var(--accent)}
 .depot p{color:var(--doux);font-size:15px;max-width:60ch}
 .depot input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
-.lot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin-bottom:18px;background:#ffd9cc;border-radius:10px}
+.lot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin-bottom:18px;background:#e8e5e0;border-radius:10px}
 .lot select{width:auto;flex:0 1 230px}
 .fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
 .fiche{background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .fiche.cible{box-shadow:0 0 0 3px var(--accent)}
-.fiche .image{position:relative;background:#e3e1ee}
+.fiche .image{position:relative;background:#e8e5e0}
 .fiche img{width:100%;height:190px;object-fit:contain}
 .fiche img[draggable=true]{cursor:grab}
 .coche{position:absolute;top:0;left:0;width:48px;height:48px;display:grid;place-items:center}
@@ -178,10 +173,10 @@ textarea{resize:vertical;line-height:1.4}
 .etabli h2 small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--doux);margin-left:8px}
 .choix-sous{width:min(320px,100%);text-align:left}
 .puces{display:flex;flex-wrap:wrap;gap:6px}
-.puces button{min-height:36px;padding:2px 12px;border-radius:18px;border:1px solid #a9a6c0;background:#fff;font-size:15px;max-width:100%;overflow-wrap:anywhere}
-.puces [aria-pressed=true]{background:var(--c);border-color:var(--encre);font-weight:600}
+.puces button{min-height:36px;padding:2px 12px;border-radius:18px;border:1px solid #aaa59d;background:#fff;font-size:15px;max-width:100%;overflow-wrap:anywhere}
+.puces [aria-pressed=true]{background:#e8e5e0;border-color:var(--encre);font-weight:600}
 .petits{display:flex;flex-wrap:wrap;gap:4px}
-.petits button{min-height:40px;padding:0 10px;border:0;border-radius:6px;background:#eceaf5;font-size:15px}
+.petits button{min-height:40px;padding:0 10px;border:0;border-radius:6px;background:#eeebe6;font-size:15px}
 .petits button:disabled{opacity:.4}
 .message{padding:14px 16px;margin-bottom:20px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--encre);max-width:900px}
 .message.erreur{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -198,7 +193,7 @@ textarea{resize:vertical;line-height:1.4}
  .ouverture .photo img{height:auto;aspect-ratio:4/3}
  .cartes{grid-template-columns:minmax(0,1fr)}
  .plan{grid-template-columns:minmax(0,1fr)}
- .rayons{flex-direction:row;overflow-x:auto;padding:10px 12px;border:0;border-bottom:1px solid #d5d3e4}
+ .rayons{flex-direction:row;overflow-x:auto;padding:10px 12px;border:0;border-bottom:1px solid #dcd8d2}
  .rayons button{flex:none}
  .sous{grid-template-columns:minmax(0,1fr)}
 }
@@ -218,6 +213,6 @@ textarea{resize:vertical;line-height:1.4}
 #app:not(.atelier) :is(h1,h2),.suivant a,.menu .nom{font-family:"Newsreader",Georgia,serif;font-weight:420;letter-spacing:-.015em}
 .menu .nom{font-size:1.3em;font-weight:500;letter-spacing:0;padding-top:5px}
 #app:not(.atelier) :is(h1,h2){padding-top:.1em}
-[data-fond=neutre] #app:not(.atelier) .theme h2{padding:9px 16px 5px}
+#app:not(.atelier) .theme h2{padding:9px 16px 5px}
 @media(max-width:800px){.menu .nom{font-size:1.04em}}
 @media(min-width:600px){.seule{margin-block:28px}.mur>.seule:first-child{margin-top:0}}

@@ -1,9 +1,4 @@
-// Ce que le site et l'atelier partagent : les données, les couleurs, quelques outils.
-const PASTELS = {
-  Lavande: '#dcd9f1', Rose: '#f6d7da', Pêche: '#fbdcc6', Citron: '#f7ebb4',
-  Menthe: '#cde8d6', Ciel: '#cbe2f2', Lilas: '#ecd5ec', Sable: '#eae0d1',
-};
-
+// Ce que le site et l'atelier partagent : les données et quelques outils.
 const V = {
   data: null,        // contenu de data/site.json
   images: new Map(), // photos ajoutées dans l'atelier, pas encore publiées
@@ -49,13 +44,6 @@ const sousDe = (theme, id) => theme.sous?.find(s => s.id === theme.dans?.[id]) |
 // Les photos d'un thème par groupe : d'abord celles sans sous-catégorie, puis chaque sous-catégorie.
 const groupes = (theme, ids) => [null, ...(theme.sous || [])].map(sous => ({ sous, ids: ids.filter(id => sousDe(theme, id) === sous) }));
 const ratio = photo => (photo.l / photo.h) || 1.5;
-const couleur = nom => PASTELS[nom] || PASTELS.Lavande;
-// Fond des pages : « neutre » (blanc cassé, pastel en touches) ou « pastel » (pastel partout).
-const FONDS = { neutre: 'Blanc cassé, pastel en touches', pastel: 'Pastel partout' };
-const fondDe = data => FONDS[data.fond] ? data.fond : 'neutre';
-// Un blanc cassé à peine teinté par la couleur donnée.
-const blancCasse = hex => '#' + [1, 3, 5].map((i, n) =>
-  Math.round(parseInt(hex.slice(i, i + 2), 16) * .1 + [251, 250, 248][n] * .9).toString(16).padStart(2, '0')).join('');
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 // Réunit deux versions du site parties d'une même base : `ici` (le brouillon) et `la` (en ligne).
