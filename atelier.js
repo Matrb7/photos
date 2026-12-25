@@ -103,6 +103,7 @@
     changer(() => ids.forEach(id => {
       V.data.themes.forEach(t => retirer(t, id));
       delete V.data.photos[id];
+      if (V.data.ouverture === id) V.data.ouverture = null;
       choisies.delete(id);
     }));
     dire(`${pluriel(ids.length, 'photo')} hors du site. Le bouton Annuler permet de revenir en arrière.`);
@@ -397,7 +398,7 @@
       h('div.image', {},
         h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy', draggable: t ? 'true' : 'false' }),
         plusieurs ? h('label.coche', {}, h('input', { type: 'checkbox', 'aria-label': 'Choisir cette photo', checked: choisies.has(id), onchange: e => { e.target.checked ? choisies.add(id) : choisies.delete(id); lot(); } })) : null,
-        t && t.couverture === id ? h('span.marque', {}, 'Couverture') : null),
+        V.data.ouverture === id || (t && t.couverture === id) ? h('span.marque', {}, [V.data.ouverture === id && 'Ouverture du site', t && t.couverture === id && 'Couverture'].filter(Boolean).join(' · ')) : null),
       h('div.corps', {},
         champ('Légende', p, 'legende', { id: `legende-${id}` }),
         h('div.duo', {}, champ('Lieu', p, 'lieu', { id: `lieu-${id}` }), champ('Date', p, 'date', { id: `date-${id}` })),
@@ -409,6 +410,8 @@
           t ? bouton('Avant', () => changer(() => deplacer(t.photos, t.photos.indexOf(id), t.photos.indexOf(ids[i - 1]))), '', { disabled: i === 0 }) : null,
           t ? bouton('Après', () => changer(() => deplacer(t.photos, t.photos.indexOf(id), t.photos.indexOf(ids[i + 1]))), '', { disabled: i === ids.length - 1 }) : null,
           t && t.couverture !== id ? bouton('Mettre en couverture', () => changer(() => { t.couverture = id; }), '') : null,
+          // En hauteur, la photo serait trop coupée par le grand format large de l'accueil.
+          V.data.ouverture !== id && ratio(p) > 1.2 && themesDe(id).length ? bouton('Mettre en ouverture du site', () => changer(() => { V.data.ouverture = id; }), '') : null,
           bouton('Supprimer', () => supprimer([id]), 'rouge'))));
     if (t) {
       el.querySelector('img').addEventListener('dragstart', e => { e.dataTransfer.setData('application/x-photo', id); e.dataTransfer.effectAllowed = 'move'; });

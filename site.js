@@ -3,6 +3,7 @@
   const app = document.getElementById('app');
   const boite = document.getElementById('visionneuse');
 
+  const COTE_PETITE = 900; // grand côté des petites photos, fixé par l'atelier
   const texteAlt = p => [p.legende, p.lieu].filter(Boolean).join(', ') || 'Photo';
   const lieuDate = p => [p.lieu, p.date].filter(Boolean).join(', ');
   const photosDe = t => t.photos.filter(id => V.data.photos[id]);
@@ -15,10 +16,15 @@
   // Toutes les photos du thème, dans l'ordre où la page les montre.
   const ordreDe = t => groupes(t, photosDe(t)).flatMap(g => g.ids);
 
-  function vignette(id, theme, grande, immediate) {
+  // `large` : largeur d'affichage prévue ; le navigateur prend le fichier juste assez grand.
+  function image(id, large, props) {
+    const p = V.data.photos[id], petite = Math.round(p.l * Math.min(1, COTE_PETITE / Math.max(p.l, p.h)));
+    return h('img', { sizes: large, srcset: `${adresse(id, true)} ${petite}w, ${adresse(id)} ${p.l}w`, src: adresse(id, true), decoding: 'async', ...props });
+  }
+  function vignette(id, theme, large, immediate) {
     const p = V.data.photos[id];
     return h('button.photo', { type: 'button', style: { '--r': ratio(p) }, onclick: () => ouvrir(ordreDe(theme), id) },
-      h('img', { src: adresse(id, !grande), alt: texteAlt(p), loading: immediate ? null : 'lazy', decoding: 'async' }));
+      image(id, large, { alt: texteAlt(p), loading: immediate ? null : 'lazy' }));
   }
 
   function menu(themes, actuel) {
@@ -44,33 +50,68 @@
 
   function accueil(themes) {
     colorer(couleur(V.data.couleur));
-    const premier = themes[0];
-    const une = premier && (photosDe(premier).includes(premier.couverture) ? premier.couverture : photosDe(premier)[0]);
+    // La photo d'ouverture choisie dans l'atelier ; à défaut, la couverture du premier thème.
+    const couvertureDe = t => photosDe(t).includes(t.couverture) ? t.couverture : photosDe(t)[0];
+    const choisi = themes.find(t => photosDe(t).includes(V.data.ouverture)), source = choisi || themes[0];
+    const une = choisi ? V.data.ouverture : source && couvertureDe(source);
     return [
       menu(themes),
-      h('header.bande.tete', { style: { 'max-width': '1400px', 'margin-inline': 'auto' } },
-        h('div', {}, h('h1', {}, V.data.titre), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null),
-        une ? vignette(une, premier, true, true) : h('p.vide', {}, 'Les premières photos arrivent bientôt.')),
-      ...themes.map(t => {
-        const ids = photosDe(t);
-        // La couverture d'abord ; sur le premier thème elle est déjà en grand au-dessus.
-        const choix = [...new Set([t.couverture, ...ids])].filter(id => ids.includes(id) && (id !== une || ids.length < 3));
-        return h('section.bande.rayon', { style: { '--teinte': couleur(t.couleur) } },
-          h('div.titre-theme', {},
-            h('h2', {}, h('a', { href: '#' + t.id }, t.nom)),
-            h('p', {}, t.texte || ''),
-            h('a.lien', { href: '#' + t.id }, ids.length > 1 ? `Voir les ${ids.length} photos` : 'Voir la photo')),
-          h('div.rangee', {}, choix.slice(0, 3).map(id => vignette(id, t))));
-      }),
+      h('header.ouverture', {},
+        une ? vignette(une, source, '100vw', true) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
+        h('div.enseigne', {}, h('h1', {}, V.data.titre), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null)),
+      h('main.bande.cartes', {}, themes.map(t => {
+        // La photo d'ouverture n'est pas répétée sur la carte de son thème.
+        const carte = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
+        return h('a.carte', { href: '#' + t.id, style: { '--teinte': couleur(t.couleur) } },
+          image(carte, '(max-width: 800px) 92vw, 46vw', { alt: '', loading: 'lazy' }),
+          h('div.etiquette', {}, h('h2', {}, t.nom), h('span', {}, pluriel(photosDe(t).length, 'photo'))));
+      })),
       pied(),
     ];
+  }
+
+  // Répartit les photos en rangées pleines : dans une rangée, même hauteur, d'un bord à l'autre.
+  // La taille choisie dans l'atelier donne la hauteur souhaitée ; on garde le découpage qui s'en approche le plus.
+  const POIDS = { petite: .7, moyenne: 1, grande: 1.75 };
+  function ranger(ids, large) {
+    const etroit = large < 600, base = etroit ? 210 : 350, trou = etroit ? 6 : 16;
+    const cout = [0], coupe = [0];
+    for (let fin = 1; fin <= ids.length; fin++) {
+      cout[fin] = Infinity;
+      for (let debut = fin - 1; debut >= 0 && fin - debut <= 6; debut--) {
+        const lot = ids.slice(debut, fin).map(id => V.data.photos[id]);
+        const haut = (large - trou * (lot.length - 1)) / lot.reduce((n, p) => n + ratio(p), 0);
+        const voulu = base * Math.max(...lot.map(p => POIDS[tailleDe(p)]));
+        const c = cout[debut] + Math.log(haut / voulu) ** 2 + (haut > innerHeight * .95 ? 2 : 0);
+        if (c < cout[fin]) { cout[fin] = c; coupe[fin] = debut; }
+      }
+    }
+    const rangees = [];
+    for (let fin = ids.length; fin > 0; fin = coupe[fin]) rangees.unshift(ids.slice(coupe[fin], fin));
+    return rangees;
+  }
+  let replacer = null; // refait les rangées quand la largeur de la page change
+  function largeurMur() {
+    const page = document.documentElement.clientWidth;
+    return page < 600 ? page : Math.min(1400, page - 2 * Math.max(page * .04, 16));
   }
 
   function pageTheme(t, themes) {
     colorer(couleur(t.couleur));
     const parties = groupes(t, photosDe(t)).filter(g => g.ids.length);
-    const mur = ids => h('div.mur', {}, ids.map(id => h('figure.' + tailleDe(V.data.photos[id]), { style: { '--r': ratio(V.data.photos[id]) } },
-      vignette(id, t, tailleDe(V.data.photos[id]) === 'grande'), legende(V.data.photos[id]))));
+    const murs = [];
+    const mur = ids => { const el = h('div.mur'); murs.push([el, ids]); return el; };
+    replacer = () => {
+      const large = largeurMur();
+      for (const [el, ids] of murs) el.replaceChildren(...ranger(ids, large).map(lot => {
+        const somme = lot.reduce((n, id) => n + ratio(V.data.photos[id]), 0);
+        return h('div.ligne', {}, lot.map(id => {
+          const p = V.data.photos[id];
+          return h('figure', { style: { '--r': ratio(p) } }, vignette(id, t, Math.round(large * ratio(p) / somme) + 'px'),
+            p.legende || p.lieu ? legende(p) : null); // une date seule ne se montre qu'en plein écran
+        }));
+      }));
+    };
     const sections = parties.map(g => h('section', {},
       g.sous ? h('h2', {}, g.sous.nom || 'Sans nom') : null,
       g.sous?.texte ? h('p.texte', {}, g.sous.texte) : null,
@@ -89,6 +130,7 @@
       }
       filtrer(null);
     }
+    replacer();
     const suivant = themes[(themes.indexOf(t) + 1) % themes.length];
     return [
       menu(themes, t),
@@ -176,6 +218,7 @@
       document.removeEventListener('fullscreenchange', sortie);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       boite.hidden = true;
+      if (innerWidth !== largeurVue) { largeurVue = innerWidth; replacer?.(); }
       boite.replaceChildren();
       app.inert = false;
       document.documentElement.style.overflow = '';
@@ -203,6 +246,7 @@
   V.afficher = () => {
     const ancre = location.hash.slice(1);
     fermer?.();
+    replacer = null;
     if (ancre === 'atelier') return V.atelier(app);
     // Un thème sans photo n'apparaît pas sur le site.
     const themes = V.data.themes.filter(t => photosDe(t).length);
@@ -215,6 +259,12 @@
     scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  let largeurVue = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === largeurVue || fermer) return;
+    largeurVue = innerWidth;
+    replacer?.();
+  });
   addEventListener('hashchange', () => V.data && V.afficher());
   addEventListener('DOMContentLoaded', async () => {
     try {
