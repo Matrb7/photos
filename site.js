@@ -183,7 +183,6 @@
           une ? h('button.decouvrir', { type: 'button', 'aria-label': 'Découvrir les thèmes', onclick: descendre }, h('span', {}, 'Découvrir'), icone('M12 4v15M5 12l7 7 7-7')) : null)),
       cartes,
       auHasard(themes, [une, ...themes.map(photoDe)]),
-      themes.length > 1 ? h('div.bande.tout-voir', {}, h('a', { href: '#' + TOUTES }, 'Voir toutes les photos')) : null,
       pied(themes),
     ].filter(Boolean);
   }

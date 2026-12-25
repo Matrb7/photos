@@ -77,10 +77,6 @@ button{cursor:pointer}
 .etiquette h2::first-letter{text-transform:uppercase}
 .etiquette span{flex:none}
 
-.tout-voir{padding-top:0;text-align:center}
-.tout-voir a{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border:1.5px solid var(--encre);border-radius:26px;font-size:19px;text-decoration:none}
-.tout-voir a:hover{background:var(--encre);color:#fff}
-
 /* Titre posé sur la photo d'ouverture ; le voile sombre le garde lisible sur n'importe quelle photo. */
 .titree{position:relative;color:#fff}
 .titree::after{content:"";position:absolute;inset:auto 0 0;height:min(80%,440px);background:linear-gradient(#0000,#00000059 45%,#000000bf);pointer-events:none}
