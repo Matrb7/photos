@@ -34,8 +34,10 @@
   // `seule` : la photo s'ouvre sans proposer les autres photos de son thème.
   function vignette(id, theme, large, immediate, seule) {
     const p = V.data.photos[id];
-    return h('button.photo', { type: 'button', 'data-id': id, style: { '--r': ratio(p) }, onclick: e => ouvrir(theme, id, seule ? [id] : null, null, e.currentTarget.querySelector('img')) },
+    const b = h('button.photo', { type: 'button', 'data-id': id, style: { '--r': ratio(p) }, onclick: () => b.agrandir(b.querySelector('img')) },
       image(id, large, { alt: texteAlt(p), loading: immediate ? null : 'lazy' }));
+    b.agrandir = (source, tournee) => ouvrir(theme, id, seule ? [id] : null, null, source, tournee);
+    return b;
   }
 
   // Le compte Instagram : icône près du titre, nom écrit en bas de page.
@@ -264,11 +266,13 @@
   let fermer = null; // ferme la visionneuse ouverte
   let retrouver = null; // photo à remontrer dans la page après un changement de thème
   const visibles = () => V.data.themes.filter(t => photosDe(t).length);
+  const couche = matchMedia('(max-height: 500px) and (orientation: landscape) and (pointer: coarse)'); // téléphone à l'horizontale
   const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // `source` : l'image cliquée dans la page, d'où la photo grandit.
   // Depuis l'atelier : `liste` donne les photos à faire défiler, `auRetour` reçoit la dernière photo vue.
   // Ouvrir une photo ajoute une étape à l'historique : le bouton retour ferme alors la photo, sans quitter la page.
-  function ouvrir(depuis, choisie, liste, auRetour, source) {
+  // `tournee` : ouverte en tournant le téléphone ; elle se ferme quand on le remet droit.
+  function ouvrir(depuis, choisie, liste, auRetour, source, tournee) {
     const retour = document.activeElement, hauteur = scrollY;
     let theme = depuis, ids = liste || ordreDe(theme), courant = ids.indexOf(choisie);
     const suivant = () => { if (liste || theme.tout) return null; const l = visibles(), t = l[(l.indexOf(theme) + 1) % l.length]; return t === theme ? null : t; };
@@ -411,7 +415,6 @@
       bande.classList.remove('vue');
       boite.classList.remove('eveil');
     }
-    const couche = matchMedia('(max-height: 500px) and (orientation: landscape) and (pointer: coarse)');
     boite.onpointermove = e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && !zoom) reveiller(); };
     bande.addEventListener('scroll', () => { if (bande.classList.contains('vue')) reveiller(); }, { passive: true });
 
@@ -543,8 +546,10 @@
     };
     const sortie = () => { if (!document.fullscreenElement) fermer?.(); };
     // `cause` : 'retour' (bouton retour du navigateur), 'page' (une autre page s'affiche), sinon un geste dans la visionneuse.
+    parRotation = !!tournee;
     fermer = cause => {
       fermer = null;
+      parRotation = false;
       removeEventListener('keydown', clavier);
       removeEventListener('resize', redresser);
       clearTimeout(veille);
@@ -570,7 +575,7 @@
       }
       if (!cause && history.state?.photo) history.back();
       if (retour?.isConnected) retour.focus({ preventScroll: true });
-      const quittee = tourne && !liste && app.querySelector(`[data-id="${CSS.escape(ids[courant])}"]`);
+      const quittee = (tourne || tournee) && !auRetour && app.querySelector(`[data-id="${CSS.escape(ids[courant])}"]`);
       if (quittee) quittee.scrollIntoView({ block: 'center', behavior: 'instant' });
       else scrollTo({ top: hauteur, behavior: 'instant' });
       auRetour?.(ids[courant]);
@@ -601,6 +606,24 @@
     };
     if (arrivee) arrivee.finished.then(plein, plein); else plein();
   }
+
+  // Tourner le téléphone à l'horizontale ouvre la photo qu'on regardait dans la page ; le remettre droit la referme.
+  let parRotation = false, regardee = null, attente = 0;
+  function noter() {
+    if (couche.matches || fermer) return;
+    let mieux = Infinity;
+    regardee = null;
+    for (const b of app.querySelectorAll('.photo')) {
+      const r = b.getBoundingClientRect(), loin = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+      if (r.height && r.bottom > 80 && r.top < innerHeight - 40 && loin < mieux) { mieux = loin; regardee = b.dataset.id; }
+    }
+  }
+  addEventListener('scroll', () => { clearTimeout(attente); attente = setTimeout(noter, 80); }, { passive: true });
+  couche.addEventListener?.('change', () => setTimeout(() => {
+    if (!couche.matches) { if (fermer && parRotation) fermer(); return; }
+    if (fermer || !page || !regardee || app.querySelector('.menu.deplie')) return;
+    app.querySelector(`.photo[data-id="${CSS.escape(regardee)}"]`)?.agrandir(null, true);
+  }, 60));
 
   V.agrandir = (nom, ids, id, auRetour) => ouvrir({ nom }, id, ids, auRetour);
 
@@ -655,6 +678,7 @@
     // Au retour d'un plein écran passé d'un thème à l'autre : revenir à la photo quittée.
     if (retrouver) app.querySelector(`[data-id="${CSS.escape(retrouver)}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
     retrouver = null;
+    noter();
     adoucir();
   };
 
