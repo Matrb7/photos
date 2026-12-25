@@ -210,14 +210,12 @@
    "couleur": "Menthe",
    "couverture": "pmy2623deygf",
    "photos": [
-    "pmy2620ciqo5",
     "pmy2620iopm3",
     "pmy2620rauil",
     "pmy2620x5vsv",
     "pmy26215zfjt",
     "pmy2621kn3nj",
     "pmy2621p5xg5",
-    "pmy262263j5x",
     "pmy2622bn0uu",
     "pmy2622jx2iw",
     "pmy26230oq6g",
@@ -276,6 +274,23 @@
     "pmy2sfmynnfc",
     "pmy2sfn0dgbi",
     "pmy2sfn1jkca"
+   ]
+  },
+  {
+   "id": "minimalisme",
+   "nom": "Minimalisme",
+   "texte": "",
+   "couleur": "Rose",
+   "couverture": null,
+   "photos": [
+    "pmy2svh3mfw1",
+    "pmy2svh4y5gb",
+    "pmy2svh6bpgw",
+    "pmy2svh7hxn4",
+    "pmy2svh8fus4",
+    "pmy2svh98atf",
+    "pmy2svha5e6s",
+    "pmy2svhayult"
    ]
   }
  ],
@@ -362,13 +377,6 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy2620ciqo5": {
-   "legende": "",
-   "lieu": "",
-   "date": "14 septembre 2025",
-   "l": 1709,
-   "h": 2000
-  },
   "pmy2620iopm3": {
    "legende": "",
    "lieu": "",
@@ -408,13 +416,6 @@
    "legende": "",
    "lieu": "",
    "date": "6 décembre 2025",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy262263j5x": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 décembre 2025",
    "l": 2000,
    "h": 1333
   },
@@ -1198,6 +1199,62 @@
    "date": "23 mai 2026",
    "l": 1520,
    "h": 1219
+  },
+  "pmy2svh3mfw1": {
+   "legende": "",
+   "lieu": "",
+   "date": "17 juillet 2026",
+   "l": 2000,
+   "h": 1269
+  },
+  "pmy2svh4y5gb": {
+   "legende": "",
+   "lieu": "",
+   "date": "17 juillet 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy2svh6bpgw": {
+   "legende": "",
+   "lieu": "",
+   "date": "17 juillet 2026",
+   "l": 2000,
+   "h": 1073
+  },
+  "pmy2svh7hxn4": {
+   "legende": "",
+   "lieu": "",
+   "date": "17 juillet 2026",
+   "l": 2000,
+   "h": 1369
+  },
+  "pmy2svh8fus4": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 août 2026",
+   "l": 1920,
+   "h": 1657
+  },
+  "pmy2svh98atf": {
+   "legende": "",
+   "lieu": "",
+   "date": "19 septembre 2026",
+   "l": 1920,
+   "h": 1319
+  },
+  "pmy2svha5e6s": {
+   "legende": "",
+   "lieu": "",
+   "date": "19 septembre 2026",
+   "l": 1920,
+   "h": 1461
+  },
+  "pmy2svhayult": {
+   "legende": "",
+   "lieu": "",
+   "date": "4 octobre 2026",
+   "l": 1920,
+   "h": 1114
   }
  },
  "ouverture": "pmy25sb3br9z"
