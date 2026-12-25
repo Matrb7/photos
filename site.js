@@ -101,6 +101,28 @@
     for (let fin = ids.length; fin > 0; fin = coupe[fin]) rangees.unshift(ids.slice(coupe[fin], fin));
     return rangees;
   }
+  // Une photo en respiration : seule sur sa rangée, toutes les 6 à 10 photos, la plus panoramique du moment.
+  // Une photo réglée sur « Grande » joue déjà ce rôle. Sur téléphone, les photos sont déjà presque toutes seules.
+  function respirer(ids, large) {
+    if (large < 600) return ranger(ids, large);
+    const rangees = [];
+    let debut = 0;
+    while (ids.length - debut >= 10) {
+      const lot = ids.slice(debut), choix = lot.slice(6, 10)
+        .filter(id => ratio(V.data.photos[id]) >= 1.45 && tailleDe(V.data.photos[id]) !== 'petite');
+      if (lot.slice(0, 10).some(id => tailleDe(V.data.photos[id]) === 'grande') || !choix.length) {
+        rangees.push(...ranger(lot.slice(0, 8), large));
+        debut += 8;
+        continue;
+      }
+      const seule = choix.reduce((a, b) => ratio(V.data.photos[b]) > ratio(V.data.photos[a]) ? b : a);
+      const n = lot.indexOf(seule);
+      rangees.push(...ranger(lot.slice(0, n), large), [seule]);
+      debut += n + 1;
+    }
+    if (debut < ids.length) rangees.push(...ranger(ids.slice(debut), large));
+    return rangees;
+  }
   let replacer = null; // refait les rangées quand la largeur de la page change
   function largeurMur() {
     const page = document.documentElement.clientWidth;
@@ -114,9 +136,9 @@
     const mur = ids => { const el = h('div.mur'); murs.push([el, ids]); return el; };
     replacer = () => {
       const large = largeurMur();
-      for (const [el, ids] of murs) el.replaceChildren(...ranger(ids, large).map(lot => {
+      for (const [el, ids] of murs) el.replaceChildren(...respirer(ids, large).map(lot => {
         const somme = lot.reduce((n, id) => n + ratio(V.data.photos[id]), 0);
-        return h('div.ligne', {}, lot.map(id => {
+        return h(lot.length === 1 ? 'div.ligne.seule' : 'div.ligne', {}, lot.map(id => {
           const p = V.data.photos[id];
           return h('figure', { style: { '--r': ratio(p) } }, vignette(id, t, Math.round(large * ratio(p) / somme) + 'px'),
             p.legende || p.lieu ? legende(p) : null); // une date seule ne se montre qu'en plein écran

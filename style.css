@@ -1,3 +1,5 @@
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader-latin-opsz-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader-latin-ext-opsz-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
 
@@ -182,9 +184,9 @@ textarea{resize:vertical;line-height:1.4}
 
 @media(max-width:800px){
  /* Le bouton Atelier passe sur sa propre ligne et part avec le défilement. */
- .menu:has(.vers-atelier){top:-68px;gap:0 12px;font-size:15px}
+ .menu:has(.vers-atelier){top:-68px;gap:0 11px;font-size:15px}
  .menu .vers-atelier{order:-1;flex:1 0 100%;justify-content:center;margin-bottom:4px}
- .menu:not(:has(.vers-atelier)){flex-wrap:nowrap;overflow-x:auto;gap:0 12px;font-size:15px;scrollbar-width:none}
+ .menu:not(:has(.vers-atelier)){flex-wrap:nowrap;overflow-x:auto;gap:0 11px;font-size:15px;scrollbar-width:none}
  .menu a{flex:none}
  .ouverture .photo img{height:auto;aspect-ratio:4/3}
  .cartes{grid-template-columns:minmax(0,1fr)}
@@ -204,3 +206,11 @@ textarea{resize:vertical;line-height:1.4}
 /* Téléphone tenu droit : les flèches passent sous la photo. */
 @media(max-width:600px) and (orientation:portrait){.avant,.apres,.vers-suivant{top:auto;bottom:calc(var(--marge) + 4px)}}
 @media(max-height:500px){#visionneuse{--marge:38px}.infos{padding-block:8px}}
+
+/* Titres du site dans une police à empattements ; l'atelier garde la police des textes. */
+#app:not(.atelier) :is(h1,h2),.suivant a,.menu .nom{font-family:"Newsreader",Georgia,serif;font-weight:420;letter-spacing:-.015em}
+.menu .nom{font-size:1.3em;font-weight:500;letter-spacing:0;padding-top:5px}
+#app:not(.atelier) :is(h1,h2){padding-top:.1em}
+[data-fond=neutre] #app:not(.atelier) .theme h2{padding:9px 16px 5px}
+@media(max-width:800px){.menu .nom{font-size:1.04em}}
+@media(min-width:600px){.seule{margin-block:28px}.mur>.seule:first-child{margin-top:0}}

@@ -6,7 +6,7 @@ Site de photos par thème, sans outil à installer : HTML, CSS et JavaScript sim
 - `atelier.js` : l'atelier (lien « Atelier » en bas du site), pour ajouter, classer, légender et publier.
 - `data/site.json` : titres, thèmes, légendes. Écrit par l'atelier.
 - `photos/` : chaque photo en deux tailles, `ID.jpg` et `ID-s.jpg`.
-- `fonts/` : police Familjen Grotesk, licence dans `LICENSE.txt`.
+- `fonts/` : polices Newsreader (titres) et Familjen Grotesk (textes), licences dans `LICENSE-newsreader.txt` et `LICENSE.txt`.
 
 ## Mise en ligne (GitHub Pages)
 
