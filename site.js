@@ -31,9 +31,10 @@
     const p = V.data.photos[id], petite = Math.round(p.l * Math.min(1, COTE_PETITE / Math.max(p.l, p.h)));
     return h('img', { sizes: large, srcset: `${adresse(id, true)} ${petite}w, ${adresse(id)} ${p.l}w`, src: adresse(id, true), decoding: 'async', ...props });
   }
-  function vignette(id, theme, large, immediate) {
+  // `seule` : la photo s'ouvre sans proposer les autres photos de son thème.
+  function vignette(id, theme, large, immediate, seule) {
     const p = V.data.photos[id];
-    return h('button.photo', { type: 'button', 'data-id': id, style: { '--r': ratio(p) }, onclick: e => ouvrir(theme, id, null, null, e.currentTarget.querySelector('img')) },
+    return h('button.photo', { type: 'button', 'data-id': id, style: { '--r': ratio(p) }, onclick: e => ouvrir(theme, id, seule ? [id] : null, null, e.currentTarget.querySelector('img')) },
       image(id, large, { alt: texteAlt(p), loading: immediate ? null : 'lazy' }));
   }
 
@@ -130,7 +131,7 @@
     return [
       menu(themes),
       h('header.ouverture', {},
-        une ? vignette(une, source, '100vw', true) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
+        une ? vignette(une, source, '100vw', true, true) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
         h('div.enseigne', {}, h('h1', {}, V.data.titre), versInstagram('a.insta'), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null)),
       h('main.bande.cartes', {}, themes.map((t, i) => {
         // La photo d'ouverture n'est pas répétée sur la carte de son thème.
@@ -422,7 +423,7 @@
       for (const voisine of [ids[courant + 1] || (apresElle && ordreDe(apresElle)[0]), ids[courant - 1]]) if (voisine) charger(voisine).catch(() => {});
       infos.replaceChildren(
         h('p', {}, p.legende ? h('strong', {}, p.legende) : null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null),
-        h('span.compte', {}, theme.nom + ' ', h('b', {}, `${courant + 1} / ${ids.length}`)));
+        ids.length > 1 ? h('span.compte', {}, theme.nom + ' ', h('b', {}, `${courant + 1} / ${ids.length}`)) : '');
       regler();
       regarnir();
       avant.disabled = courant === 0;
