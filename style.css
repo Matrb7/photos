@@ -4,7 +4,7 @@
 @font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
 
 /* Une seule couleur neutre pour tout le site : `--bande` pour les bandeaux, `--fond` pour les pages. */
-:root{color-scheme:light;--encre:#211f1d;--doux:#5e5a55;--fond:#faf9f7;--bande:#e8e5e0;--accent:#b8402f}
+:root{color-scheme:light;--encre:#211f1d;--doux:#5e5a55;--fond:#faf9f7;--bande:#e8e5e0;--accent:#b8402f;--touche:#c4551d}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -381,3 +381,11 @@ textarea{resize:vertical;line-height:1.4}
  .menu .nom:has(+.insta){margin-right:auto}
  .enseigne .insta{display:inline-flex}
 }
+
+/* La touche orangée du coucher de soleil : seulement sur les petits détails du site. */
+.menu a:hover,.menu [aria-current],.carte:hover h2,.plan-site a:hover,.bascule:hover,.pied .suivre:hover{text-decoration-color:var(--touche)}
+.sur-photo:not(.deplie) a{text-decoration-color:currentColor}
+.menu .vers-atelier:hover{text-decoration-color:currentColor}
+.progres{height:3px;background:var(--touche)}
+.etiquette svg{color:var(--touche)}
+.vignettes [aria-current]{outline-color:#f0863f}
