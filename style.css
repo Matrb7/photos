@@ -253,7 +253,8 @@ textarea{resize:vertical;line-height:1.4}
 .cle{max-width:680px;margin:0 auto;padding:40px 20px;display:grid;gap:18px}
 .cle ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
 
-@media(max-width:800px){
+/* Menu de téléphone, tenu droit ou à l'horizontale. */
+@media(max-width:800px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
  /* Le bouton Atelier passe sur sa propre ligne et part avec le défilement. */
  .menu:has(.vers-atelier){top:-68px;gap:0 11px;font-size:15px}
  .menu .vers-atelier{order:-1;flex:1 0 100%;justify-content:center;margin-bottom:4px}
@@ -264,6 +265,8 @@ textarea{resize:vertical;line-height:1.4}
  .liens a{justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;font-size:24px;line-height:1.2;border-bottom:1px solid var(--bande)}
  .liens .vers-accueil{display:flex!important}
  .liens small{display:inline-block!important;flex:none;font-size:15px;color:var(--doux)}
+}
+@media(max-width:800px){
  .ouverture .photo img{height:auto;aspect-ratio:4/3}
  .cartes{grid-template-columns:minmax(0,1fr)}
  .cartes-suite{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -288,17 +291,15 @@ textarea{resize:vertical;line-height:1.4}
 @media(max-width:600px) and (orientation:portrait){.avant,.apres,.vers-suivant{top:auto;bottom:calc(var(--marge) + 66px)}}
 @media(max-height:500px){#visionneuse{--marge:38px}.infos{padding-block:8px}}
 /* Téléphone à l'horizontale : la photo prend tout l'écran ; une touche montre ou cache les boutons. */
-@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
- #visionneuse{--marge:0px}
- #visionneuse>:not(.cadre){transition:opacity .3s,visibility .3s}
- #visionneuse:not(.eveil)>:not(.cadre){opacity:0;visibility:hidden}
- .infos{padding:26px max(16px,env(safe-area-inset-left)) 8px;background:linear-gradient(#0000,#000000b3);pointer-events:none}
- .infos p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .vignettes{bottom:36px}
- .rond{background:#000000a6}
- .avant{left:max(12px,env(safe-area-inset-left))}
- .apres,.vers-suivant{right:max(12px,env(safe-area-inset-right))}
-}
+.couche #visionneuse{--marge:0px}
+.couche #visionneuse>:not(.cadre){transition:opacity .3s,visibility .3s}
+.couche #visionneuse:not(.eveil)>:not(.cadre){opacity:0;visibility:hidden}
+.couche #visionneuse .infos{padding:26px max(16px,env(safe-area-inset-left)) 8px;background:linear-gradient(#0000,#000000b3);pointer-events:none}
+.couche #visionneuse .infos p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.couche #visionneuse .vignettes{bottom:36px}
+.couche #visionneuse .rond{background:#000000a6}
+.couche #visionneuse .avant{left:max(12px,env(safe-area-inset-left))}
+.couche #visionneuse .apres,.couche #visionneuse .vers-suivant{right:max(12px,env(safe-area-inset-right))}
 
 /* Titres du site dans une police à empattements ; l'atelier garde la police des textes. */
 #app:not(.atelier) :is(h1,h2),.menu .nom{font-family:"Newsreader",Georgia,serif;font-weight:420;letter-spacing:-.015em}
@@ -315,7 +316,7 @@ textarea{resize:vertical;line-height:1.4}
 .menu .insta{margin:0 auto 0 -22px}
 .enseigne .insta{display:none;align-self:center;margin-left:-26px}
 .pied .suivre{gap:9px}
-@media(max-width:800px){
+@media(max-width:800px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
  .menu .insta{display:none}
  .menu .nom:has(+.insta){margin-right:auto}
  .enseigne .insta{display:inline-flex}

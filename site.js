@@ -266,7 +266,12 @@
   let fermer = null; // ferme la visionneuse ouverte
   let retrouver = null; // photo à remontrer dans la page après un changement de thème
   const visibles = () => V.data.themes.filter(t => photosDe(t).length);
-  const couche = matchMedia('(max-height: 500px) and (orientation: landscape) and (pointer: coarse)'); // téléphone à l'horizontale
+  // Téléphone à l'horizontale : un petit écran tactile, plus large que haut. La classe `couche` règle l'affichage.
+  const paysage = matchMedia('(orientation: landscape)');
+  const couche = { get matches() { return paysage.matches && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600; } };
+  const marquer = () => document.documentElement.classList.toggle('couche', couche.matches);
+  marquer();
+  addEventListener('resize', marquer);
   const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // `source` : l'image cliquée dans la page, d'où la photo grandit.
   // Depuis l'atelier : `liste` donne les photos à faire défiler, `auRetour` reçoit la dernière photo vue.
@@ -619,7 +624,8 @@
     }
   }
   addEventListener('scroll', () => { clearTimeout(attente); attente = setTimeout(noter, 80); }, { passive: true });
-  couche.addEventListener?.('change', () => setTimeout(() => {
+  paysage.addEventListener?.('change', () => setTimeout(() => {
+    marquer();
     if (!couche.matches) { if (fermer && parRotation) fermer(); return; }
     if (fermer || !page || !regardee || app.querySelector('.menu.deplie')) return;
     app.querySelector(`.photo[data-id="${CSS.escape(regardee)}"]`)?.agrandir(null, true);
@@ -688,6 +694,16 @@
     largeurVue = innerWidth;
     replacer?.();
   });
+  // Le navigateur garde la page en mémoire plusieurs minutes : si une version plus récente du site existe, la prendre.
+  async function rafraichir() {
+    const version = texte => texte.match(/site\.js\?v=(\d+)/)?.[1];
+    try {
+      const neuve = version(await (await fetch('./', { cache: 'no-cache' })).text());
+      if (!neuve || neuve === version(document.documentElement.innerHTML) || sessionStorage.getItem('version') === neuve) return;
+      sessionStorage.setItem('version', neuve); // une seule fois par version
+      if (!fermer && location.hash !== '#atelier' && !V.apercu) location.reload();
+    } catch { /* hors ligne : rien à faire */ }
+  }
   addEventListener('popstate', () => fermer?.('retour'));
   addEventListener('hashchange', () => V.data && V.afficher());
   addEventListener('DOMContentLoaded', async () => {
@@ -696,6 +712,7 @@
       if (!rep.ok) throw new Error(rep.status);
       V.data = await rep.json();
       V.afficher();
+      rafraichir();
     } catch (e) {
       console.error(e);
       app.replaceChildren(h('p.attente', {}, 'Les photos n’ont pas pu être chargées. Recharge la page dans un instant.'));
