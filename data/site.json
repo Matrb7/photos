@@ -136,7 +136,7 @@
    "sous": [
     {
      "id": "s1jgwmj",
-     "nom": "LEVER DE SOLEIL",
+     "nom": "Lever de soleil",
      "texte": ""
     }
    ],
@@ -269,7 +269,6 @@
    "couverture": "pmy2sfmx0zjb",
    "photos": [
     "pmy2sfmr37rv",
-    "pmy2sfn1jkca",
     "pmy2sfmuceg6",
     "pmy2sfn0dgbi",
     "pmy2sfmx0zjb",
@@ -278,7 +277,7 @@
   },
   {
    "id": "minimalisme",
-   "nom": "Architecture",
+   "nom": "Minimalisme",
    "texte": "",
    "couleur": "Lavande",
    "couverture": null,
@@ -378,7 +377,7 @@
  "photos": {
   "pmy24ea2nwzk": {
    "legende": "Heure dorée",
-   "lieu": "LE PORT",
+   "lieu": "Le port",
    "date": "22 juillet 2026",
    "l": 2000,
    "h": 1438,
@@ -386,7 +385,7 @@
   },
   "pmy24x3k2rvh": {
    "legende": "Saut du phare",
-   "lieu": "Le port ",
+   "lieu": "Le port",
    "date": "juillet 2026",
    "l": 1337,
    "h": 2000,
@@ -1273,13 +1272,6 @@
    "date": "23 mai 2026",
    "l": 1778,
    "h": 2000
-  },
-  "pmy2sfn1jkca": {
-   "legende": "",
-   "lieu": "",
-   "date": "23 mai 2026",
-   "l": 1520,
-   "h": 1219
   },
   "pmy2svh3mfw1": {
    "legende": "",
