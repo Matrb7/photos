@@ -232,7 +232,7 @@
   },
   {
    "id": "photos-rue",
-   "nom": "Photos rue",
+   "nom": "Photos de rue",
    "texte": "",
    "couleur": "Lilas",
    "couverture": null,
@@ -240,7 +240,7 @@
   },
   {
    "id": "oiseaux",
-   "nom": "oiseaux",
+   "nom": "Oiseaux",
    "texte": "",
    "couleur": "Sable",
    "couverture": null,
@@ -265,7 +265,7 @@
   },
   {
    "id": "macro",
-   "nom": "MACRO",
+   "nom": "Macro",
    "texte": "",
    "couleur": "Lavande",
    "couverture": null,
