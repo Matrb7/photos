@@ -262,6 +262,21 @@
     "pmy26d97j3c8",
     "pmy26d98b3au"
    ]
+  },
+  {
+   "id": "macro",
+   "nom": "MACRO",
+   "texte": "",
+   "couleur": "Lavande",
+   "couverture": null,
+   "photos": [
+    "pmy2sfmr37rv",
+    "pmy2sfmuceg6",
+    "pmy2sfmx0zjb",
+    "pmy2sfmynnfc",
+    "pmy2sfn0dgbi",
+    "pmy2sfn1jkca"
+   ]
   }
  ],
  "photos": {
@@ -1141,6 +1156,48 @@
    "date": "5 juillet 2026",
    "l": 2000,
    "h": 1333
+  },
+  "pmy2sfmr37rv": {
+   "legende": "",
+   "lieu": "",
+   "date": "23 mai 2026",
+   "l": 1922,
+   "h": 2000
+  },
+  "pmy2sfmuceg6": {
+   "legende": "",
+   "lieu": "",
+   "date": "23 mai 2026",
+   "l": 1763,
+   "h": 2000
+  },
+  "pmy2sfmx0zjb": {
+   "legende": "",
+   "lieu": "",
+   "date": "23 mai 2026",
+   "l": 2000,
+   "h": 1342
+  },
+  "pmy2sfmynnfc": {
+   "legende": "",
+   "lieu": "",
+   "date": "23 mai 2026",
+   "l": 1326,
+   "h": 2000
+  },
+  "pmy2sfn0dgbi": {
+   "legende": "",
+   "lieu": "",
+   "date": "23 mai 2026",
+   "l": 1778,
+   "h": 2000
+  },
+  "pmy2sfn1jkca": {
+   "legende": "",
+   "lieu": "",
+   "date": "23 mai 2026",
+   "l": 1520,
+   "h": 1219
   }
  },
  "ouverture": "pmy25sb3br9z"
