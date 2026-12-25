@@ -308,9 +308,9 @@
     const regler = () => {
       boite.style.removeProperty('--marge');
       const voulue = parseFloat(getComputedStyle(boite).getPropertyValue('--marge'));
-      if (infos.offsetHeight > voulue) boite.style.setProperty('--marge', infos.offsetHeight + 'px');
+      if (voulue && infos.offsetHeight > voulue) boite.style.setProperty('--marge', infos.offsetHeight + 'px');
     };
-    const redresser = () => { regler(); finZoom(); caler(); };
+    const redresser = () => { poserGlisse(); regler(); finZoom(); caler(); reveiller(); };
     // La place de la photo à l'écran, sans les bandes vides autour.
     function placePhoto() {
       const p = V.data.photos[ids[courant]], b = cadre.getBoundingClientRect(), marge = parseFloat(getComputedStyle(cadre).paddingTop);
@@ -333,7 +333,7 @@
     // Zoom : double-clic, deux touches rapprochées ou bouton loupe ; on déplace ensuite la photo en la tirant.
     let zoom = null; // { k, x, y }
     const loupe = h('button.rond.loupe', { type: 'button', onclick: () => zoomer(innerWidth / 2, innerHeight / 2) });
-    const imageVue = () => cadre.querySelector('img:not(.sort)');
+    const imageVue = () => cadre.querySelector('img:not(.sort,.voisine)');
     function poserZoom() {
       if (zoom) {
         const a = placePhoto(), maxX = Math.max(0, (a.large * zoom.k - innerWidth) / 2), maxY = Math.max(0, (a.haut * zoom.k - innerHeight) / 2);
@@ -401,19 +401,28 @@
     }
     function reveiller() {
       bande.classList.add('vue');
+      boite.classList.add('eveil');
       clearTimeout(veille);
-      veille = setTimeout(() => { if (bande.matches(':hover')) reveiller(); else bande.classList.remove('vue'); }, 2200);
+      veille = setTimeout(() => { if (matchMedia('(hover: hover)').matches && bande.matches(':hover')) reveiller(); else endormir(); }, 2200);
     }
+    // Téléphone à l'horizontale : les boutons s'effacent aussi, la photo a tout l'écran.
+    function endormir() {
+      clearTimeout(veille);
+      bande.classList.remove('vue');
+      boite.classList.remove('eveil');
+    }
+    const couche = matchMedia('(max-height: 500px) and (orientation: landscape) and (pointer: coarse)');
     boite.onpointermove = e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && !zoom) reveiller(); };
     bande.addEventListener('scroll', () => { if (bande.classList.contains('vue')) reveiller(); }, { passive: true });
 
     let passage = 0;
-    function montrer() {
+    // `deja` : l'image amenée par le doigt, déjà en place.
+    function montrer(deja) {
       finZoom();
       const id = ids[courant], p = V.data.photos[id], tour = ++passage;
       const actuel = () => tour === passage;
       // La grande photo si elle est prête, sinon sa vignette en attendant.
-      let image = null;
+      let image = deja || null;
       const poser = src => { if (!actuel()) return; if (image) image.src = src; else image = fondre(id, src); };
       // À l'ouverture, l'image de la page est déjà là : elle sert de départ.
       if (tour === 1 && source?.complete && source.currentSrc) poser(source.currentSrc);
@@ -434,40 +443,95 @@
       // Le bouton utilisé vient de disparaître : garder le clavier dans la visionneuse.
       if (focus?.hidden || focus?.disabled) (apresElle ? versSuivant : auBout ? croix : apres).focus({ preventScroll: true });
     }
-    function aller(pas) {
+    // La photo voisine : dans le thème, sinon la première du thème suivant.
+    function voisin(pas) {
       const n = courant + pas;
-      if (n < 0) return;
-      if (n >= ids.length) {
-        const t = suivant();
-        if (!t) return;
-        theme = t;
-        ids = ordreDe(t);
-        courant = 0;
-      } else courant = n;
-      montrer();
+      if (n < 0) return null;
+      if (n < ids.length) return { theme, ids, n };
+      const t = suivant();
+      return t && { theme: t, ids: ordreDe(t), n: 0 };
+    }
+    function aller(pas, deja) {
+      const v = voisin(pas);
+      if (!v) return;
+      ({ theme, ids, n: courant } = v);
+      montrer(deja);
     }
 
     // Glisser au doigt ; à deux doigts on laisse zoomer.
+    // La photo suit le doigt, et la voisine arrive à côté d'elle.
     let depart = null, touche = null; // `touche` : la touche précédente, pour reconnaître deux touches rapprochées
-    cadre.addEventListener('touchstart', e => { depart = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    let glisse = null; // { x, pas, img } : `img` est la photo voisine
+    const agrandie = () => zoom || (window.visualViewport?.scale || 1) > 1.05;
+    function placer(x) {
+      const actuelle = imageVue(), large = innerWidth + 24;
+      if (actuelle) actuelle.style.transform = x ? `translateX(${x}px)` : '';
+      if (glisse?.img) glisse.img.style.transform = `translateX(${x + glisse.pas * large}px)`;
+    }
+    function tirer(x) {
+      const pas = x < 0 ? 1 : -1;
+      if (glisse?.pas !== pas) {
+        glisse?.img?.remove();
+        const v = voisin(pas), id = v?.ids[v.n];
+        glisse = { pas, img: id ? h('img.voisine', { src: adresse(id, !pretes.has(id)), alt: texteAlt(V.data.photos[id]), draggable: 'false' }) : null };
+        if (glisse.img) cadre.append(glisse.img);
+        boite.classList.add('glisse');
+      }
+      glisse.x = x;
+      placer(glisse.img ? x : x * .25); // rien de ce côté : la photo résiste
+    }
+    // Termine le geste sans attendre la fin du mouvement.
+    let pose = 0;
+    function poserGlisse() {
+      clearTimeout(pose);
+      if (!glisse) return;
+      const { pas, img, passe } = glisse;
+      boite.classList.remove('glisse', 'lache');
+      if (passe) {
+        for (const autre of cadre.querySelectorAll('img')) if (autre !== img) autre.remove();
+        img.className = 'grandit';
+        img.style.transform = '';
+        glisse = null;
+        aller(pas, img);
+      } else {
+        placer(0);
+        img?.remove();
+        glisse = null;
+      }
+    }
+    function lacher(passe) {
+      if (!glisse) return;
+      glisse.passe = passe && !!glisse.img;
+      boite.classList.add('lache');
+      placer(glisse.passe ? -glisse.pas * (innerWidth + 24) : 0);
+      pose = setTimeout(poserGlisse, calme() ? 0 : 240);
+    }
+    cadre.addEventListener('touchstart', e => {
+      poserGlisse();
+      depart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp } : null;
+    }, { passive: true });
+    cadre.addEventListener('touchmove', e => {
+      if (!depart || agrandie()) return;
+      const x = e.touches[0].clientX - depart.x, y = e.touches[0].clientY - depart.y;
+      if (glisse || (Math.abs(x) > 10 && Math.abs(x) > Math.abs(y))) tirer(x);
+    }, { passive: true });
+    cadre.addEventListener('touchcancel', () => { depart = null; lacher(false); });
     cadre.addEventListener('touchend', e => {
       if (!depart || e.touches.length) return;
-      const x = e.changedTouches[0].clientX - depart.clientX, y = e.changedTouches[0].clientY - depart.clientY;
+      const ici = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY, t: e.timeStamp };
+      const x = ici.x - depart.x, y = ici.y - depart.y, vite = Math.abs(x) / (ici.t - depart.t || 1) > .35;
       depart = null;
-      if (Math.abs(x) < 12 && Math.abs(y) < 12) {
-        const ici = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY, t: e.timeStamp };
-        if (touche && ici.t - touche.t < 320 && Math.hypot(ici.x - touche.x, ici.y - touche.y) < 40) {
-          e.preventDefault(); // sinon le navigateur ajoute son propre double-clic
-          touche = null;
-          zoomer(ici.x, ici.y);
-        } else {
-          touche = ici;
-          if (!zoom) reveiller();
-        }
-        return;
+      if (glisse) { touche = null; lacher(Math.sign(x) === -glisse.pas && (Math.abs(x) > innerWidth * .25 || (vite && Math.abs(x) > 30))); return; }
+      if (Math.abs(x) > 12 || Math.abs(y) > 12) return;
+      if (touche && ici.t - touche.t < 320 && Math.hypot(ici.x - touche.x, ici.y - touche.y) < 40) {
+        e.preventDefault(); // sinon le navigateur ajoute son propre double-clic
+        touche = null;
+        zoomer(ici.x, ici.y);
+      } else {
+        touche = ici;
+        if (couche.matches && boite.classList.contains('eveil')) endormir();
+        else if (!zoom || couche.matches) reveiller();
       }
-      if (zoom) return;
-      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) && (window.visualViewport?.scale || 1) < 1.05) aller(x < 0 ? 1 : -1);
     });
 
     const clavier = e => {
@@ -486,11 +550,12 @@
       clearTimeout(veille);
       garnisseur.disconnect();
       boite.onpointermove = null;
-      boite.classList.remove('arrive', 'zoome', 'tire');
+      boite.classList.remove('arrive', 'zoome', 'tire', 'eveil', 'glisse');
       document.removeEventListener('fullscreenchange', sortie);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       boite.hidden = true;
-      if (innerWidth !== largeurVue) { largeurVue = innerWidth; replacer?.(); }
+      const tourne = innerWidth !== largeurVue; // le téléphone a été tourné : la page n'a plus la même hauteur
+      if (tourne) { largeurVue = innerWidth; replacer?.(); }
       boite.replaceChildren();
       app.inert = false;
       document.documentElement.style.overflow = '';
@@ -505,7 +570,9 @@
       }
       if (!cause && history.state?.photo) history.back();
       if (retour?.isConnected) retour.focus({ preventScroll: true });
-      scrollTo({ top: hauteur, behavior: 'instant' });
+      const quittee = tourne && !liste && app.querySelector(`[data-id="${CSS.escape(ids[courant])}"]`);
+      if (quittee) quittee.scrollIntoView({ block: 'center', behavior: 'instant' });
+      else scrollTo({ top: hauteur, behavior: 'instant' });
       auRetour?.(ids[courant]);
     };
 

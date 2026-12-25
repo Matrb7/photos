@@ -16,12 +16,12 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--encre);outline-offset:3px}
 .attente{padding:20vh 24px;text-align:center}
-.bande{padding:clamp(28px,4vw,60px) max(4vw,16px)}
+.bande{padding:clamp(28px,4vw,60px) max(4vw,16px,env(safe-area-inset-left))}
 .bande>*{max-width:1400px;margin-inline:auto}
 
 /* Menu */
 /* Reste en haut pendant le défilement ; `top` négatif : sa marge du haut disparaît, il devient plus fin. */
-.menu{position:sticky;top:-12px;z-index:5;display:flex;flex-wrap:wrap;gap:0 26px;align-items:center;padding:12px max(4vw,16px) 4px;background:var(--fond);box-shadow:0 1px #0000000f}
+.menu{position:sticky;top:-12px;z-index:5;display:flex;flex-wrap:wrap;gap:0 26px;align-items:center;padding:12px max(4vw,16px,env(safe-area-inset-left)) 4px;background:var(--fond);box-shadow:0 1px #0000000f}
 .menu:has(.vers-atelier){top:-8px}
 /* Dans l'aperçu, c'est la barre de l'atelier qui reste en haut. */
 .apercu~.menu{position:relative;top:0}
@@ -47,10 +47,10 @@ button{cursor:pointer}
 /* Accueil : une photo d'ouverture, puis une carte par thème */
 .ouverture .photo{width:100%}
 .ouverture .photo img{aspect-ratio:auto;height:min(78vh,62.5vw)}
-.enseigne{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 32px;padding:22px max(4vw,16px,50% - 700px)}
+.enseigne{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 32px;padding:22px max(4vw,16px,env(safe-area-inset-left),50% - 700px)}
 .enseigne h1{font-size:clamp(36px,4.6vw,64px)}
 .enseigne p{font-size:19px;color:var(--doux)}
-.cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,44px) clamp(14px,2vw,28px);padding-inline:max(4vw,16px,50% - 700px)}
+.cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,44px) clamp(14px,2vw,28px);padding-inline:max(4vw,16px,env(safe-area-inset-left),50% - 700px)}
 .cartes>*{margin:0}
 .carte{text-decoration:none}
 .carte img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#0000000d}
@@ -102,7 +102,7 @@ button{cursor:pointer}
 .suite>h2{font-size:clamp(26px,2.8vw,36px);margin-bottom:18px}
 .cartes-suite{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
 .cartes-suite h2{font-size:clamp(20px,2vw,28px)}
-.pied{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:22px max(4vw,84px) 22px max(4vw,16px);font-size:15px}
+.pied{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:22px max(4vw,84px) 22px max(4vw,16px,env(safe-area-inset-left));font-size:15px}
 .pied p{margin-right:auto;max-width:70ch;white-space:pre-line}
 .pied a{display:inline-flex;align-items:center;min-height:44px}
 .vide{padding:36px 0;color:var(--doux)}
@@ -130,8 +130,12 @@ button{cursor:pointer}
 .zoome .cadre img:not(.sort){cursor:grab}
 .tire .cadre img:not(.sort){cursor:grabbing;transition:none}
 #visionneuse.zoome :is(.vignettes,.infos,.avant,.apres,.vers-suivant){visibility:hidden}
-.loupe{top:12px;right:72px}
+.loupe{top:12px;right:calc(max(12px,env(safe-area-inset-right)) + 60px)}
 .zoome :is(.loupe,.fermer){background:#000000a6}
+/* Glissement au doigt : la photo suit le doigt, puis finit sa course. */
+.cadre .voisine{animation:none}
+.glisse .cadre img:not(.sort){transition:none}
+.lache .cadre img:not(.sort){transition:transform .23s ease-out}
 /* Bande de vignettes, juste au-dessus de la légende */
 .vignettes{position:absolute;left:0;right:0;bottom:var(--marge);display:flex;gap:4px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;background:#000000a6;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .vignettes::-webkit-scrollbar{display:none}
@@ -163,7 +167,7 @@ button{cursor:pointer}
 .rond:disabled{visibility:hidden}
 .rond:focus-visible{outline-color:#fff;outline-offset:-5px}
 .rond svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.fermer{top:12px;right:12px}
+.fermer{top:12px;right:max(12px,env(safe-area-inset-right))}
 .avant{top:calc(50% - 40px);left:12px}
 .apres{top:calc(50% - 40px);right:12px}
 .apercu{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:center;background:var(--encre);color:#fff;padding:6px 16px}
@@ -171,7 +175,7 @@ button{cursor:pointer}
 
 /* Atelier */
 .atelier{--fond:#f4f2ef;background:#f4f2ef;min-height:100vh}
-.outils{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(2vw,16px);background:var(--encre);color:#fff}
+.outils{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(2vw,16px,env(safe-area-inset-left));background:var(--encre);color:#fff}
 .outils strong{font-size:20px}
 .outils .etat{margin-right:auto;color:#d6d2cb;font-size:15px}
 .outils :focus-visible{outline-color:#fff}
@@ -188,7 +192,7 @@ button{cursor:pointer}
 .rayons [aria-current]{background:#fff;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--encre)}
 .rayons small{margin-left:auto;font-size:14px;color:var(--doux);font-weight:400}
 .rayons .nouveau{font-weight:600;color:var(--accent)}
-.etabli{padding:24px max(2vw,16px) 80px}
+.etabli{padding:24px max(2vw,16px,env(safe-area-inset-left)) 80px}
 .etabli h1{font-size:34px;margin-bottom:6px}
 .champs{display:grid;gap:14px;max-width:760px;margin-bottom:26px}
 label,.groupe{display:grid;gap:5px;font-size:15px;color:var(--doux)}
@@ -255,7 +259,7 @@ textarea{resize:vertical;line-height:1.4}
  .menu .vers-atelier{order:-1;flex:1 0 100%;justify-content:center;margin-bottom:4px}
  .ouvre-menu{display:inline-flex!important;align-items:center;min-height:40px;padding:0 16px;border:1.5px solid var(--encre);border-radius:20px;background:none;font-size:16px}
  .deplie .ouvre-menu{background:var(--encre);color:#fff}
- .liens{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain;padding:6px max(4vw,16px) 18px;background:var(--fond);box-shadow:0 18px 30px #0003}
+ .liens{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain;padding:6px max(4vw,16px,env(safe-area-inset-left)) 18px;background:var(--fond);box-shadow:0 18px 30px #0003}
  .deplie .liens{display:grid}
  .liens a{justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;font-size:24px;line-height:1.2;border-bottom:1px solid var(--bande)}
  .liens .vers-accueil{display:flex!important}
@@ -283,6 +287,18 @@ textarea{resize:vertical;line-height:1.4}
 /* Téléphone tenu droit : les flèches passent sous la photo. */
 @media(max-width:600px) and (orientation:portrait){.avant,.apres,.vers-suivant{top:auto;bottom:calc(var(--marge) + 66px)}}
 @media(max-height:500px){#visionneuse{--marge:38px}.infos{padding-block:8px}}
+/* Téléphone à l'horizontale : la photo prend tout l'écran ; une touche montre ou cache les boutons. */
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ #visionneuse{--marge:0px}
+ #visionneuse>:not(.cadre){transition:opacity .3s,visibility .3s}
+ #visionneuse:not(.eveil)>:not(.cadre){opacity:0;visibility:hidden}
+ .infos{padding:26px max(16px,env(safe-area-inset-left)) 8px;background:linear-gradient(#0000,#000000b3);pointer-events:none}
+ .infos p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .vignettes{bottom:36px}
+ .rond{background:#000000a6}
+ .avant{left:max(12px,env(safe-area-inset-left))}
+ .apres,.vers-suivant{right:max(12px,env(safe-area-inset-right))}
+}
 
 /* Titres du site dans une police à empattements ; l'atelier garde la police des textes. */
 #app:not(.atelier) :is(h1,h2),.menu .nom{font-family:"Newsreader",Georgia,serif;font-weight:420;letter-spacing:-.015em}
