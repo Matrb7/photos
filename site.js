@@ -62,23 +62,6 @@
       actuel ? h('span.progres', { 'aria-hidden': 'true' }) : null);
   }
 
-  // Sur ordinateur, passer la souris sur un thème montre une de ses photos.
-  addEventListener('pointerover', e => {
-    if (e.pointerType !== 'mouse' || !e.target.closest) return;
-    const lien = e.target.closest('.liens a'), nav = app.querySelector('.menu');
-    let vue = nav?.querySelector('.coup-doeil');
-    if (!lien || innerWidth <= 800) { vue?.classList.remove('vue'); return; }
-    const themes = visibles(), id = lien.hash.slice(1), t = themes.find(t => t.id === id) || (id === TOUTES && toutes(themes));
-    if (!t || lien.matches('[aria-current]')) { vue?.classList.remove('vue'); return; }
-    if (!vue) nav.append(vue = h('div.coup-doeil', { 'aria-hidden': 'true' }, h('img', { alt: '' })));
-    const src = adresse(couvertureDe(t), true), img = vue.firstChild;
-    if (img.getAttribute('src') !== src) img.src = src;
-    const l = lien.getBoundingClientRect();
-    vue.style.left = Math.max(16, Math.min(document.documentElement.clientWidth - 256, l.x + l.width / 2 - 120)) + 'px';
-    vue.classList.add('vue');
-  });
-  document.addEventListener('pointerleave', () => app.querySelector('.coup-doeil')?.classList.remove('vue'));
-
   function deplier(ouvert = !app.querySelector('.menu.deplie')) {
     const nav = app.querySelector('.menu'), b = nav?.querySelector('.ouvre-menu');
     if (!b) return;
