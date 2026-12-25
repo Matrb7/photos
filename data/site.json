@@ -305,7 +305,26 @@
    "texte": "",
    "couleur": "Pêche",
    "couverture": null,
-   "photos": []
+   "photos": [
+    "pmy2t6dkqr3g",
+    "pmy2t6dotiwz",
+    "pmy2t6ds4ekq",
+    "pmy2t6dvpt6q",
+    "pmy2t6dzwj46",
+    "pmy2t6e8s88b",
+    "pmy2t6eks020",
+    "pmy2t6eonuky",
+    "pmy2t6etj5su",
+    "pmy2t6ew1lgi",
+    "pmy2t6ezu7g4"
+   ],
+   "sous": [
+    {
+     "id": "s7jttkr",
+     "nom": "Le Havre plage",
+     "texte": ""
+    }
+   ]
   }
  ],
  "photos": {
@@ -1262,6 +1281,83 @@
    "date": "4 octobre 2026",
    "l": 1920,
    "h": 1114
+  },
+  "pmy2t6dkqr3g": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1263
+  },
+  "pmy2t6dotiwz": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1211
+  },
+  "pmy2t6ds4ekq": {
+   "legende": "",
+   "lieu": "",
+   "date": "22 avril 2026",
+   "l": 2000,
+   "h": 1009
+  },
+  "pmy2t6dvpt6q": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1070
+  },
+  "pmy2t6dzwj46": {
+   "legende": "",
+   "lieu": "",
+   "date": "22 avril 2026",
+   "l": 2000,
+   "h": 1321
+  },
+  "pmy2t6e8s88b": {
+   "legende": "",
+   "lieu": "",
+   "date": "22 avril 2026",
+   "l": 2000,
+   "h": 980
+  },
+  "pmy2t6eks020": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1285
+  },
+  "pmy2t6eonuky": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1238
+  },
+  "pmy2t6etj5su": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy2t6ew1lgi": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1210
+  },
+  "pmy2t6ezu7g4": {
+   "legende": "",
+   "lieu": "",
+   "date": "22 avril 2026",
+   "l": 2000,
+   "h": 1231
   }
  },
  "ouverture": "pmy25sb3br9z",
@@ -1282,6 +1378,8 @@
   "pmy2raxeokjg pmy2rb0gphwd",
   "pmy2razz5lvc pmy2rb0gphwd",
   "pmy2rb0gphwd pmy2rb3ygto9",
-  "pmy2rb1e6j6w pmy2rb200acs"
+  "pmy2rb1e6j6w pmy2rb200acs",
+  "pmy2razz5lvc pmy2t6ds4ekq",
+  "pmy2razz5lvc pmy2t6ew1lgi"
  ]
 }
