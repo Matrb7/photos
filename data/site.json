@@ -3,7 +3,6 @@
  "sousTitre": "Paris, la Bretagne, des vélos qui filent, des façades et des reflets.",
  "apropos": "Images et légendes provisoires, en attendant les vraies photos.",
  "couleur": "Lavande",
- "ouverture": "pmy25sb4jnah",
  "themes": [
   {
    "id": "paris",
@@ -26,7 +25,16 @@
     "pmy2qb4jwdeb",
     "pmy2qb4ms228",
     "pmy2qb4q6agt",
-    "pmy2qb4t4vzn"
+    "pmy2qb4t4vzn",
+    "pmy2qorhj9ez",
+    "pmy2qorkncch",
+    "pmy2qoro6629",
+    "pmy2qorrks54",
+    "pmy2qorw5erx",
+    "pmy2qos0p55x",
+    "pmy2qos4zie0",
+    "pmy2qos9da7o",
+    "pmy2qose0yqv"
    ],
    "sous": [
     {
@@ -43,6 +51,11 @@
      "id": "sd4zhnq",
      "nom": "OCTOBRE ROSE",
      "texte": ""
+    },
+    {
+     "id": "sshcglo",
+     "nom": "13 NOVEMBRE",
+     "texte": "Souvenir attaque BATACLAN"
     }
    ]
   },
@@ -667,6 +680,70 @@
    "date": "29 avril 2026",
    "l": 2000,
    "h": 1494
+  },
+  "pmy2qorhj9ez": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 1554,
+   "h": 2000
+  },
+  "pmy2qorkncch": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 1673,
+   "h": 2000
+  },
+  "pmy2qoro6629": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 1560,
+   "h": 2000
+  },
+  "pmy2qorrks54": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 1560,
+   "h": 2000
+  },
+  "pmy2qorw5erx": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy2qos0p55x": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 2000,
+   "h": 1392
+  },
+  "pmy2qos4zie0": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 1333,
+   "h": 2000
+  },
+  "pmy2qos9da7o": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 1423,
+   "h": 2000
+  },
+  "pmy2qose0yqv": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 novembre 2025",
+   "l": 1401,
+   "h": 2000
   }
- }
+ },
+ "ouverture": "pmy25sb4jnah"
 }
