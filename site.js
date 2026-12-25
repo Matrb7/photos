@@ -31,12 +31,12 @@
     const p = V.data.photos[id], petite = Math.round(p.l * Math.min(1, COTE_PETITE / Math.max(p.l, p.h)));
     return h('img', { sizes: large, srcset: `${adresse(id, true)} ${petite}w, ${adresse(id)} ${p.l}w`, src: adresse(id, true), decoding: 'async', ...props });
   }
-  // `seule` : la photo s'ouvre sans proposer les autres photos de son thème.
-  function vignette(id, theme, large, immediate, seule) {
+  // `lot` : les seules photos à faire défiler en plein écran, à la place de tout le thème.
+  function vignette(id, theme, large, immediate, lot) {
     const p = V.data.photos[id];
     const b = h('button.photo', { type: 'button', 'data-id': id, style: { '--r': ratio(p) }, onclick: () => b.agrandir(b.querySelector('img')) },
       image(id, large, { alt: texteAlt(p), loading: immediate ? null : 'lazy' }));
-    b.agrandir = (source, tournee) => ouvrir(theme, id, seule ? [id] : null, null, source, tournee);
+    b.agrandir = (source, tournee) => ouvrir(theme, id, lot, null, source, tournee);
     return b;
   }
 
@@ -58,7 +58,8 @@
         themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom, h('small', {}, pluriel(photosDe(t).length, 'photo')))),
         themes.length > 1 ? h('a', { href: '#' + TOUTES, 'aria-current': actuel?.tout ? 'page' : null }, 'Tout voir', h('small', {}, pluriel(toutes(themes).photos.length, 'photo'))) : null),
       // Pour ceux qui gèrent le site : visible seulement là où la clé est enregistrée.
-      V.gere() && !V.apercu ? h('a.vers-atelier', { href: '#atelier' }, 'Atelier') : null);
+      V.gere() && !V.apercu ? h('a.vers-atelier', { href: '#atelier' }, 'Atelier') : null,
+      actuel ? h('span.progres', { 'aria-hidden': 'true' }) : null);
   }
 
   // Sur ordinateur, passer la souris sur un thème montre une de ses photos.
@@ -112,12 +113,46 @@
   addEventListener('scroll', () => {
     const b = app.querySelector('.haut');
     if (b) b.hidden = scrollY < innerHeight;
+    // Le filet sous le menu : plein quand la dernière photo du thème est à l'écran.
+    const filet = app.querySelector('.progres'), theme = filet && app.querySelector('.theme');
+    if (theme) filet.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / Math.max(1, theme.offsetTop + theme.offsetHeight - innerHeight)))})`;
   }, { passive: true });
 
-  function pied() {
+  // Le menu de partage du téléphone (WhatsApp, Messages, e-mail) ; sur ordinateur, le lien est copié.
+  function partager() {
+    const adresseSite = location.origin + location.pathname;
+    const mot = h('span', { role: 'status' }, 'Partager ce site');
+    const dire = texte => { mot.textContent = texte; setTimeout(() => { mot.textContent = 'Partager ce site'; }, 3000); };
+    return h('button.partager', { type: 'button', onclick: async () => {
+      const tactile = matchMedia('(pointer: coarse)').matches;
+      try {
+        if (tactile && navigator.share) await navigator.share({ title: V.data.titre, url: adresseSite });
+        else { await navigator.clipboard.writeText(adresseSite); dire('Lien copié'); }
+      } catch (e) { if (e.name !== 'AbortError') dire(adresseSite); } // partage annulé : rien à dire
+    } }, icone('M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8'), mot);
+  }
+  function pied(themes, actuel) {
     return h('footer.pied', {},
+      themes.length > 1 ? h('nav.plan-site', { 'aria-label': 'Tous les thèmes' },
+        [...themes, { id: TOUTES, nom: 'Toutes les photos', tout: true }].filter(t => t.id !== actuel?.id).map(t => h('a', { href: '#' + t.id }, t.nom))) : null,
       h('p', {}, V.data.apropos || ''),
-      versInstagram('a.suivre', h('span', {}, 'Suivre sur Instagram ', h('b', {}, '@' + INSTAGRAM))));
+      versInstagram('a.suivre', h('span', {}, 'Suivre sur Instagram ', h('b', {}, '@' + INSTAGRAM))),
+      partager());
+  }
+
+  // Quelques photos tirées au sort, les mêmes pendant toute la visite. `sauf` : celles que la page montre déjà.
+  let hasard = [];
+  function auHasard(themes, sauf) {
+    const libres = themes.flatMap(photosDe).filter(id => !sauf.includes(id));
+    hasard = hasard.filter(id => libres.includes(id));
+    if (libres.length < 6) return null;
+    while (hasard.length < 6) {
+      const id = libres[Math.floor(Math.random() * libres.length)];
+      if (!hasard.includes(id)) hasard.push(id);
+    }
+    const lot = [...hasard];
+    return h('section.bande.hasard', {}, h('h2', {}, 'Quelques photos au hasard'),
+      h('div.tirage', {}, lot.map(id => vignette(id, { nom: 'Au hasard' }, '(max-width: 800px) 31vw, 15vw', false, lot))));
   }
 
   function carte(t, photo, large) {
@@ -130,18 +165,21 @@
     // La photo d'ouverture choisie dans l'atelier ; à défaut, la couverture du premier thème.
     const choisi = themes.find(t => photosDe(t).includes(V.data.ouverture)), source = choisi || themes[0];
     const une = choisi ? V.data.ouverture : source && couvertureDe(source);
+    // La photo d'ouverture n'est pas répétée sur la carte de son thème.
+    const photoDe = t => [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
+    const cartes = h('main.bande.cartes', {}, themes.map((t, i) =>
+      carte(t, photoDe(t), i === themes.length - 1 && i % 2 === 0 ? '92vw' : '(max-width: 800px) 92vw, 46vw')));
+    const descendre = () => cartes.scrollIntoView({ block: 'start' });
     return [
       menu(themes),
-      h('header.ouverture', {},
-        une ? vignette(une, source, '100vw', true, true) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
-        h('div.enseigne', {}, h('h1', {}, V.data.titre), versInstagram('a.insta'), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null)),
-      h('main.bande.cartes', {}, themes.map((t, i) => {
-        // La photo d'ouverture n'est pas répétée sur la carte de son thème.
-        const photo = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
-        return carte(t, photo, i === themes.length - 1 && i % 2 === 0 ? '92vw' : '(max-width: 800px) 92vw, 46vw');
-      })),
+      h(une ? 'header.ouverture.titree' : 'header.ouverture', {},
+        une ? vignette(une, source, '100vw', true, [une]) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
+        h('div.enseigne', {}, h('h1', {}, V.data.titre), versInstagram('a.insta'), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null,
+          une ? h('button.decouvrir', { type: 'button', 'aria-label': 'Découvrir les thèmes', onclick: descendre }, h('span', {}, 'Découvrir'), icone('M12 4v15M5 12l7 7 7-7')) : null)),
+      cartes,
+      auHasard(themes, [une, ...themes.map(photoDe)]),
       themes.length > 1 ? h('div.bande.tout-voir', {}, h('a', { href: '#' + TOUTES }, 'Voir toutes les photos')) : null,
-      pied(),
+      pied(themes),
     ].filter(Boolean);
   }
 
@@ -258,7 +296,7 @@
       murale,
       suite.length ? h('nav.bande.suite', { 'aria-label': 'Autres thèmes' }, h('h2', {}, 'À voir ensuite'),
         h('div.cartes-suite', {}, suite.map(a => carte(a, couvertureDe(a), '(max-width: 800px) 46vw, 30vw')))) : null,
-      pied(),
+      pied(themes, t),
     ].filter(Boolean);
   }
 
