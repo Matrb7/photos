@@ -38,10 +38,39 @@
     return h('nav.menu', { 'aria-label': 'Thèmes' },
       h('a.nom', { href: '#accueil' }, V.data.titre),
       versInstagram('a.insta'),
-      themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom)),
+      // Sur téléphone, les thèmes sont rangés derrière ce bouton.
+      h('button.ouvre-menu', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'liens', onclick: () => deplier() }, 'Menu'),
+      h('div.liens', { id: 'liens' },
+        h('a.vers-accueil', { href: '#accueil', 'aria-current': actuel ? null : 'page' }, 'Accueil'),
+        themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom, h('small', {}, pluriel(photosDe(t).length, 'photo'))))),
       // Pour ceux qui gèrent le site : visible seulement là où la clé est enregistrée.
       V.gere() && !V.apercu ? h('a.vers-atelier', { href: '#atelier' }, 'Atelier') : null);
   }
+
+  function deplier(ouvert = !app.querySelector('.menu.deplie')) {
+    const nav = app.querySelector('.menu'), b = nav?.querySelector('.ouvre-menu');
+    if (!b) return;
+    nav.classList.toggle('deplie', ouvert);
+    b.setAttribute('aria-expanded', String(ouvert));
+    b.textContent = ouvert ? 'Fermer' : 'Menu';
+  }
+  addEventListener('click', e => {
+    if (!e.target.closest('.menu')) return deplier(false);
+    const lien = e.target.closest('a[href^="#"]');
+    if (!lien) return;
+    // Le titre du site ramène toujours en haut de l'accueil ; un lien vers la page ouverte, en haut de cette page.
+    if (lien.matches('.nom')) oublier('accueil');
+    if (lien.hash.slice(1) === (page === 'accueil' ? 'accueil' : location.hash.slice(1))) {
+      e.preventDefault();
+      deplier(false);
+      scrollTo({ top: 0 });
+    }
+  });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !app.querySelector('.menu.deplie')) return;
+    deplier(false);
+    app.querySelector('.ouvre-menu').focus();
+  });
 
   // Apparaît après un écran de défilement.
   function hautDePage() {
@@ -70,11 +99,11 @@
       h('header.ouverture', {},
         une ? vignette(une, source, '100vw', true) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
         h('div.enseigne', {}, h('h1', {}, V.data.titre), versInstagram('a.insta'), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null)),
-      h('main.bande.cartes', {}, themes.map(t => {
+      h('main.bande.cartes', {}, themes.map((t, i) => {
         // La photo d'ouverture n'est pas répétée sur la carte de son thème.
         const carte = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
         return h('a.carte', { href: '#' + t.id },
-          image(carte, '(max-width: 800px) 92vw, 46vw', { alt: '', loading: 'lazy' }),
+          image(carte, i === themes.length - 1 && i % 2 === 0 ? '92vw' : '(max-width: 800px) 92vw, 46vw', { alt: '', loading: 'lazy' }),
           h('div.etiquette', {}, h('h2', {}, t.nom), h('span', {}, pluriel(photosDe(t).length, 'photo'))));
       })),
       pied(),
@@ -151,6 +180,7 @@
     // Un bouton par sous-catégorie, pour n'afficher qu'elle.
     const filtres = parties.some(g => g.sous) && parties.length > 1 ? h('div.filtres', { role: 'group', 'aria-label': 'Sous-catégories' }) : null;
     const filtrer = choix => {
+      filtre = choix?.id || null;
       sections.forEach((s, i) => { s.hidden = !!choix && parties[i].sous !== choix; });
       [...filtres.children].forEach(b => b.setAttribute('aria-pressed', String(b.sous === choix)));
     };
@@ -160,7 +190,8 @@
         b.sous = s;
         filtres.append(b);
       }
-      filtrer(null);
+      const garde = !retrouver && !V.apercu && place(t.id)?.filtre;
+      filtrer(parties.find(g => g.sous && g.sous.id === garde)?.sous || null);
     }
     replacer();
     const suivant = themes[(themes.indexOf(t) + 1) % themes.length];
@@ -181,6 +212,7 @@
   let retrouver = null; // photo à remontrer dans la page après un changement de thème
   const visibles = () => V.data.themes.filter(t => photosDe(t).length);
   // Depuis l'atelier : `liste` donne les photos à faire défiler, `auRetour` reçoit la dernière photo vue.
+  // Ouvrir une photo ajoute une étape à l'historique : le bouton retour ferme alors la photo, sans quitter la page.
   function ouvrir(depuis, choisie, liste, auRetour) {
     const retour = document.activeElement, hauteur = scrollY;
     let theme = depuis, ids = liste || ordreDe(theme), courant = ids.indexOf(choisie);
@@ -236,7 +268,7 @@
       for (const voisine of [ids[courant + 1] || (apresElle && ordreDe(apresElle)[0]), ids[courant - 1]]) if (voisine) charger(voisine).catch(() => {});
       infos.replaceChildren(
         h('p', {}, p.legende ? h('strong', {}, p.legende) : null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null),
-        h('span.compte', {}, `${theme.nom} · ${courant + 1} / ${ids.length}`));
+        h('span.compte', {}, theme.nom + ' ', h('b', {}, `${courant + 1} / ${ids.length}`)));
       regler();
       avant.disabled = courant === 0;
       const auBout = courant === ids.length - 1, focus = document.activeElement;
@@ -277,7 +309,8 @@
       e.preventDefault();
     };
     const sortie = () => { if (!document.fullscreenElement) fermer?.(); };
-    fermer = () => {
+    // `cause` : 'retour' (bouton retour du navigateur), 'page' (une autre page s'affiche), sinon un geste dans la visionneuse.
+    fermer = cause => {
       fermer = null;
       removeEventListener('keydown', clavier);
       removeEventListener('resize', regler);
@@ -288,17 +321,22 @@
       boite.replaceChildren();
       app.inert = false;
       document.documentElement.style.overflow = '';
+      if (cause === 'page') return;
       if (theme !== depuis && location.hash !== '#atelier') {
-        // On a changé de thème en route : la page suit.
+        // On a changé de thème en route : la page suit, à la photo quittée.
         retrouver = ids[courant];
-        if (location.hash === '#' + theme.id) V.afficher(); else location.hash = theme.id;
+        if (location.hash === '#' + theme.id) { if (!cause && history.state?.photo) history.back(); V.afficher(); }
+        else if (cause) location.hash = theme.id;
+        else { history.replaceState(null, '', '#' + theme.id); V.afficher(); }
         return;
       }
+      if (!cause && history.state?.photo) history.back();
       if (retour?.isConnected) retour.focus({ preventScroll: true });
       scrollTo({ top: hauteur, behavior: 'instant' });
       auRetour?.(ids[courant]);
     };
 
+    history.pushState({ photo: true }, '');
     boite.replaceChildren(cadre, infos, croix, avant, apres, versSuivant);
     montrer();
     boite.hidden = false;
@@ -318,9 +356,39 @@
 
   V.agrandir = (nom, ids, id, auRetour) => ouvrir({ nom }, id, ids, auRetour);
 
+  // La place où l'on s'est arrêté dans chaque page, gardée le temps de la visite.
+  history.scrollRestoration = 'manual';
+  let page = null, filtre = null; // page affichée et sous-catégorie choisie
+  const places = (() => { try { return JSON.parse(sessionStorage.getItem('places')) || {}; } catch { return {}; } })();
+  const place = id => places[id];
+  const oublier = id => { delete places[id]; };
+  function retenir() {
+    if (!page || V.apercu) return;
+    const haut = document.documentElement.scrollHeight;
+    // Une page parcourue jusqu'au bout se reprend au début.
+    if (page !== 'accueil' && scrollY + innerHeight * 1.6 > haut) oublier(page);
+    else places[page] = { y: scrollY, haut, filtre };
+    try { sessionStorage.setItem('places', JSON.stringify(places)); } catch { /* navigation privée */ }
+  }
+  addEventListener('pagehide', retenir);
+
+  // Les photos plus bas dans la page apparaissent en fondu quand on arrive dessus.
+  const guetteur = 'IntersectionObserver' in window && new IntersectionObserver(vus => {
+    for (const v of vus) if (v.isIntersecting) { v.target.classList.remove('attend'); guetteur.unobserve(v.target); }
+  }, { rootMargin: '0px 0px -6% 0px' });
+  function adoucir() {
+    if (!guetteur || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    guetteur.disconnect();
+    const loin = [...app.querySelectorAll('.ligne, .carte')].filter(el => el.getBoundingClientRect().top > innerHeight);
+    for (const el of loin) { el.classList.add('attend'); guetteur.observe(el); }
+  }
+
   V.afficher = () => {
     const ancre = location.hash.slice(1);
-    fermer?.();
+    fermer?.('page');
+    retenir();
+    page = null;
+    filtre = null;
     replacer = null;
     if (ancre === 'atelier') return V.atelier(app);
     // Un thème sans photo n'apparaît pas sur le site.
@@ -329,16 +397,16 @@
     document.title = theme ? `${theme.nom} · ${V.data.titre}` : V.data.titre;
     document.body.style.removeProperty('--fond'); // posé par l'atelier
     app.className = theme ? 'page-theme' : 'page-accueil';
+    page = theme ? theme.id : 'accueil';
     app.replaceChildren(
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)), hautDePage());
-    // Sur téléphone le menu défile : montrer le thème ouvert.
-    const nav = app.querySelector('.menu'), ouvert = nav.querySelector('[aria-current]');
-    if (ouvert) nav.scrollLeft = ouvert.offsetLeft + ouvert.offsetWidth + 16 - nav.clientWidth;
-    scrollTo({ top: 0, behavior: 'instant' });
+    const ici = V.apercu ? null : place(page);
+    scrollTo({ top: ici ? ici.y * document.documentElement.scrollHeight / ici.haut : 0, behavior: 'instant' });
     // Au retour d'un plein écran passé d'un thème à l'autre : revenir à la photo quittée.
     if (retrouver) app.querySelector(`[data-id="${CSS.escape(retrouver)}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
     retrouver = null;
+    adoucir();
   };
 
   let largeurVue = innerWidth;
@@ -347,6 +415,7 @@
     largeurVue = innerWidth;
     replacer?.();
   });
+  addEventListener('popstate', () => fermer?.('retour'));
   addEventListener('hashchange', () => V.data && V.afficher());
   addEventListener('DOMContentLoaded', async () => {
     try {
