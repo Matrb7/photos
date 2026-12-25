@@ -100,7 +100,20 @@
     nav.style.marginBottom = -nav.offsetHeight + 'px';
     nav.classList.toggle('sur-photo', photo.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom + 80);
   }
-  addEventListener('resize', poserMenu);
+  // Les filtres d'un thème restent sous le menu : l'en-tête remonte jusqu'à ce qu'il ne reste que leur ligne.
+  function poserFiltres() {
+    const entete = app.querySelector('.reste'), nav = app.querySelector('.menu');
+    if (!entete) return;
+    const visible = nav.offsetHeight + (parseFloat(getComputedStyle(nav).top) || 0);
+    entete.style.top = visible + 7 - entete.querySelector('.filtres').offsetTop + 'px';
+  }
+  addEventListener('resize', () => { poserMenu(); poserFiltres(); });
+  // Une fois l'en-tête remonté, le titre du thème serait coupé par le menu : il s'efface.
+  addEventListener('scroll', () => {
+    const entete = app.querySelector('.reste');
+    if (entete) entete.classList.toggle('collee', entete.getBoundingClientRect().top <= parseFloat(entete.style.top) + 1);
+  }, { passive: true });
+  document.fonts?.ready.then(() => { poserMenu(); poserFiltres(); });
   addEventListener('scroll', () => {
     poserMenu();
     const b = app.querySelector('.haut');
@@ -225,6 +238,9 @@
     return page < 600 ? page : Math.min(1400, page - 2 * Math.max(page * .04, 16));
   }
 
+  // Le bouton qui montre toutes les sous-catégories, à ne pas confondre avec « Tout voir » du menu.
+  const TOUT = { Paris: 'Tout Paris', Bretagne: 'Toute la Bretagne', 'Le Havre': 'Tout Le Havre' };
+
   function pageTheme(t, themes) {
     const parties = groupes(t, photosDe(t)).filter(g => g.ids.length);
     const murs = [];
@@ -244,6 +260,11 @@
       g.sous ? h('h2', {}, g.sous.nom || 'Sans nom') : null,
       g.sous?.texte ? h('p.texte', {}, g.sous.texte) : null,
       mur(g.ids)));
+    // Après un choix fait plus bas dans la page : revenir à la première photo.
+    const remonter = () => {
+      const debut = murale.offsetTop - (filtres ? entete.offsetHeight + parseFloat(getComputedStyle(entete).top) || 0 : 48);
+      if (scrollY > debut) scrollTo({ top: debut, behavior: 'instant' });
+    };
     // Un bouton par sous-catégorie, pour n'afficher qu'elle.
     const filtres = parties.some(g => g.sous) && parties.length > 1 ? h('div.filtres', { role: 'group', 'aria-label': 'Sous-catégories' }) : null;
     const filtrer = choix => {
@@ -253,7 +274,7 @@
     };
     if (filtres) {
       for (const s of [null, ...parties.map(g => g.sous).filter(Boolean)]) {
-        const b = h('button', { type: 'button', onclick: () => filtrer(s) }, s ? s.nom || 'Sans nom' : 'Tout');
+        const b = h('button', { type: 'button', onclick: () => { filtrer(s); remonter(); } }, s ? s.nom || 'Sans nom' : TOUT[t.nom] || 'Tout le thème');
         b.sous = s;
         filtres.append(b);
       }
@@ -268,24 +289,33 @@
       murale.classList.add('ensemble');
       replacer();
     } else if (photosDe(t).length >= 12) {
-      bascule = h('button.bascule', { type: 'button', onclick: () => changerVue(!ensemble) });
+      // Deux icônes : grandes photos, ou toutes en petit.
+      const choix = (voulue, nom, trace) => {
+        const b = h('button', { type: 'button', 'aria-label': nom, title: nom, onclick: () => { if (ensemble !== voulue) { changerVue(voulue); remonter(); } } }, icone(trace));
+        b.voulue = voulue;
+        return b;
+      };
+      bascule = h('div.bascule', { role: 'group', 'aria-label': 'Taille des photos' },
+        choix(false, 'Grandes photos', 'M4 4h16v7H4zM4 13.5h16v6.5H4z'),
+        choix(true, 'Petites photos', 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z'));
       const changerVue = voulue => {
         ensemble = voulue;
         murale.classList.toggle('ensemble', ensemble);
-        bascule.replaceChildren(icone(ensemble ? 'M4 4h16v7H4zM4 14h16v6H4z' : 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z'), ensemble ? 'Grandes photos' : 'Vue d’ensemble');
+        for (const b of bascule.children) b.setAttribute('aria-pressed', String(b.voulue === ensemble));
         replacer();
       };
       changerVue(!V.apercu && !!place(t.id)?.ensemble);
     } else replacer();
     // Pour continuer la visite : les thèmes qui suivent, en images.
     const suite = themes.slice(1).map((_, i) => themes[(themes.indexOf(t) + 1 + i) % themes.length]).slice(0, 3);
+    const entete = h(filtres ? 'header.bande.entete.reste' : 'header.bande.entete', {},
+      h('div.tete-theme', {},
+        h('h1', {}, t.nom),
+        t.texte ? h('p.texte', {}, t.texte) : null,
+        filtres || bascule ? h('div.reglages', {}, filtres, bascule) : null));
     return [
       menu(themes, t),
-      h('header.bande.entete', {},
-        h('div.tete', {},
-          h('h1', {}, t.nom),
-          t.texte ? h('p.texte', {}, t.texte) : null,
-          filtres || bascule ? h('div.reglages', {}, filtres, bascule) : null)),
+      entete,
       murale,
       suite.length ? h('nav.bande.suite', { 'aria-label': 'Autres thèmes' }, h('h2', {}, 'À voir ensuite'),
         h('div.cartes-suite', {}, suite.map(a => carte(a, couvertureDe(a), '(max-width: 800px) 46vw, 30vw')))) : null,
@@ -359,8 +389,8 @@
     };
     const redresser = () => { poserGlisse(); regler(); finZoom(); caler(); reveiller(); };
     // La place de la photo à l'écran, sans les bandes vides autour.
-    function placePhoto() {
-      const p = V.data.photos[ids[courant]], b = cadre.getBoundingClientRect(), marge = parseFloat(getComputedStyle(cadre).paddingTop);
+    function placePhoto(marge = parseFloat(getComputedStyle(cadre).paddingTop)) {
+      const p = V.data.photos[ids[courant]], b = cadre.getBoundingClientRect();
       const large = Math.min(b.width, (b.height - 2 * marge) * ratio(p));
       return { x: b.width / 2, y: b.height / 2, large, haut: large / ratio(p) };
     }
@@ -389,6 +419,7 @@
       }
       const img = imageVue();
       if (img) img.style.transform = zoom ? `translate(${zoom.x}px,${zoom.y}px) scale(${zoom.k})` : '';
+      if (!zoom) cadre.style.paddingBlock = '';
       boite.classList.toggle('zoome', !!zoom);
       loupe.setAttribute('aria-label', zoom ? 'Revoir la photo entière' : 'Agrandir les détails');
       loupe.title = loupe.getAttribute('aria-label');
@@ -397,6 +428,7 @@
     function zoomer(x, y) {
       if (zoom) zoom = null;
       else {
+        cadre.style.paddingBlock = getComputedStyle(cadre).paddingTop; // la photo ne change plus de taille pendant le zoom
         const a = placePhoto(), k = Math.min(3.5, Math.max(2.2, V.data.photos[ids[courant]].l / a.large));
         // Le point touché reste sous le doigt.
         zoom = { k, x: (a.x - x) * (k - 1), y: (a.y - y) * (k - 1) };
@@ -422,6 +454,8 @@
 
     // Bande de vignettes : reste affichée s'il y a de la place sous la photo, sinon s'efface après un instant.
     const bande = h('div.vignettes', { role: 'group', 'aria-label': 'Choisir une photo' });
+    const souris = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    boite.classList.toggle('efface', souris);
     let bandeDe = null, veille = 0;
     // Seules les vignettes proches de la partie visible sont chargées.
     const garnisseur = new IntersectionObserver(vus => {
@@ -441,7 +475,7 @@
     }
     function caler() {
       if (bande.hidden) return;
-      const b = bande.children[courant], a = placePhoto();
+      const b = bande.children[courant], a = placePhoto(parseFloat(getComputedStyle(boite).getPropertyValue('--marge')));
       bande.classList.toggle('fixe', cadre.clientHeight / 2 - a.haut / 2 >= infos.offsetHeight + bande.offsetHeight + AIR - 1);
       bande.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - bande.clientWidth / 2;
     }
@@ -449,15 +483,16 @@
       bande.classList.add('vue');
       boite.classList.add('eveil');
       clearTimeout(veille);
-      veille = setTimeout(() => { if (matchMedia('(hover: hover)').matches && bande.matches(':hover')) reveiller(); else endormir(); }, 2200);
+      veille = setTimeout(() => { if (souris && boite.querySelector(':is(.rond,.vers-suivant,.vignettes):hover')) reveiller(); else endormir(); }, 2200);
     }
-    // Téléphone à l'horizontale : les boutons s'effacent aussi, la photo a tout l'écran.
+    // À la souris et sur téléphone à l'horizontale, les boutons s'effacent aussi et la photo prend leur place.
     function endormir() {
       clearTimeout(veille);
       bande.classList.remove('vue');
       boite.classList.remove('eveil');
     }
-    boite.onpointermove = e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && !zoom) reveiller(); };
+    boite.onpointermove = e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) reveiller(); };
+    boite.onfocusin = e => { if (e.target.matches(':focus-visible')) reveiller(); };
     bande.addEventListener('scroll', () => { if (bande.classList.contains('vue')) reveiller(); }, { passive: true });
 
     let passage = 0;
@@ -597,8 +632,8 @@
       removeEventListener('resize', redresser);
       clearTimeout(veille);
       garnisseur.disconnect();
-      boite.onpointermove = null;
-      boite.classList.remove('arrive', 'zoome', 'tire', 'eveil', 'glisse');
+      boite.onpointermove = boite.onfocusin = null;
+      boite.classList.remove('arrive', 'zoome', 'tire', 'eveil', 'glisse', 'efface');
       document.removeEventListener('fullscreenchange', sortie);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       boite.hidden = true;
@@ -718,6 +753,7 @@
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)), hautDePage());
     poserMenu();
+    poserFiltres();
     const ici = V.apercu ? null : place(page);
     scrollTo({ top: ici ? ici.y * document.documentElement.scrollHeight / ici.haut : 0, behavior: 'instant' });
     // Au retour d'un plein écran passé d'un thème à l'autre : revenir à la photo quittée.
