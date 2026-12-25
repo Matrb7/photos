@@ -67,8 +67,8 @@
    "couverture": "pmy25sb3br9z",
    "photos": [
     "pmy24ea2nwzk",
-    "pmy25sb3br9z",
     "pmy25sb4jnah",
+    "pmy25sb3br9z",
     "pmy24x3k2rvh",
     "pmy25sb69vs9",
     "pmy25sbbzwxm",
@@ -86,7 +86,11 @@
      "nom": "LEVER DE SOLEIL",
      "texte": ""
     }
-   ]
+   ],
+   "dans": {
+    "pmy25sb3br9z": "s1jgwmj",
+    "pmy25sb4jnah": "s1jgwmj"
+   }
   },
   {
    "id": "velos-en-mouvement",
