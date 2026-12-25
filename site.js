@@ -57,8 +57,7 @@
   function pied() {
     return h('footer.pied', {},
       h('p', {}, V.data.apropos || ''),
-      versInstagram('a.suivre', h('span', {}, 'Suivre sur Instagram ', h('b', {}, '@' + INSTAGRAM))),
-      h('a', { href: '#atelier' }, 'Atelier'));
+      versInstagram('a.suivre', h('span', {}, 'Suivre sur Instagram ', h('b', {}, '@' + INSTAGRAM))));
   }
 
   function accueil(themes) {
