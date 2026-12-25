@@ -149,15 +149,28 @@
   let hasard = [];
   function auHasard(themes, sauf) {
     const libres = themes.flatMap(photosDe).filter(id => !sauf.includes(id));
-    hasard = hasard.filter(id => libres.includes(id));
-    if (libres.length < 6) return null;
-    while (hasard.length < 6) {
-      const id = libres[Math.floor(Math.random() * libres.length)];
-      if (!hasard.includes(id)) hasard.push(id);
+    if (libres.length < 4) return null;
+    // Quatre photos entières : une rangée sur ordinateur, deux rangées de deux sur téléphone.
+    // On retire au sort jusqu'à ce que leurs formes donnent une bonne hauteur, la même pour les deux paires.
+    const forme = id => ratio(V.data.photos[id]), somme = ids => ids.reduce((n, id) => n + forme(id), 0);
+    if (hasard.length !== 4 || !hasard.every(id => libres.includes(id))) {
+      for (let essai = 0; essai < 500; essai++) {
+        const tirees = new Set();
+        while (tirees.size < 4) tirees.add(libres[Math.floor(Math.random() * libres.length)]);
+        const [w, x, y, z] = [...tirees].sort((p, q) => forme(p) - forme(q));
+        hasard = [w, z, y, x];
+        const total = somme(hasard), ecart = Math.abs(somme([w, z]) - somme([x, y]));
+        if (total > 5 && total < 6.6 && ecart < .12) break;
+      }
     }
     const lot = [...hasard];
+    const rangee = ids => h('div.rangee', {}, ids.map(id => {
+      const v = vignette(id, { nom: 'Au hasard' }, '(max-width: 800px) 60vw, 30vw', false, lot);
+      v.style.flexGrow = forme(id);
+      return v;
+    }));
     return h('section.bande.hasard', {}, h('h2', {}, 'Quelques photos au hasard'),
-      h('div.tirage', {}, lot.map(id => vignette(id, { nom: 'Au hasard' }, '(max-width: 800px) 31vw, 15vw', false, lot))));
+      h('div.tirage', {}, rangee(lot.slice(0, 2)), rangee(lot.slice(2))));
   }
 
   function carte(t, photo, large) {
