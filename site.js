@@ -319,7 +319,37 @@
       const voulue = parseFloat(getComputedStyle(boite).getPropertyValue('--marge'));
       if (voulue && infos.offsetHeight > voulue) boite.style.setProperty('--marge', infos.offsetHeight + 'px');
     };
-    const redresser = () => { poserGlisse(); regler(); finZoom(); caler(); reveiller(); };
+    let largeur = innerWidth;
+    const redresser = () => {
+      poserGlisse();
+      regler();
+      finZoom();
+      caler();
+      laisserDefiler();
+      if (innerWidth !== largeur) reveiller(); // tourné ; quand seules les barres du navigateur bougent, on ne montre rien
+      largeur = innerWidth;
+    };
+    // iPhone à l'horizontale : un site ne peut pas y demander le plein écran, mais Safari réduit ses barres quand la page
+    // défile. On laisse donc le doigt faire défiler vers le haut la page cachée derrière la photo, qui prend la place gagnée.
+    const conseil = h('p.conseil', { hidden: true }, icone('M12 20V5M5 12l7-7 7 7'), 'Glisse vers le haut pour agrandir');
+    let finConseil = 0, conseille = false;
+    function laisserDefiler() {
+      const racine = document.documentElement, avant = racine.classList.contains('defile');
+      const oui = couche.matches && !racine.requestFullscreen;
+      racine.classList.toggle('defile', oui);
+      racine.style.overflow = oui ? '' : 'hidden';
+      const barres = oui && innerHeight < Math.min(screen.width, screen.height) * .9;
+      if (!barres) conseil.hidden = true;
+      if (!oui) { conseille = false; return; }
+      // Garder de quoi défiler, même si la photo a été ouverte en bas de page.
+      const reste = racine.scrollHeight - innerHeight - scrollY;
+      if (!avant && reste < innerHeight) scrollTo({ top: Math.max(0, scrollY - innerHeight), behavior: 'instant' });
+      if (!barres || conseille) return;
+      conseille = true;
+      conseil.hidden = false;
+      clearTimeout(finConseil);
+      finConseil = setTimeout(() => { conseil.hidden = true; }, 4500);
+    }
     // La place de la photo à l'écran, sans les bandes vides autour.
     function placePhoto() {
       const p = V.data.photos[ids[courant]], b = cadre.getBoundingClientRect(), marge = parseFloat(getComputedStyle(cadre).paddingTop);
@@ -569,6 +599,8 @@
       boite.replaceChildren();
       app.inert = false;
       document.documentElement.style.overflow = '';
+      document.documentElement.classList.remove('defile');
+      clearTimeout(finConseil);
       if (cause === 'page') return;
       if (theme !== depuis && location.hash !== '#atelier') {
         // On a changé de thème en route : la page suit, à la photo quittée.
@@ -587,7 +619,7 @@
     };
 
     history.pushState({ photo: true }, '');
-    boite.replaceChildren(cadre, bande, infos, loupe, croix, avant, apres, versSuivant);
+    boite.replaceChildren(cadre, bande, infos, loupe, croix, avant, apres, versSuivant, conseil);
     montrer();
     boite.hidden = false;
     regler();
@@ -605,6 +637,7 @@
     const celle = fermer;
     const plein = () => {
       if (fermer !== celle) return;
+      laisserDefiler();
       document.documentElement.requestFullscreen?.().then(() => {
         if (fermer !== celle) document.exitFullscreen().catch(() => {}); // refermée entre-temps
       }).catch(() => {});

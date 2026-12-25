@@ -137,7 +137,7 @@ button{cursor:pointer}
 .glisse .cadre img:not(.sort){transition:none}
 .lache .cadre img:not(.sort){transition:transform .23s ease-out}
 /* Bande de vignettes, juste au-dessus de la légende */
-.vignettes{position:absolute;left:0;right:0;bottom:var(--marge);display:flex;gap:4px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;background:#000000a6;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.vignettes{position:absolute;left:0;right:0;bottom:var(--marge);display:flex;gap:4px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:#000000a6;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .vignettes::-webkit-scrollbar{display:none}
 .vignettes:is(.vue,.fixe){opacity:1;visibility:visible}
 .vignettes.fixe{background:none}
@@ -300,6 +300,14 @@ textarea{resize:vertical;line-height:1.4}
 .couche #visionneuse .rond{background:#000000a6}
 .couche #visionneuse .avant{left:max(12px,env(safe-area-inset-left))}
 .couche #visionneuse .apres,.couche #visionneuse .vers-suivant{right:max(12px,env(safe-area-inset-right))}
+.couche #visionneuse .conseil{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:9px 18px 9px 14px;border-radius:22px;background:#000000b3;font-size:16px;white-space:nowrap;pointer-events:none;opacity:1;visibility:visible}
+.conseil{display:none}
+.conseil svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.zoome .conseil{display:none!important}
+/* La page défile derrière la photo : elle est cachée, sur fond sombre. */
+.defile,.defile body{background:#11100f}
+.defile #app{opacity:0}
+.defile #visionneuse:not(.zoome) .cadre{touch-action:pan-y pinch-zoom}
 
 /* Titres du site dans une police à empattements ; l'atelier garde la police des textes. */
 #app:not(.atelier) :is(h1,h2),.menu .nom{font-family:"Newsreader",Georgia,serif;font-weight:420;letter-spacing:-.015em}
