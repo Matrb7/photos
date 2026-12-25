@@ -24,7 +24,6 @@
     "pmy2qb3xcf9m",
     "pmy2qb40mnnc",
     "pmy2qb451w91",
-    "pmy2qb4902eu",
     "pmy2qb4f0trn",
     "pmy2qb4jwdeb",
     "pmy2qb4ms228",
@@ -623,7 +622,8 @@
    "lieu": "",
    "date": "29 avril 2026",
    "l": 2000,
-   "h": 1333
+   "h": 1333,
+   "taille": "petite"
   },
   "pmy2qb3udgpa": {
    "legende": "",
@@ -653,14 +653,8 @@
    "lieu": "",
    "date": "29 avril 2026",
    "l": 2000,
-   "h": 1333
-  },
-  "pmy2qb4902eu": {
-   "legende": "",
-   "lieu": "",
-   "date": "2 juillet 2026",
-   "l": 2000,
-   "h": 1086
+   "h": 1333,
+   "taille": "petite"
   },
   "pmy2qb4f0trn": {
    "legende": "",
