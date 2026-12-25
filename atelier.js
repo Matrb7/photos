@@ -78,7 +78,7 @@
   function annuler() {
     if (!passe.length) return;
     V.data = JSON.parse(passe.pop());
-    if (!['site', 'toutes', 'aclasser'].includes(rayon) && !themeActuel()) rayon = 'toutes';
+    if (!['site', 'toutes', 'aclasser', 'doublons'].includes(rayon) && !themeActuel()) rayon = 'toutes';
     choisies.clear();
     sauver();
     dessiner();
@@ -88,6 +88,7 @@
   const listes = {
     toutes: () => Object.keys(V.data.photos),
     aclasser: () => Object.keys(V.data.photos).filter(id => !themesDe(id).length),
+    doublons: () => groupesDoublons().flat(),
   };
   const visibles = () => listes[rayon]?.() || themeActuel()?.photos.filter(id => V.data.photos[id]) || [];
 
@@ -237,7 +238,7 @@
       const n = ajoutees.filter(id => jumelles(id).length).length;
       dire(`${pluriel(faites, 'photo')} ajoutée${faites > 1 ? 's' : ''}. ` + (n
         ? `${n} ${n > 1 ? 'ont' : 'a'} une forte probabilité de doublon : c’est écrit sur la photo.`
-        : 'Tu peux maintenant écrire les légendes.'));
+        : 'Tu peux maintenant écrire les légendes.'), null, n ? bouton('Comparer côte à côte', () => comparer()) : null);
     }
   }
 
@@ -286,7 +287,7 @@
         }
         garderComparees();
       }
-      marquer();
+      if (rayon === 'doublons') dessiner(); else marquer();
     }).catch(e => console.warn('Doublons', e));
   }
   // Les photos du site qui ressemblent trop à celle-ci, sauf celles que l'on a choisi de garder.
@@ -294,11 +295,62 @@
     return (comparees?.paires || []).filter(p => p.split(' ').includes(id) && !V.data.distinctes?.includes(p))
       .map(p => p.split(' ').find(x => x !== id)).filter(x => V.data.photos[x]);
   }
-  function garderQuandMeme(id) {
-    const ids = jumelles(id);
+  // Garde ces photos malgré leurs ressemblances : elles ne seront plus signalées entre elles.
+  function garderQuandMeme(ids) {
+    const paires = new Set(ids.flatMap(id => jumelles(id).map(x => paire(id, x))));
     changer(() => {
-      V.data.distinctes = [...(V.data.distinctes || []).filter(p => p.split(' ').every(x => V.data.photos[x])), ...ids.map(x => paire(id, x))];
+      V.data.distinctes = [...(V.data.distinctes || []).filter(p => p.split(' ').every(x => V.data.photos[x])), ...paires];
     });
+  }
+  // Les photos signalées, réunies de proche en proche : si A ressemble à B et B à C, les trois vont ensemble.
+  function groupesDoublons() {
+    const vues = new Set(), ordre = Object.keys(V.data.photos), r = [];
+    for (const id of ordre) {
+      if (vues.has(id)) continue;
+      const groupe = new Set([id]);
+      for (const x of groupe) jumelles(x).forEach(y => groupe.add(y));
+      groupe.forEach(x => vues.add(x));
+      if (groupe.size > 1) r.push(ordre.filter(x => groupe.has(x)));
+    }
+    return r;
+  }
+  // Ouvre la page de comparaison, sur le groupe de cette photo si on en donne une.
+  function comparer(id) {
+    rayon = 'doublons';
+    choisies.clear(); plusieurs = false; sousCible = ''; message = null;
+    dessiner();
+    const groupe = id && document.getElementById('compare-' + id)?.closest('section');
+    if (groupe) groupe.scrollIntoView({ block: 'start', behavior: 'instant' }); else scrollTo(0, 0);
+  }
+  // Les groupes aux photos les plus récentes d'abord. Tant qu'on reste sur la page, chacun garde sa place.
+  let places = new Map();
+  function pageDoublons() {
+    const ordre = Object.keys(V.data.photos);
+    const recente = ids => ordre.indexOf(ids.at(-1)), place = ids => Math.min(...ids.map(id => places.get(id) ?? Infinity));
+    const liste = groupesDoublons().map(ids => ({ ids, p: place(ids), r: recente(ids) }))
+      .sort((a, b) => a.p === b.p ? b.r - a.r : a.p - b.p).map(g => g.ids);
+    liste.forEach((ids, n) => ids.forEach(id => { if (!places.has(id)) places.set(id, n); }));
+    return [
+      h('h1', {}, 'Doublons possibles'),
+      h('p.aide-doublons', {}, liste.length
+        ? 'Les photos qui se ressemblent sont réunies ici pour les comparer. L’ordre des photos sur le site ne change pas.'
+        : 'Aucune photo ne se ressemble trop.'),
+      liste.map(ids => h('section.comparaison', {},
+        h('div.tete', {}, h('h2', {}, `${ids.length} photos qui se ressemblent`), bouton('Les garder toutes', () => garderQuandMeme(ids))),
+        h('div.cote-a-cote', {}, ids.map(id => {
+          const p = V.data.photos[id], themes = themesDe(id);
+          const role = [V.data.ouverture === id && 'Ouverture du site', themes.some(t => t.couverture === id) && 'Couverture'].filter(Boolean).join(' · ');
+          return h('article', { id: 'compare-' + id },
+            h('div.image', {}, h('img', { src: adresse(id, true), alt: p.legende || 'Photo sans légende', loading: 'lazy' }), role ? h('span.marque', {}, role) : null),
+            h('div.corps', {},
+              h('p', {}, [p.legende, p.date, themes.map(t => t.nom || 'Sans nom').join(', ') || 'À classer'].filter(Boolean).join(' · ')),
+              Math.max(p.l, p.h) < 800 ? h('p.rouge', {}, `Très petite image (${p.l} × ${p.h}), floue en grand`) : null,
+              h('div.petits', {},
+                bouton('Ne garder que celle-ci', () => supprimer(ids.filter(x => x !== id)), ''),
+                ids.length > 2 ? bouton('Garder quand même', () => garderQuandMeme([id]), '') : null,
+                bouton('Supprimer', () => supprimer([id]), 'rouge'))));
+        })))),
+    ].flat();
   }
   function allerA(id) {
     if (!visibles().includes(id)) {
@@ -313,6 +365,8 @@
   }
   // Remplit les fiches sur place : redessiner la page pendant la frappe ferait perdre le curseur.
   function marquer() {
+    const nombre = document.getElementById('nombre-doublons');
+    if (nombre) nombre.textContent = listes.doublons().length;
     for (const el of document.querySelectorAll('.fiche')) {
       const id = el.dataset.id, ids = jumelles(id), MAX = 3;
       el.querySelector('.doublon').hidden = !ids.length;
@@ -325,7 +379,7 @@
           return h('button', { type: 'button', title: `Voir cette photo (${ou})`, 'aria-label': `Voir la photo ressemblante, ${ou}`, onclick: () => allerA(x) },
             h('img', { src: adresse(x, true), alt: '', loading: 'lazy', draggable: 'false' }));
         })),
-        h('div.petits', {}, bouton('Garder quand même', () => garderQuandMeme(id), '')),
+        h('div.petits', {}, bouton('Comparer côte à côte', () => comparer(id), ''), bouton('Garder quand même', () => garderQuandMeme([id]), '')),
       ] : []));
     }
   }
@@ -378,7 +432,7 @@
         base = enligne.sha;
         passe = [];
         choisies.clear();
-        if (!['site', 'toutes', 'aclasser'].includes(rayon) && !themeActuel()) rayon = 'toutes';
+        if (!['site', 'toutes', 'aclasser', 'doublons'].includes(rayon) && !themeActuel()) rayon = 'toutes';
         reuni = true;
         sauver();
         dessiner();
@@ -477,11 +531,12 @@
     const item = (id, nom, n, t) => h('button', {
       type: 'button', 'aria-current': rayon === id ? 'true' : null,
       onclick: () => { rayon = t ? t.id : id; choisies.clear(); plusieurs = false; sousCible = ''; message = null; dessiner(); scrollTo(0, 0); },
-    }, h('span', { 'data-nom': t?.id }, nom), n == null ? null : h('small', {}, String(n)));
+    }, h('span', { 'data-nom': t?.id }, nom), n == null ? null : h('small', { id: id === 'doublons' ? 'nombre-doublons' : null }, String(n)));
     return h('nav.rayons', { 'aria-label': 'Rayons' },
       item('site', 'Titre et textes'),
       item('toutes', 'Toutes les photos', listes.toutes().length),
       item('aclasser', 'À classer', listes.aclasser().length),
+      item('doublons', 'Doublons possibles', listes.doublons().length),
       V.data.themes.map(t => item(t.id, t.nom || 'Sans nom', t.photos.length, t)),
       h('button.nouveau', { type: 'button', onclick: nouveauTheme }, 'Créer un thème'));
   }
@@ -609,13 +664,14 @@
   function dessiner() {
     if (location.hash !== '#atelier') return;
     const t = themeActuel(), ids = visibles(), haut = scrollY;
+    if (rayon !== 'doublons') places.clear();
     const glissement = document.querySelector('.rayons')?.scrollLeft || 0;
     app.className = 'atelier';
     app.replaceChildren(
       creerBarre(),
       h('div.plan', {}, rayons(), h('main.etabli', {},
         message ? h('div.message' + (message.genre ? '.erreur' : ''), { role: 'status' }, h('p', {}, message.texte), message.action ? h('div.actions', {}, message.action) : null) : null,
-        ...(rayon === 'site' ? reglagesSite() : [
+        ...(rayon === 'site' ? reglagesSite() : rayon === 'doublons' ? pageDoublons() : [
           t ? reglagesTheme(t) : h('h1', { style: { 'margin-bottom': '18px' } }, rayon === 'aclasser' ? 'À classer' : 'Toutes les photos'),
           zoneDepot(t),
           h('div', { id: 'lot' }),
