@@ -106,9 +106,11 @@ button{cursor:pointer}
 .photo img{width:100%;aspect-ratio:var(--r);object-fit:cover;background:#0000000d}
 .photo:hover img{filter:brightness(1.04)}
 .theme{padding-top:26px}
-.tete-theme{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline}
-.entete h1{font-size:clamp(34px,3.8vw,54px)}
+.tete-theme{display:flex;gap:4px 28px;align-items:baseline}
+.entete h1{font-size:clamp(34px,3.8vw,54px);line-height:max(1.05em,44px)}
 .tete-theme .texte{margin:0;padding:0;max-width:60ch}
+.accroche{display:none}
+@media(max-width:800px){.tete-theme .texte{display:none}.theme .accroche{display:block;margin:0 0 18px}}
 .texte{margin-top:14px;padding-right:max(0px,100% - 60ch);font-size:19px;color:var(--doux);white-space:pre-line}
 .mur,.ligne{display:grid;gap:16px}
 .ligne{display:flex}
@@ -122,9 +124,7 @@ button{cursor:pointer}
 .theme section+section{margin-top:clamp(40px,5vw,72px)}
 .theme h2{font-size:clamp(28px,3.4vw,42px);margin-top:36px}
 .theme h2+.mur,.theme h2+.texte+.mur{margin-top:20px}
-.reglages{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-left:auto}
-.filtres{display:flex;flex-wrap:wrap;gap:8px}
-.bascule{display:flex;gap:2px}
+.bascule{display:flex;gap:2px;margin-left:auto;align-self:center}
 .bascule button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:#8b857e}
 .bascule button:hover{color:var(--encre)}
 .bascule [aria-pressed=true]{color:var(--encre);background:#0000000f}
@@ -132,8 +132,6 @@ button{cursor:pointer}
 /* Vue d'ensemble */
 .ensemble :is(.mur,.ligne){gap:10px}
 .ensemble .seule{margin-block:0}
-.filtres button{min-height:44px;padding:4px 18px;border:1.5px solid var(--encre);border-radius:22px;background:none;overflow-wrap:anywhere}
-.filtres [aria-pressed=true]{background:var(--encre);color:#fff}
 .legende{padding-top:9px;line-height:1.35}
 .legende span{display:block;color:var(--doux);font-size:15px}
 .suite{padding-top:0}
@@ -152,11 +150,6 @@ button{cursor:pointer}
 
 .page-theme .menu,.entete{background:var(--bande)}
 .entete{padding-block:clamp(10px,1.4vw,20px) clamp(14px,1.8vw,26px)}
-.reste{position:sticky;z-index:4;padding-bottom:12px;box-shadow:0 1px #0000000f}
-.reste :is(h1,.texte){transition:opacity .2s}
-.reste.collee :is(h1,.texte){opacity:0}
-@media(max-height:500px){.reste :is(h1,.texte){opacity:1!important}.reste{position:relative;top:0!important}}
-.apercu~.reste{position:relative;top:0!important}
 .theme h2{display:table;padding:6px 16px 9px;background:var(--bande)}
 .enseigne,.pied{background:var(--bande)}
 
@@ -341,14 +334,8 @@ textarea{resize:vertical;line-height:1.4}
  .theme{padding:6px 0 28px}
  .theme h2,.theme section>.texte{margin-inline:16px}
  .mur,.ligne,.ensemble :is(.mur,.ligne){gap:6px}
- .entete{padding-block:8px 14px}
- .tete-theme{gap:2px 16px}
- .tete-theme h1{margin-right:auto}
- .tete-theme .texte{order:2;flex-basis:100%;font-size:17px}
- .reglages{display:contents}
- .filtres{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
- .filtres button{flex:none}
- .reste{padding-bottom:8px}
+ .entete{padding-block:8px}
+ .theme .accroche{margin:8px 16px 14px;font-size:17px}
  .legende{padding:7px 16px 12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cadre img:not(.sort){animation:none;transition:none}.cadre .sort{display:none}}

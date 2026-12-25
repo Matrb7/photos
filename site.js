@@ -100,20 +100,8 @@
     nav.style.marginBottom = -nav.offsetHeight + 'px';
     nav.classList.toggle('sur-photo', photo.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom + 80);
   }
-  // Les filtres d'un thème restent sous le menu : l'en-tête remonte jusqu'à ce qu'il ne reste que leur ligne.
-  function poserFiltres() {
-    const entete = app.querySelector('.reste'), nav = app.querySelector('.menu');
-    if (!entete) return;
-    const visible = nav.offsetHeight + (parseFloat(getComputedStyle(nav).top) || 0);
-    entete.style.top = visible + 7 - entete.querySelector('.filtres').offsetTop + 'px';
-  }
-  addEventListener('resize', () => { poserMenu(); poserFiltres(); });
-  // Une fois l'en-tête remonté, le titre du thème serait coupé par le menu : il s'efface.
-  addEventListener('scroll', () => {
-    const entete = app.querySelector('.reste');
-    if (entete) entete.classList.toggle('collee', entete.getBoundingClientRect().top <= parseFloat(entete.style.top) + 1);
-  }, { passive: true });
-  document.fonts?.ready.then(() => { poserMenu(); poserFiltres(); });
+  addEventListener('resize', poserMenu);
+  document.fonts?.ready.then(poserMenu);
   addEventListener('scroll', () => {
     poserMenu();
     const b = app.querySelector('.haut');
@@ -250,9 +238,6 @@
     return page < 600 ? page : Math.min(1400, page - 2 * Math.max(page * .04, 16));
   }
 
-  // Le bouton qui montre toutes les sous-catégories, à ne pas confondre avec « Tout voir » du menu.
-  const TOUT = { Paris: 'Tout Paris', Bretagne: 'Toute la Bretagne', 'Le Havre': 'Tout Le Havre' };
-
   function pageTheme(t, themes) {
     const parties = groupes(t, photosDe(t)).filter(g => g.ids.length);
     const murs = [];
@@ -274,27 +259,12 @@
       mur(g.ids)));
     // Après un choix fait plus bas dans la page : revenir à la première photo.
     const remonter = () => {
-      const debut = murale.offsetTop - (filtres ? entete.offsetHeight + parseFloat(getComputedStyle(entete).top) || 0 : 48);
+      const debut = murale.offsetTop - 48;
       if (scrollY > debut) scrollTo({ top: debut, behavior: 'instant' });
     };
-    // Un bouton par sous-catégorie, pour n'afficher qu'elle.
-    const filtres = parties.some(g => g.sous) && parties.length > 1 ? h('div.filtres', { role: 'group', 'aria-label': 'Sous-catégories' }) : null;
-    const filtrer = choix => {
-      filtre = choix?.id || null;
-      sections.forEach((s, i) => { s.hidden = !!choix && parties[i].sous !== choix; });
-      [...filtres.children].forEach(b => b.setAttribute('aria-pressed', String(b.sous === choix)));
-    };
-    if (filtres) {
-      for (const s of [null, ...parties.map(g => g.sous).filter(Boolean)]) {
-        const b = h('button', { type: 'button', onclick: () => { filtrer(s); remonter(); } }, s ? s.nom || 'Sans nom' : TOUT[t.nom] || 'Tout le thème');
-        b.sous = s;
-        filtres.append(b);
-      }
-      const garde = !retrouver && !V.apercu && place(t.id)?.filtre;
-      filtrer(parties.find(g => g.sous && g.sous.id === garde)?.sous || null);
-    }
     // Toutes les photos en petit, d'un coup d'œil : utile seulement pour les thèmes fournis.
-    const murale = h('main.bande.theme', {}, sections);
+    const texte = quoi => t.texte ? h(quoi, {}, t.texte) : null;
+    const murale = h('main.bande.theme', {}, texte('p.texte.accroche'), sections);
     let bascule = null;
     if (t.tout) {
       ensemble = true;
@@ -320,11 +290,8 @@
     } else replacer();
     // Pour continuer la visite : les thèmes qui suivent, en images.
     const suite = themes.slice(1).map((_, i) => themes[(themes.indexOf(t) + 1 + i) % themes.length]).slice(0, 3);
-    const entete = h(filtres ? 'header.bande.entete.reste' : 'header.bande.entete', {},
-      h('div.tete-theme', {},
-        h('h1', {}, t.nom),
-        t.texte ? h('p.texte', {}, t.texte) : null,
-        filtres || bascule ? h('div.reglages', {}, filtres, bascule) : null));
+    // La même barre grise partout : sa phrase descend sous la barre quand l'écran est étroit.
+    const entete = h('header.bande.entete', {}, h('div.tete-theme', {}, h('h1', {}, t.nom), texte('p.texte'), bascule));
     return [
       menu(themes, t),
       entete,
@@ -720,7 +687,7 @@
 
   // La place où l'on s'est arrêté dans chaque page, gardée le temps de la visite.
   history.scrollRestoration = 'manual';
-  let page = null, filtre = null, ensemble = false; // page affichée, sous-catégorie choisie, vue d'ensemble
+  let page = null, ensemble = false; // page affichée, vue d'ensemble
   const places = (() => { try { return JSON.parse(sessionStorage.getItem('places')) || {}; } catch { return {}; } })();
   const place = id => places[id];
   const oublier = id => { delete places[id]; };
@@ -729,7 +696,7 @@
     const haut = document.documentElement.scrollHeight;
     // Une page parcourue jusqu'au bout se reprend au début.
     if (page !== 'accueil' && scrollY + innerHeight * 1.6 > haut) oublier(page);
-    else places[page] = { y: scrollY, haut, filtre, ensemble };
+    else places[page] = { y: scrollY, haut, ensemble };
     try { sessionStorage.setItem('places', JSON.stringify(places)); } catch { /* navigation privée */ }
   }
   addEventListener('pagehide', retenir);
@@ -750,7 +717,6 @@
     fermer?.('page');
     retenir();
     page = null;
-    filtre = null;
     ensemble = false;
     replacer = null;
     if (ancre === 'atelier') return V.atelier(app);
@@ -765,7 +731,6 @@
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)), hautDePage());
     poserMenu();
-    poserFiltres();
     const ici = V.apercu ? null : place(page);
     scrollTo({ top: ici ? ici.y * document.documentElement.scrollHeight / ici.haut : 0, behavior: 'instant' });
     // Au retour d'un plein écran passé d'un thème à l'autre : revenir à la photo quittée.
