@@ -227,3 +227,16 @@ textarea{resize:vertical;line-height:1.4}
 #app:not(.atelier) .theme h2{padding:9px 16px 5px}
 @media(max-width:800px){.menu .nom{font-size:1.04em}}
 @media(min-width:600px){.seule{margin-block:28px}.mur>.seule:first-child{margin-top:0}}
+/* Instagram : icône dans la barre du haut sur ordinateur, à côté du grand titre sur téléphone (la barre y est déjà pleine). */
+:is(.insta,.suivre) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.insta{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--doux)}
+.insta:hover{color:var(--encre)}
+.menu .nom:has(+.insta){margin-right:0}
+.menu .insta{margin:0 auto 0 -22px}
+.enseigne .insta{display:none;align-self:center;margin-left:-26px}
+.pied .suivre{gap:9px}
+@media(max-width:800px){
+ .menu .insta{display:none}
+ .menu .nom:has(+.insta){margin-right:auto}
+ .enseigne .insta{display:inline-flex}
+}

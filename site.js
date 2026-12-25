@@ -27,9 +27,17 @@
       image(id, large, { alt: texteAlt(p), loading: immediate ? null : 'lazy' }));
   }
 
+  // Le compte Instagram : icône près du titre, nom écrit en bas de page.
+  const INSTAGRAM = 'verophoto22';
+  const versInstagram = (type, ...contenu) => h(type, {
+    href: `https://www.instagram.com/${INSTAGRAM}/`, target: '_blank', rel: 'noopener',
+    ...(contenu.length ? {} : { 'aria-label': `Instagram, @${INSTAGRAM}`, title: `Instagram, @${INSTAGRAM}` }),
+  }, icone('M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0zM17.2 6.8h.01'), contenu);
+
   function menu(themes, actuel) {
     return h('nav.menu', { 'aria-label': 'Thèmes' },
       h('a.nom', { href: '#accueil' }, V.data.titre),
+      versInstagram('a.insta'),
       themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom)),
       // Pour ceux qui gèrent le site : visible seulement là où la clé est enregistrée.
       V.gere() && !V.apercu ? h('a.vers-atelier', { href: '#atelier' }, 'Atelier') : null);
@@ -49,6 +57,7 @@
   function pied() {
     return h('footer.pied', {},
       h('p', {}, V.data.apropos || ''),
+      versInstagram('a.suivre', h('span', {}, 'Suivre sur Instagram ', h('b', {}, '@' + INSTAGRAM))),
       h('a', { href: '#atelier' }, 'Atelier'));
   }
 
@@ -61,7 +70,7 @@
       menu(themes),
       h('header.ouverture', {},
         une ? vignette(une, source, '100vw', true) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
-        h('div.enseigne', {}, h('h1', {}, V.data.titre), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null)),
+        h('div.enseigne', {}, h('h1', {}, V.data.titre), versInstagram('a.insta'), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null)),
       h('main.bande.cartes', {}, themes.map(t => {
         // La photo d'ouverture n'est pas répétée sur la carte de son thème.
         const carte = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
