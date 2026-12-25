@@ -38,6 +38,12 @@ button{cursor:pointer}
 .liens{display:flex;flex-wrap:wrap;gap:0 26px}
 .ouvre-menu,.vers-accueil,.liens small{display:none!important}
 
+/* La photo montrée au survol d'un thème. */
+.coup-doeil{position:absolute;top:calc(100% + 8px);width:240px;padding:6px;background:#fff;box-shadow:0 10px 30px #0004;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.coup-doeil.vue{opacity:1;visibility:visible}
+.coup-doeil img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#0000000d}
+@media(min-width:801px) and (max-width:1150px){.menu,.liens{column-gap:16px}}
+
 /* Accueil : une photo d'ouverture, puis une carte par thème */
 .ouverture .photo{width:100%}
 .ouverture .photo img{aspect-ratio:auto;height:min(78vh,62.5vw)}
@@ -55,6 +61,10 @@ button{cursor:pointer}
 .etiquette h2{font-size:clamp(26px,2.8vw,38px)}
 .etiquette h2::first-letter{text-transform:uppercase}
 .etiquette span{flex:none}
+
+.tout-voir{padding-top:0;text-align:center}
+.tout-voir a{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border:1.5px solid var(--encre);border-radius:26px;font-size:19px;text-decoration:none}
+.tout-voir a:hover{background:var(--encre);color:#fff}
 
 /* Photos */
 .photo{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
@@ -104,12 +114,36 @@ button{cursor:pointer}
 
 /* Plein écran */
 /* Le même fond pour toutes les photos : le blanc cassé des pages, assombri, plus clair derrière la photo. */
-#visionneuse{position:fixed;inset:0;z-index:10;--marge:48px;background:#11100f radial-gradient(ellipse 78% 85% at center,#716e68,#3a3835 52%,#11100f);color:#fff}
+#visionneuse{position:fixed;inset:0;z-index:10;--marge:48px;color:#fff}
+#visionneuse::before{content:"";position:absolute;inset:0;z-index:-1;background:#11100f radial-gradient(ellipse 78% 85% at center,#716e68,#3a3835 52%,#11100f)}
+/* À l'ouverture, le fond et les boutons arrivent pendant que la photo grandit. */
+.arrive::before,.arrive>:not(.cadre,.vignettes){animation:apparait .38s ease both}
 /* Même espace au-dessus et en dessous de la photo ; la légende tient dans celui du bas. */
 .cadre{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);position:absolute;inset:0;padding:var(--marge) 0;touch-action:pinch-zoom}
 .cadre img{width:100%;height:100%;max-width:none;object-fit:contain;user-select:none;-webkit-user-select:none}
 .cadre img{grid-area:1/1;animation:apparait .35s ease both}
 .cadre .sort{animation:disparait .35s ease both}
+.cadre .grandit:not(.sort){animation:none}
+/* Zoom */
+.cadre img:not(.sort){cursor:zoom-in;transition:transform .25s ease}
+.zoome .cadre{touch-action:none}
+.zoome .cadre img:not(.sort){cursor:grab}
+.tire .cadre img:not(.sort){cursor:grabbing;transition:none}
+#visionneuse.zoome :is(.vignettes,.infos,.avant,.apres,.vers-suivant){visibility:hidden}
+.loupe{top:12px;right:72px}
+.zoome :is(.loupe,.fermer){background:#000000a6}
+/* Bande de vignettes, juste au-dessus de la légende */
+.vignettes{position:absolute;left:0;right:0;bottom:var(--marge);display:flex;gap:4px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;background:#000000a6;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.vignettes::-webkit-scrollbar{display:none}
+.vignettes:is(.vue,.fixe){opacity:1;visibility:visible}
+.vignettes.fixe{background:none}
+.vignettes button{flex:none;width:66px;height:46px;padding:0;border:0;background:#ffffff1f;opacity:.6}
+.vignettes button:first-child{margin-left:auto}
+.vignettes button:last-child{margin-right:auto}
+.vignettes button:hover{opacity:1}
+.vignettes [aria-current]{opacity:1;outline:2px solid #fff;outline-offset:-2px}
+.vignettes img{width:100%;height:100%;object-fit:cover}
+.vignettes [aria-current] img{padding:4px}
 @keyframes apparait{from{opacity:0}}
 @keyframes disparait{to{opacity:0}}
 .vers-suivant{position:absolute;top:calc(50% - 48px);right:12px;display:grid;gap:2px;min-height:64px;padding:10px 20px;border:0;border-radius:32px;background:#000000a6;color:#fff;text-align:left;line-height:1.2}
@@ -245,9 +279,9 @@ textarea{resize:vertical;line-height:1.4}
  .filtres+.bascule{margin-left:0}
  .legende{padding:7px 16px 12px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cadre img{animation:none}.cadre .sort{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cadre img:not(.sort){animation:none;transition:none}.cadre .sort{display:none}}
 /* Téléphone tenu droit : les flèches passent sous la photo. */
-@media(max-width:600px) and (orientation:portrait){.avant,.apres,.vers-suivant{top:auto;bottom:calc(var(--marge) + 4px)}}
+@media(max-width:600px) and (orientation:portrait){.avant,.apres,.vers-suivant{top:auto;bottom:calc(var(--marge) + 66px)}}
 @media(max-height:500px){#visionneuse{--marge:38px}.infos{padding-block:8px}}
 
 /* Titres du site dans une police à empattements ; l'atelier garde la police des textes. */

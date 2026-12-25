@@ -15,6 +15,14 @@
 
   const couvertureDe = t => photosDe(t).includes(t.couverture) ? t.couverture : photosDe(t)[0];
 
+  // « Toutes les photos » : une page qui se comporte comme un thème. Chaque thème y est réparti du début à la fin.
+  const TOUTES = 'toutes-les-photos';
+  function toutes(themes) {
+    const rang = new Map();
+    for (const t of themes) photosDe(t).forEach((id, i, l) => { if (!rang.has(id)) rang.set(id, (i + .5) / l.length); });
+    return { id: TOUTES, nom: 'Toutes les photos', texte: 'Tous les thèmes mélangés, pour flâner.', tout: true, photos: [...rang.keys()].sort((a, b) => rang.get(a) - rang.get(b)) };
+  }
+
   // Toutes les photos du thème, dans l'ordre où la page les montre.
   const ordreDe = t => groupes(t, photosDe(t)).flatMap(g => g.ids);
 
@@ -25,7 +33,7 @@
   }
   function vignette(id, theme, large, immediate) {
     const p = V.data.photos[id];
-    return h('button.photo', { type: 'button', 'data-id': id, style: { '--r': ratio(p) }, onclick: () => ouvrir(theme, id) },
+    return h('button.photo', { type: 'button', 'data-id': id, style: { '--r': ratio(p) }, onclick: e => ouvrir(theme, id, null, null, e.currentTarget.querySelector('img')) },
       image(id, large, { alt: texteAlt(p), loading: immediate ? null : 'lazy' }));
   }
 
@@ -44,10 +52,28 @@
       h('button.ouvre-menu', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'liens', onclick: () => deplier() }, 'Menu'),
       h('div.liens', { id: 'liens' },
         h('a.vers-accueil', { href: '#accueil', 'aria-current': actuel ? null : 'page' }, 'Accueil'),
-        themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom, h('small', {}, pluriel(photosDe(t).length, 'photo'))))),
+        themes.map(t => h('a', { href: '#' + t.id, 'aria-current': t === actuel ? 'page' : null }, t.nom, h('small', {}, pluriel(photosDe(t).length, 'photo')))),
+        themes.length > 1 ? h('a', { href: '#' + TOUTES, 'aria-current': actuel?.tout ? 'page' : null }, 'Tout voir', h('small', {}, pluriel(toutes(themes).photos.length, 'photo'))) : null),
       // Pour ceux qui gèrent le site : visible seulement là où la clé est enregistrée.
       V.gere() && !V.apercu ? h('a.vers-atelier', { href: '#atelier' }, 'Atelier') : null);
   }
+
+  // Sur ordinateur, passer la souris sur un thème montre une de ses photos.
+  addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse' || !e.target.closest) return;
+    const lien = e.target.closest('.liens a'), nav = app.querySelector('.menu');
+    let vue = nav?.querySelector('.coup-doeil');
+    if (!lien || innerWidth <= 800) { vue?.classList.remove('vue'); return; }
+    const themes = visibles(), id = lien.hash.slice(1), t = themes.find(t => t.id === id) || (id === TOUTES && toutes(themes));
+    if (!t || lien.matches('[aria-current]')) { vue?.classList.remove('vue'); return; }
+    if (!vue) nav.append(vue = h('div.coup-doeil', { 'aria-hidden': 'true' }, h('img', { alt: '' })));
+    const src = adresse(couvertureDe(t), true), img = vue.firstChild;
+    if (img.getAttribute('src') !== src) img.src = src;
+    const l = lien.getBoundingClientRect();
+    vue.style.left = Math.max(16, Math.min(document.documentElement.clientWidth - 256, l.x + l.width / 2 - 120)) + 'px';
+    vue.classList.add('vue');
+  });
+  document.addEventListener('pointerleave', () => app.querySelector('.coup-doeil')?.classList.remove('vue'));
 
   function deplier(ouvert = !app.querySelector('.menu.deplie')) {
     const nav = app.querySelector('.menu'), b = nav?.querySelector('.ouvre-menu');
@@ -111,17 +137,18 @@
         const photo = [couvertureDe(t), ...photosDe(t)].find(id => id !== une) || une;
         return carte(t, photo, i === themes.length - 1 && i % 2 === 0 ? '92vw' : '(max-width: 800px) 92vw, 46vw');
       })),
+      themes.length > 1 ? h('div.bande.tout-voir', {}, h('a', { href: '#' + TOUTES }, 'Voir toutes les photos')) : null,
       pied(),
-    ];
+    ].filter(Boolean);
   }
 
   // Répartit les photos en rangées pleines : dans une rangée, même hauteur, d'un bord à l'autre.
   // La taille choisie dans l'atelier donne la hauteur souhaitée ; on garde le découpage qui s'en approche le plus.
   const POIDS = { petite: .7, moyenne: 1, grande: 1.75 };
-  // `petites` : la vue d'ensemble, toutes les photos à la même petite hauteur.
+  // `petites` : la vue d'ensemble, toutes les photos à cette même hauteur.
   function ranger(ids, large, petites) {
     const etroit = large < 600, trou = etroit ? 6 : petites ? 10 : 16;
-    const base = petites ? (etroit ? 92 : 135) : etroit ? 210 : 350, parRangee = petites ? 16 : 6;
+    const base = petites || (etroit ? 210 : 350), parRangee = petites ? 16 : 6;
     const cout = [0], coupe = [0];
     for (let fin = 1; fin <= ids.length; fin++) {
       cout[fin] = Infinity;
@@ -170,8 +197,8 @@
     const murs = [];
     const mur = ids => { const el = h('div.mur'); murs.push([el, ids]); return el; };
     replacer = () => {
-      const large = largeurMur();
-      for (const [el, ids] of murs) el.replaceChildren(...(ensemble ? ranger(ids, large, true) : respirer(ids, large)).map(lot => {
+      const large = largeurMur(), hauteur = t.tout ? (large < 600 ? 130 : 210) : large < 600 ? 92 : 135;
+      for (const [el, ids] of murs) el.replaceChildren(...(ensemble ? ranger(ids, large, hauteur) : respirer(ids, large)).map(lot => {
         const somme = lot.reduce((n, id) => n + ratio(V.data.photos[id]), 0);
         return h(lot.length === 1 ? 'div.ligne.seule' : 'div.ligne', {}, lot.map(id => {
           const p = V.data.photos[id];
@@ -203,7 +230,11 @@
     // Toutes les photos en petit, d'un coup d'œil : utile seulement pour les thèmes fournis.
     const murale = h('main.bande.theme', {}, sections);
     let bascule = null;
-    if (photosDe(t).length >= 12) {
+    if (t.tout) {
+      ensemble = true;
+      murale.classList.add('ensemble');
+      replacer();
+    } else if (photosDe(t).length >= 12) {
       bascule = h('button.bascule', { type: 'button', onclick: () => changerVue(!ensemble) });
       const changerVue = voulue => {
         ensemble = voulue;
@@ -232,12 +263,14 @@
   let fermer = null; // ferme la visionneuse ouverte
   let retrouver = null; // photo à remontrer dans la page après un changement de thème
   const visibles = () => V.data.themes.filter(t => photosDe(t).length);
+  const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // `source` : l'image cliquée dans la page, d'où la photo grandit.
   // Depuis l'atelier : `liste` donne les photos à faire défiler, `auRetour` reçoit la dernière photo vue.
   // Ouvrir une photo ajoute une étape à l'historique : le bouton retour ferme alors la photo, sans quitter la page.
-  function ouvrir(depuis, choisie, liste, auRetour) {
+  function ouvrir(depuis, choisie, liste, auRetour, source) {
     const retour = document.activeElement, hauteur = scrollY;
     let theme = depuis, ids = liste || ordreDe(theme), courant = ids.indexOf(choisie);
-    const suivant = () => { if (liste) return null; const l = visibles(), t = l[(l.indexOf(theme) + 1) % l.length]; return t === theme ? null : t; };
+    const suivant = () => { if (liste || theme.tout) return null; const l = visibles(), t = l[(l.indexOf(theme) + 1) % l.length]; return t === theme ? null : t; };
     const infos = h('div.infos', { 'aria-live': 'polite' });
     const croix = h('button.rond.fermer', { type: 'button', 'aria-label': 'Fermer', onclick: () => fermer() }, icone('M5 5l14 14M19 5L5 19'));
     const avant = h('button.rond.avant', { type: 'button', 'aria-label': 'Photo précédente', onclick: () => aller(-1) }, icone('M15 4l-8 8 8 8'));
@@ -276,13 +309,113 @@
       const voulue = parseFloat(getComputedStyle(boite).getPropertyValue('--marge'));
       if (infos.offsetHeight > voulue) boite.style.setProperty('--marge', infos.offsetHeight + 'px');
     };
+    const redresser = () => { regler(); finZoom(); caler(); };
+    // La place de la photo à l'écran, sans les bandes vides autour.
+    function placePhoto() {
+      const p = V.data.photos[ids[courant]], b = cadre.getBoundingClientRect(), marge = parseFloat(getComputedStyle(cadre).paddingTop);
+      const large = Math.min(b.width, (b.height - 2 * marge) * ratio(p));
+      return { x: b.width / 2, y: b.height / 2, large, haut: large / ratio(p) };
+    }
+    // La photo part de sa place dans la page et grandit jusqu'au plein écran.
+    function grandir() {
+      const img = cadre.querySelector('img');
+      if (!img?.animate || calme()) return null;
+      const de = source.getBoundingClientRect(), a = placePhoto();
+      img.classList.add('grandit');
+      boite.classList.add('arrive');
+      return img.animate([
+        { transform: `translate(${de.x + de.width / 2 - a.x}px,${de.y + de.height / 2 - a.y}px) scale(${Math.max(de.width / a.large, de.height / a.haut)})` },
+        { transform: 'none' },
+      ], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+
+    // Zoom : double-clic, deux touches rapprochées ou bouton loupe ; on déplace ensuite la photo en la tirant.
+    let zoom = null; // { k, x, y }
+    const loupe = h('button.rond.loupe', { type: 'button', onclick: () => zoomer(innerWidth / 2, innerHeight / 2) });
+    const imageVue = () => cadre.querySelector('img:not(.sort)');
+    function poserZoom() {
+      if (zoom) {
+        const a = placePhoto(), maxX = Math.max(0, (a.large * zoom.k - innerWidth) / 2), maxY = Math.max(0, (a.haut * zoom.k - innerHeight) / 2);
+        zoom.x = Math.min(maxX, Math.max(-maxX, zoom.x));
+        zoom.y = Math.min(maxY, Math.max(-maxY, zoom.y));
+      }
+      const img = imageVue();
+      if (img) img.style.transform = zoom ? `translate(${zoom.x}px,${zoom.y}px) scale(${zoom.k})` : '';
+      boite.classList.toggle('zoome', !!zoom);
+      loupe.setAttribute('aria-label', zoom ? 'Revoir la photo entière' : 'Agrandir les détails');
+      loupe.title = loupe.getAttribute('aria-label');
+      loupe.replaceChildren(icone('M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0zM15.5 15.5L21 21M7.5 10.5h6' + (zoom ? '' : 'M10.5 7.5v6')));
+    }
+    function zoomer(x, y) {
+      if (zoom) zoom = null;
+      else {
+        const a = placePhoto(), k = Math.min(3.5, Math.max(2.2, V.data.photos[ids[courant]].l / a.large));
+        // Le point touché reste sous le doigt.
+        zoom = { k, x: (a.x - x) * (k - 1), y: (a.y - y) * (k - 1) };
+      }
+      poserZoom();
+    }
+    const finZoom = () => { zoom = null; poserZoom(); };
+    cadre.addEventListener('dblclick', e => zoomer(e.clientX, e.clientY));
+    let prise = null;
+    cadre.addEventListener('pointerdown', e => {
+      if (!zoom || !e.isPrimary || e.button) return;
+      prise = { x: e.clientX - zoom.x, y: e.clientY - zoom.y };
+      cadre.setPointerCapture(e.pointerId);
+      boite.classList.add('tire');
+    });
+    cadre.addEventListener('pointermove', e => {
+      if (!prise || !zoom || !e.isPrimary) return;
+      zoom.x = e.clientX - prise.x;
+      zoom.y = e.clientY - prise.y;
+      poserZoom();
+    });
+    for (const n of ['pointerup', 'pointercancel']) cadre.addEventListener(n, () => { prise = null; boite.classList.remove('tire'); });
+
+    // Bande de vignettes : reste affichée s'il y a de la place sous la photo, sinon s'efface après un instant.
+    const bande = h('div.vignettes', { role: 'group', 'aria-label': 'Choisir une photo' });
+    let bandeDe = null, veille = 0;
+    // Seules les vignettes proches de la partie visible sont chargées.
+    const garnisseur = new IntersectionObserver(vus => {
+      for (const v of vus) if (v.isIntersecting) { v.target.src = v.target.dataset.src; garnisseur.unobserve(v.target); }
+    }, { root: bande, rootMargin: '0px 200px' });
+    function regarnir() {
+      if (liste || ids.length < 2) { bande.hidden = true; return; }
+      if (bandeDe !== ids) {
+        bandeDe = ids;
+        garnisseur.disconnect();
+        bande.replaceChildren(...ids.map((id, n) => h('button', { type: 'button', tabindex: '-1', 'aria-label': `Photo ${n + 1}`, onclick: () => { courant = n; montrer(); } },
+          h('img', { 'data-src': adresse(id, true), alt: '', decoding: 'async', draggable: 'false' }))));
+        for (const i of bande.querySelectorAll('img')) garnisseur.observe(i);
+      }
+      bande.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      bande.children[courant].setAttribute('aria-current', 'true');
+      caler();
+    }
+    function caler() {
+      if (bande.hidden) return;
+      const b = bande.children[courant], a = placePhoto();
+      bande.classList.toggle('fixe', cadre.clientHeight / 2 - a.haut / 2 - parseFloat(getComputedStyle(cadre).paddingTop) >= bande.offsetHeight);
+      bande.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - bande.clientWidth / 2;
+    }
+    function reveiller() {
+      bande.classList.add('vue');
+      clearTimeout(veille);
+      veille = setTimeout(() => { if (bande.matches(':hover')) reveiller(); else bande.classList.remove('vue'); }, 2200);
+    }
+    boite.onpointermove = e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && !zoom) reveiller(); };
+    bande.addEventListener('scroll', () => { if (bande.classList.contains('vue')) reveiller(); }, { passive: true });
+
     let passage = 0;
     function montrer() {
+      finZoom();
       const id = ids[courant], p = V.data.photos[id], tour = ++passage;
       const actuel = () => tour === passage;
       // La grande photo si elle est prête, sinon sa vignette en attendant.
       let image = null;
       const poser = src => { if (!actuel()) return; if (image) image.src = src; else image = fondre(id, src); };
+      // À l'ouverture, l'image de la page est déjà là : elle sert de départ.
+      if (tour === 1 && source?.complete && source.currentSrc) poser(source.currentSrc);
       if (!pretes.has(id)) charger(id, true).then(src => { if (!image) poser(src); }).catch(() => {});
       charger(id).then(poser).catch(() => { if (!image) poser(adresse(id, true)); });
       const apresElle = courant === ids.length - 1 ? suivant() : null;
@@ -291,6 +424,7 @@
         h('p', {}, p.legende ? h('strong', {}, p.legende) : null, lieuDate(p) ? h('span', {}, lieuDate(p)) : null),
         h('span.compte', {}, theme.nom + ' ', h('b', {}, `${courant + 1} / ${ids.length}`)));
       regler();
+      regarnir();
       avant.disabled = courant === 0;
       const auBout = courant === ids.length - 1, focus = document.activeElement;
       apres.hidden = auBout;
@@ -313,12 +447,25 @@
     }
 
     // Glisser au doigt ; à deux doigts on laisse zoomer.
-    let depart = null;
+    let depart = null, touche = null; // `touche` : la touche précédente, pour reconnaître deux touches rapprochées
     cadre.addEventListener('touchstart', e => { depart = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
     cadre.addEventListener('touchend', e => {
       if (!depart || e.touches.length) return;
       const x = e.changedTouches[0].clientX - depart.clientX, y = e.changedTouches[0].clientY - depart.clientY;
       depart = null;
+      if (Math.abs(x) < 12 && Math.abs(y) < 12) {
+        const ici = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY, t: e.timeStamp };
+        if (touche && ici.t - touche.t < 320 && Math.hypot(ici.x - touche.x, ici.y - touche.y) < 40) {
+          e.preventDefault(); // sinon le navigateur ajoute son propre double-clic
+          touche = null;
+          zoomer(ici.x, ici.y);
+        } else {
+          touche = ici;
+          if (!zoom) reveiller();
+        }
+        return;
+      }
+      if (zoom) return;
       if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) && (window.visualViewport?.scale || 1) < 1.05) aller(x < 0 ? 1 : -1);
     });
 
@@ -334,7 +481,11 @@
     fermer = cause => {
       fermer = null;
       removeEventListener('keydown', clavier);
-      removeEventListener('resize', regler);
+      removeEventListener('resize', redresser);
+      clearTimeout(veille);
+      garnisseur.disconnect();
+      boite.onpointermove = null;
+      boite.classList.remove('arrive', 'zoome', 'tire');
       document.removeEventListener('fullscreenchange', sortie);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       boite.hidden = true;
@@ -358,21 +509,29 @@
     };
 
     history.pushState({ photo: true }, '');
-    boite.replaceChildren(cadre, infos, croix, avant, apres, versSuivant);
+    boite.replaceChildren(cadre, bande, infos, loupe, croix, avant, apres, versSuivant);
     montrer();
     boite.hidden = false;
     regler();
-    addEventListener('resize', regler);
+    caler();
+    reveiller();
+    const arrivee = source ? grandir() : null;
+    addEventListener('resize', redresser);
     app.inert = true;
     document.documentElement.style.overflow = 'hidden';
     croix.focus({ preventScroll: true });
     addEventListener('keydown', clavier);
     document.addEventListener('fullscreenchange', sortie);
     // Vrai plein écran quand l'appareil le permet ; sinon (iPhone) la photo remplit la fenêtre.
+    // La demande attend la fin de l'agrandissement : elle change la taille de la fenêtre.
     const celle = fermer;
-    document.documentElement.requestFullscreen?.().then(() => {
-      if (fermer !== celle) document.exitFullscreen().catch(() => {}); // refermée entre-temps
-    }).catch(() => {});
+    const plein = () => {
+      if (fermer !== celle) return;
+      document.documentElement.requestFullscreen?.().then(() => {
+        if (fermer !== celle) document.exitFullscreen().catch(() => {}); // refermée entre-temps
+      }).catch(() => {});
+    };
+    if (arrivee) arrivee.finished.then(plein, plein); else plein();
   }
 
   V.agrandir = (nom, ids, id, auRetour) => ouvrir({ nom }, id, ids, auRetour);
@@ -398,7 +557,7 @@
     for (const v of vus) if (v.isIntersecting) { v.target.classList.remove('attend'); guetteur.unobserve(v.target); }
   }, { rootMargin: '0px 0px -6% 0px' });
   function adoucir() {
-    if (!guetteur || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!guetteur || calme()) return;
     guetteur.disconnect();
     const loin = [...app.querySelectorAll('.ligne, .carte')].filter(el => el.getBoundingClientRect().top > innerHeight);
     for (const el of loin) { el.classList.add('attend'); guetteur.observe(el); }
@@ -415,7 +574,7 @@
     if (ancre === 'atelier') return V.atelier(app);
     // Un thème sans photo n'apparaît pas sur le site.
     const themes = visibles();
-    const theme = themes.find(t => t.id === ancre);
+    const theme = themes.find(t => t.id === ancre) || (ancre === TOUTES && themes.length > 1 ? toutes(themes) : null);
     document.title = theme ? `${theme.nom} · ${V.data.titre}` : V.data.titre;
     document.body.style.removeProperty('--fond'); // posé par l'atelier
     app.className = theme ? 'page-theme' : 'page-accueil';
