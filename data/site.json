@@ -283,12 +283,11 @@
    "couverture": null,
    "photos": [
     "pmy2svh3mfw1",
-    "pmy2svh98atf",
     "pmy2svh7hxn4",
-    "pmy2svhayult",
+    "pmy2svh8fus4",
+    "pmy2svh98atf",
     "pmy2svha5e6s",
-    "pmy2svh4y5gb",
-    "pmy2svh8fus4"
+    "pmy2svhayult"
    ],
    "sous": [
     {
@@ -307,46 +306,38 @@
    "photos": [
     "pmy2t6dkqr3g",
     "pmy2t6dotiwz",
-    "pmy2t6e8s88b",
-    "pmy2t6dvpt6q",
-    "pmy2t6dzwj46",
-    "pmy2t6etj5su",
-    "pmy2t6eks020",
     "pmy2t6ds4ekq",
+    "pmy2t6dvpt6q",
+    "pmy2t6e8s88b",
+    "pmy2t6eks020",
     "pmy2t6eonuky",
-    "pmy2t6ezu7g4",
+    "pmy2t6etj5su",
     "pmy2t6ew1lgi",
-    "pmy2tgu8zd6e",
-    "pmy2tgt6jhfg",
-    "pmy2tgub2jsr",
-    "pmy2tgtuzozu",
-    "pmy2tguu74zm",
+    "pmy2t6ezu7g4",
+    "pmy2tgsry7it",
+    "pmy2tgsw7e3q",
+    "pmy2tgt04enj",
     "pmy2tgtatuvo",
-    "pmy2tgvipy93",
+    "pmy2tgtf9smd",
+    "pmy2tgtmjrea",
+    "pmy2tgtuzozu",
+    "pmy2tgtyexw0",
     "pmy2tgu1ka6q",
+    "pmy2tgu8zd6e",
+    "pmy2tgub2jsr",
+    "pmy2tguf7q6q",
     "pmy2tguja2b1",
+    "pmy2tgul8ssc",
+    "pmy2tgupga2n",
+    "pmy2tguz0h1z",
+    "pmy2tgvipy93",
+    "pmy2tgvp4h6i",
+    "pmy2tgvtjv7m",
+    "pmy2tgvxfcyj",
+    "pmy2tgw1qi7k",
     "pmy2tgw6s4uw",
     "pmy2tgwbkot1",
-    "pmy2tgvp4h6i",
-    "pmy2tgw1qi7k",
-    "pmy2tgu4yy4v",
-    "pmy2tguz0h1z",
-    "pmy2tgvtjv7m",
-    "pmy2tgsry7it",
-    "pmy2tguf7q6q",
-    "pmy2tgt04enj",
-    "pmy2tgtyexw0",
-    "pmy2tgvxfcyj",
-    "pmy2tgtia527",
-    "pmy2tgvmoswd",
-    "pmy2tgwfdf5u",
-    "pmy2tgtqsia9",
-    "pmy2tgtf9smd",
-    "pmy2tgul8ssc",
-    "pmy2tgsw7e3q",
-    "pmy2tgt3uzx4",
-    "pmy2tgupga2n",
-    "pmy2tgtmjrea"
+    "pmy2tgwfdf5u"
    ],
    "sous": [
     {
@@ -372,6 +363,29 @@
     "pmy2t6dvpt6q": "s7jttkr",
     "pmy2t6dotiwz": "s7jttkr"
    }
+  },
+  {
+   "id": "le-treport",
+   "nom": "Le Treport",
+   "texte": "Le bout des bancs semble plus confortable ",
+   "couverture": null,
+   "photos": [
+    "pmy431er7kmj",
+    "pmy431ewnihl",
+    "pmy431f0zdz1",
+    "pmy431f41k77",
+    "pmy431f6g4v4",
+    "pmy431fb24sv",
+    "pmy431fdtr1s",
+    "pmy431fi6jff"
+   ],
+   "sous": [
+    {
+     "id": "sot1hfr",
+     "nom": "Les BANCS",
+     "texte": ""
+    }
+   ]
   }
  ],
  "photos": {
@@ -1280,13 +1294,6 @@
    "l": 2000,
    "h": 1269
   },
-  "pmy2svh4y5gb": {
-   "legende": "",
-   "lieu": "",
-   "date": "17 juillet 2026",
-   "l": 2000,
-   "h": 1333
-  },
   "pmy2svh7hxn4": {
    "legende": "",
    "lieu": "",
@@ -1349,13 +1356,6 @@
    "date": "21 avril 2026",
    "l": 2000,
    "h": 1070
-  },
-  "pmy2t6dzwj46": {
-   "legende": "",
-   "lieu": "",
-   "date": "22 avril 2026",
-   "l": 2000,
-   "h": 1321
   },
   "pmy2t6e8s88b": {
    "legende": "",
@@ -1420,20 +1420,6 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy2tgt3uzx4": {
-   "legende": "",
-   "lieu": "",
-   "date": "21 avril 2026",
-   "l": 2000,
-   "h": 1165
-  },
-  "pmy2tgt6jhfg": {
-   "legende": "",
-   "lieu": "",
-   "date": "21 avril 2026",
-   "l": 2000,
-   "h": 1096
-  },
   "pmy2tgtatuvo": {
    "legende": "",
    "lieu": "",
@@ -1448,21 +1434,7 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy2tgtia527": {
-   "legende": "",
-   "lieu": "",
-   "date": "21 avril 2026",
-   "l": 2000,
-   "h": 1010
-  },
   "pmy2tgtmjrea": {
-   "legende": "",
-   "lieu": "",
-   "date": "21 avril 2026",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy2tgtqsia9": {
    "legende": "",
    "lieu": "",
    "date": "21 avril 2026",
@@ -1489,13 +1461,6 @@
    "date": "22 avril 2026",
    "l": 2000,
    "h": 920
-  },
-  "pmy2tgu4yy4v": {
-   "legende": "",
-   "lieu": "",
-   "date": "22 avril 2026",
-   "l": 2000,
-   "h": 1202
   },
   "pmy2tgu8zd6e": {
    "legende": "",
@@ -1539,13 +1504,6 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy2tguu74zm": {
-   "legende": "",
-   "lieu": "",
-   "date": "22 avril 2026",
-   "l": 2000,
-   "h": 1333
-  },
   "pmy2tguz0h1z": {
    "legende": "",
    "lieu": "",
@@ -1559,13 +1517,6 @@
    "date": "",
    "l": 2000,
    "h": 1292
-  },
-  "pmy2tgvmoswd": {
-   "legende": "",
-   "lieu": "",
-   "date": "21 avril 2026",
-   "l": 2000,
-   "h": 1165
   },
   "pmy2tgvp4h6i": {
    "legende": "",
@@ -1615,6 +1566,62 @@
    "date": "22 avril 2026",
    "l": 2000,
    "h": 1333
+  },
+  "pmy431er7kmj": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1249
+  },
+  "pmy431ewnihl": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1212
+  },
+  "pmy431f0zdz1": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1930
+  },
+  "pmy431f41k77": {
+   "legende": "",
+   "lieu": "",
+   "date": "6 juillet 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy431f6g4v4": {
+   "legende": "",
+   "lieu": "",
+   "date": "6 juillet 2026",
+   "l": 2000,
+   "h": 1277
+  },
+  "pmy431fb24sv": {
+   "legende": "",
+   "lieu": "",
+   "date": "6 juillet 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy431fdtr1s": {
+   "legende": "",
+   "lieu": "",
+   "date": "6 juillet 2026",
+   "l": 2000,
+   "h": 1377
+  },
+  "pmy431fi6jff": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1518
   }
  },
  "ouverture": "pmy25sb3br9z",
