@@ -372,12 +372,10 @@
    "photos": [
     "pmy431er7kmj",
     "pmy431ewnihl",
-    "pmy431f0zdz1",
     "pmy431f41k77",
     "pmy431f6g4v4",
     "pmy431fb24sv",
-    "pmy431fdtr1s",
-    "pmy431fi6jff"
+    "pmy431fdtr1s"
    ],
    "sous": [
     {
@@ -1581,13 +1579,6 @@
    "l": 2000,
    "h": 1212
   },
-  "pmy431f0zdz1": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 juillet 2026",
-   "l": 2000,
-   "h": 1930
-  },
   "pmy431f41k77": {
    "legende": "",
    "lieu": "",
@@ -1615,13 +1606,6 @@
    "date": "6 juillet 2026",
    "l": 2000,
    "h": 1377
-  },
-  "pmy431fi6jff": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 juillet 2026",
-   "l": 2000,
-   "h": 1518
   }
  },
  "ouverture": "pmy25sb3br9z",
