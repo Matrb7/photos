@@ -395,8 +395,7 @@
     "pmy5g8bfkiyd",
     "pmy5g8bgmg84",
     "pmy5g8bi1pw6",
-    "pmy5g8bjf0uw",
-    "pmy5g8bl85in"
+    "pmy5g8bjf0uw"
    ],
    "sous": [
     {
@@ -436,7 +435,10 @@
     "pmy5f073jy2q": "seae8sc",
     "pmy5f07k703s": "squqy05",
     "pmy5g8avp085": "swlqtxq",
-    "pmy5g8bfkiyd": "swlqtxq"
+    "pmy5g8bfkiyd": "swlqtxq",
+    "pmy5g8bbr5ru": "swlqtxq",
+    "pmy5g8bi1pw6": "swlqtxq",
+    "pmy5g8bgmg84": "swlqtxq"
    }
   }
  ],
@@ -1802,13 +1804,6 @@
    "date": "7 juillet 2026",
    "l": 1730,
    "h": 1700
-  },
-  "pmy5g8bl85in": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 juillet 2026",
-   "l": 1804,
-   "h": 1699
   }
  },
  "ouverture": "pmy25sb3br9z",
@@ -1835,11 +1830,9 @@
   "pmy5ejajfdvy pmy5ejap19n3",
   "pmy5ejajfdvy pmy5ejaql35i",
   "pmy5ejap19n3 pmy5ejaql35i",
-  "pmy24ea2nwzk pmy5f0772y7i",
-  "pmy5f073jy2q pmy5f0772y7i",
-  "pmy5f0772y7i pmy5f07k703s",
   "pmy24ea2nwzk pmy5f073jy2q",
   "pmy2razz5lvc pmy5f07k703s",
-  "pmy2t6ew1lgi pmy5f07k703s"
+  "pmy2t6ew1lgi pmy5f07k703s",
+  "pmy5g8b985qe pmy5g8bfkiyd"
  ]
 }
