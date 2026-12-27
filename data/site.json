@@ -142,6 +142,11 @@
      "id": "sgu5mkg",
      "nom": "Oiseaux",
      "texte": ""
+    },
+    {
+     "id": "s7vdz72",
+     "nom": "Phare",
+     "texte": ""
     }
    ],
    "dans": {
@@ -200,7 +205,14 @@
     "pmy26d86dtlh": "sgu5mkg",
     "pmy26d8550qp": "sgu5mkg",
     "pmy26d8lzeu5": "sgu5mkg",
-    "pmy26d8t1oj2": "sgu5mkg"
+    "pmy26d8t1oj2": "sgu5mkg",
+    "pmy5gh60r581": "sgu5mkg",
+    "pmy5gh9ubgyw": "sgu5mkg",
+    "pmy5ghcmjg00": "s1jgwmj",
+    "pmy5ghdm8ayr": "s1jgwmj",
+    "pmy5gheptnkj": "s1jgwmj",
+    "pmy5ghgrt7zp": "s1jgwmj",
+    "pmy24x3k2rvh": "s7vdz72"
    }
   },
   {
