@@ -47,7 +47,7 @@ button{cursor:pointer}
 .sur-photo:not(.deplie) .nom{display:none}
 .sur-photo:not(.deplie) .ouvre-menu{margin-left:auto;border-color:#fff;background:#0000004d;text-shadow:none}
 .sur-photo .vers-atelier{text-shadow:none}
-.titree::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:130px;background:linear-gradient(#00000080,#0000);pointer-events:none}
+.titree::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:min(75%,440px);background:linear-gradient(#000000a6,#00000073 50%,#0000);pointer-events:none}
 
 /* Accueil : une photo d'ouverture, puis une carte par thème */
 .ouverture .photo{width:100%}
@@ -79,14 +79,14 @@ button{cursor:pointer}
 
 /* Titre posé sur la photo d'ouverture ; le voile sombre le garde lisible sur n'importe quelle photo. */
 .titree{position:relative;color:#fff}
-.titree::after{content:"";position:absolute;inset:auto 0 0;height:min(80%,440px);background:linear-gradient(#0000,#00000059 45%,#000000bf);pointer-events:none}
-.titree .enseigne{position:absolute;inset:auto 0 0;z-index:1;padding-bottom:clamp(20px,3vw,40px);background:none;pointer-events:none;text-shadow:0 1px 14px #0009}
+.titree::after{content:"";position:absolute;inset:auto 0 0;height:130px;background:linear-gradient(#0000,#00000080);pointer-events:none}
+.titree .enseigne{position:absolute;inset:0;z-index:1;align-content:flex-start;padding-top:calc(var(--menu,60px) + clamp(10px,2vw,28px));background:none;pointer-events:none;text-shadow:0 1px 14px #0009}
 .titree .enseigne>:is(a,button){pointer-events:auto}
 .titree .enseigne h1{flex:0 1 auto;font-size:clamp(38px,6vw,88px)}
 .titree .enseigne p{flex:1 1 60%;color:#fff}
 .titree .enseigne .insta{color:#fff}
 .titree :focus-visible{outline-color:#fff;outline-offset:-5px}
-.decouvrir{display:inline-flex;align-items:center;gap:10px;align-self:flex-end;margin-left:auto;min-height:48px;padding:0 22px;border:1.5px solid #ffffffb3;border-radius:26px;background:#0000004d;color:#fff;text-shadow:none}
+.decouvrir{display:inline-flex;align-items:center;gap:10px;position:absolute;right:max(4vw,16px);bottom:clamp(20px,3vw,40px);min-height:48px;padding:0 22px;border:1.5px solid #ffffffb3;border-radius:26px;background:#0000004d;color:#fff;text-shadow:none}
 .decouvrir:hover{background:#fff;color:var(--encre)}
 :is(.decouvrir,.partager) svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cartes{scroll-margin-top:48px}
@@ -314,8 +314,8 @@ textarea{resize:vertical;line-height:1.4}
 @media(max-width:800px){
  .ouverture .photo img{height:auto;aspect-ratio:5/6}
  .titree .enseigne{gap:2px 32px}
- .titree .enseigne p{flex-basis:100%;padding-right:64px;font-size:17px;line-height:1.35}
- .decouvrir{position:absolute;right:16px;bottom:20px;width:48px;padding:0;justify-content:center}
+ .titree .enseigne p{flex-basis:100%;font-size:17px;line-height:1.35}
+ .decouvrir{width:48px;padding:0;justify-content:center}
  .decouvrir span{display:none}
  .tirage{flex-direction:column}
  .rangee{display:flex}

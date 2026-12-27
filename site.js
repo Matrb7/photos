@@ -96,12 +96,14 @@
   // Sur l'accueil, le menu est posé sur la photo d'ouverture ; il reprend son fond clair une fois la photo passée.
   function poserMenu() {
     const nav = app.querySelector('.menu'), photo = nav && app.querySelector('.titree');
-    if (!photo) return;
+    if (!photo || nav.classList.contains('deplie')) return;
     nav.style.marginBottom = -nav.offsetHeight + 'px';
+    photo.style.setProperty('--menu', nav.offsetHeight + 'px'); // le titre commence juste sous le menu
     nav.classList.toggle('sur-photo', photo.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom + 80);
   }
   addEventListener('resize', poserMenu);
-  document.fonts?.ready.then(poserMenu);
+  // La hauteur du menu change quand sa police arrive ou qu'il passe sur deux lignes.
+  const suiviMenu = new ResizeObserver(() => poserMenu());
   addEventListener('scroll', () => {
     poserMenu();
     const b = app.querySelector('.haut');
@@ -731,6 +733,8 @@
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)), hautDePage());
     poserMenu();
+    suiviMenu.disconnect();
+    suiviMenu.observe(app.querySelector('.menu'));
     const ici = V.apercu ? null : place(page);
     scrollTo({ top: ici ? ici.y * document.documentElement.scrollHeight / ici.haut : 0, behavior: 'instant' });
     // Au retour d'un plein écran passé d'un thème à l'autre : revenir à la photo quittée.
