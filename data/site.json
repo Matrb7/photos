@@ -69,7 +69,6 @@
    "couverture": "pmy5u0208su7",
    "photos": [
     "pmy25sb3br9z",
-    "pmy24x3k2rvh",
     "pmy2rawc1ef5",
     "pmy2razcivp6",
     "pmy2rb1e6j6w",
@@ -230,7 +229,6 @@
     "pmy5ghdm8ayr": "s1jgwmj",
     "pmy5gheptnkj": "s1jgwmj",
     "pmy5ghgrt7zp": "s1jgwmj",
-    "pmy24x3k2rvh": "s7vdz72",
     "pmy5tmmekkfb": "s28253v",
     "pmy5tmltlttq": "s28253v",
     "pmy5tmmjxghr": "s28253v",
@@ -483,14 +481,6 @@
   }
  ],
  "photos": {
-  "pmy24x3k2rvh": {
-   "legende": "Saut du phare",
-   "lieu": "Le port",
-   "date": "juillet 2026",
-   "l": 1337,
-   "h": 2000,
-   "taille": "grande"
-  },
   "pmy25sb3br9z": {
    "legende": "",
    "lieu": "",
@@ -1852,6 +1842,7 @@
   "pmy5tmmsm5f8 pmy5tmmu16u9",
   "pmy5u3we28bo pmy5u3wguz4k",
   "pmy5u3we28bo pmy5u3wjmv41",
-  "pmy5u3wguz4k pmy5u3wjmv41"
+  "pmy5u3wguz4k pmy5u3wjmv41",
+  "pmy5u3wpuhqc pmy5u3xe0gk5"
  ]
 }
