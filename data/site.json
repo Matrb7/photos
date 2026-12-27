@@ -114,7 +114,23 @@
     "pmy5ghd5i4zn",
     "pmy5ghdm8ayr",
     "pmy5gheptnkj",
-    "pmy5ghgrt7zp"
+    "pmy5ghgrt7zp",
+    "pmy26d7r6fv0",
+    "pmy26d8n52n3",
+    "pmy26d8grimh",
+    "pmy26d7trkuj",
+    "pmy26d8i4qql",
+    "pmy26d7ujc6j",
+    "pmy26d81z9it",
+    "pmy26d89jb67",
+    "pmy26d8eh4nk",
+    "pmy26d98b3au",
+    "pmy26d8ccmtb",
+    "pmy26d97j3c8",
+    "pmy26d86dtlh",
+    "pmy26d8550qp",
+    "pmy26d8lzeu5",
+    "pmy26d8t1oj2"
    ],
    "sous": [
     {
@@ -124,7 +140,7 @@
     },
     {
      "id": "sgu5mkg",
-     "nom": "OISEAUX",
+     "nom": "Oiseaux",
      "texte": ""
     }
    ],
@@ -168,7 +184,23 @@
     "pmy5gh9negpo": "s1jgwmj",
     "pmy5gh9t9fzr": "s1jgwmj",
     "pmy5ghan3g0v": "s1jgwmj",
-    "pmy5ghd5i4zn": "s1jgwmj"
+    "pmy5ghd5i4zn": "s1jgwmj",
+    "pmy26d7r6fv0": "sgu5mkg",
+    "pmy26d8n52n3": "sgu5mkg",
+    "pmy26d8grimh": "sgu5mkg",
+    "pmy26d7trkuj": "sgu5mkg",
+    "pmy26d8i4qql": "sgu5mkg",
+    "pmy26d7ujc6j": "sgu5mkg",
+    "pmy26d81z9it": "sgu5mkg",
+    "pmy26d89jb67": "sgu5mkg",
+    "pmy26d8eh4nk": "sgu5mkg",
+    "pmy26d98b3au": "sgu5mkg",
+    "pmy26d8ccmtb": "sgu5mkg",
+    "pmy26d97j3c8": "sgu5mkg",
+    "pmy26d86dtlh": "sgu5mkg",
+    "pmy26d8550qp": "sgu5mkg",
+    "pmy26d8lzeu5": "sgu5mkg",
+    "pmy26d8t1oj2": "sgu5mkg"
    }
   },
   {
@@ -219,31 +251,6 @@
    "couleur": "Lilas",
    "couverture": null,
    "photos": []
-  },
-  {
-   "id": "oiseaux",
-   "nom": "Oiseaux",
-   "texte": "",
-   "couleur": "Sable",
-   "couverture": null,
-   "photos": [
-    "pmy26d7r6fv0",
-    "pmy26d8n52n3",
-    "pmy26d8grimh",
-    "pmy26d7trkuj",
-    "pmy26d8i4qql",
-    "pmy26d7ujc6j",
-    "pmy26d81z9it",
-    "pmy26d89jb67",
-    "pmy26d8eh4nk",
-    "pmy26d98b3au",
-    "pmy26d8ccmtb",
-    "pmy26d97j3c8",
-    "pmy26d86dtlh",
-    "pmy26d8550qp",
-    "pmy26d8lzeu5",
-    "pmy26d8t1oj2"
-   ]
   },
   {
    "id": "macro",
