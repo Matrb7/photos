@@ -38,7 +38,8 @@ button{cursor:pointer}
 .liens{display:flex;flex-wrap:wrap;gap:0 26px}
 .ouvre-menu,.vers-accueil,.liens small{display:none!important}
 
-@media(min-width:801px) and (max-width:1320px){.menu,.liens{column-gap:16px}}
+@media(min-width:801px) and (max-width:1500px){.menu,.liens{column-gap:16px}}
+@media(min-width:801px){.menu.sur-photo{padding-top:24px}}
 
 /* Posé sur la photo d'ouverture : transparent et blanc. Le nom du site, déjà écrit en grand sur la photo, n'y est pas répété. */
 .menu{transition:background-color .25s,color .25s}
@@ -82,10 +83,10 @@ button{cursor:pointer}
 
 /* Titre posé sur la photo d'ouverture ; le voile sombre le garde lisible sur n'importe quelle photo. */
 .titree{position:relative;color:#fff}
-.titree .enseigne{position:absolute;inset:0;z-index:1;flex-flow:column;align-items:flex-start;gap:0;--titre:clamp(32px,3.2vw,56px);padding:calc(var(--menu,60px) + 6px) max(4vw,16px,env(safe-area-inset-left)) 0;background:none;pointer-events:none;text-shadow:0 1px 14px #0009}
+.titree .enseigne{position:absolute;inset:0;z-index:1;flex-flow:column;align-items:flex-start;gap:0;padding:calc(var(--menu,60px) + 6px) max(4vw,16px,env(safe-area-inset-left)) 0;background:none;pointer-events:none;text-shadow:0 1px 14px #0009}
 .gestes>*{pointer-events:auto}
-.titree .enseigne h1{font-size:var(--titre)}
-.sur-ligne .enseigne{padding-top:calc(var(--menu,60px)/2 + 2px - .525*var(--titre))}
+.titree .enseigne h1{font-size:var(--titre,60px)}
+.sur-ligne .enseigne{padding-top:calc(var(--menu,72px) - 26px - .525*var(--titre,60px))}
 .titree .enseigne p{margin-top:4px;color:#fff}
 .gestes{position:absolute;left:max(4vw,16px,env(safe-area-inset-left));right:max(4vw,16px,env(safe-area-inset-right));bottom:clamp(16px,2.5vw,32px);display:flex;justify-content:space-between}
 .titree :focus-visible{outline-color:#fff;outline-offset:-5px}
@@ -319,7 +320,7 @@ textarea{resize:vertical;line-height:1.4}
  .ouverture .photo img{height:auto;aspect-ratio:5/6}
  /* Le titre sur la même ligne que le bouton « Menu ». */
  .titree .enseigne{padding-top:calc(var(--menu,56px) - 41px)}
- .titree .enseigne h1{max-width:calc(100% - 92px);font-size:clamp(28px,8vw,44px)}
+ .titree .enseigne h1{max-width:calc(100% - 92px);font-size:clamp(40px,13vw,64px)}
  .titree .enseigne p{font-size:17px;line-height:1.35}
  .tirage{flex-direction:column}
  .rangee{display:flex}
@@ -405,4 +406,4 @@ textarea{resize:vertical;line-height:1.4}
  .liens .tout:is(:hover,[aria-current]) small{color:#fff}
  .plan-site .tout{margin:6px 0}
 }
-@media(min-width:801px) and (max-width:1200px){.menu,.liens{column-gap:13px;font-size:16px}.liens .tout{margin-left:2px;padding:0 11px}}
+@media(min-width:801px) and (max-width:1320px){.menu,.liens{column-gap:13px;font-size:16px}.liens .tout{margin-left:2px;padding:0 11px}}

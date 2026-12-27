@@ -99,14 +99,23 @@
     if (!photo || nav.classList.contains('deplie')) return;
     nav.style.marginBottom = -nav.offsetHeight + 'px';
     photo.style.setProperty('--menu', nav.offsetHeight + 'px');
-    // Le titre se met sur la ligne du menu s'il tient à côté des thèmes, juste dessous sinon.
-    const titre = photo.querySelector('h1'), liens = nav.querySelector('.liens');
-    photo.classList.toggle('sur-ligne', titre.offsetLeft + titre.offsetWidth + 16 < liens.offsetLeft);
     nav.classList.toggle('sur-photo', photo.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom + 80);
   }
-  addEventListener('resize', poserMenu);
+  // Le titre de l'accueil, aussi gros que la place le permet : à côté des thèmes, ou seul sous le menu si ce serait trop petit.
+  function poserTitre() {
+    const photo = app.querySelector('.titree'), liens = app.querySelector('.liens');
+    if (!photo || !liens.offsetWidth || app.querySelector('.menu.deplie')) return; // au téléphone, la feuille de style suffit
+    const titre = photo.querySelector('h1');
+    titre.style.cssText = 'font-size:100px;white-space:nowrap;width:max-content';
+    const parPixel = titre.offsetWidth / 100, corps = Math.min(76, Math.floor((liens.offsetLeft - titre.offsetLeft - 32) / parPixel));
+    titre.style.cssText = '';
+    photo.classList.toggle('sur-ligne', corps >= 44);
+    photo.style.setProperty('--titre', corps >= 44 ? corps + 'px' : 'clamp(48px,6vw,76px)');
+  }
+  const poserHaut = () => { poserMenu(); poserTitre(); };
+  addEventListener('resize', poserHaut);
   // La hauteur du menu change quand sa police arrive ou qu'il passe sur deux lignes.
-  const suiviMenu = new ResizeObserver(() => poserMenu());
+  const suiviMenu = new ResizeObserver(poserHaut);
   addEventListener('scroll', () => {
     poserMenu();
     const b = app.querySelector('.haut');
@@ -737,7 +746,7 @@
     app.replaceChildren(
       ...(V.apercu ? [h('div.apercu', {}, 'Aperçu avant publication', h('a.vers-atelier', { href: '#atelier' }, 'Revenir à l’atelier'))] : []),
       ...(theme ? pageTheme(theme, themes) : accueil(themes)), hautDePage());
-    poserMenu();
+    poserHaut();
     suiviMenu.disconnect();
     app.querySelectorAll('.menu, .liens, .titree h1').forEach(e => suiviMenu.observe(e));
     const ici = V.apercu ? null : place(page);
