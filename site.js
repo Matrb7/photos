@@ -650,7 +650,7 @@
       if (!cause && history.state?.photo) history.back();
       if (retour?.isConnected) retour.focus({ preventScroll: true });
       const quittee = (tourne || tournee) && !auRetour && app.querySelector(`[data-id="${CSS.escape(ids[courant])}"]`);
-      if (quittee) quittee.scrollIntoView({ block: 'center', behavior: 'instant' });
+      if (quittee) { quittee.closest('.attend')?.classList.remove('attend', 'dessus'); quittee.scrollIntoView({ block: 'center', behavior: 'instant' }); }
       else scrollTo({ top: hauteur, behavior: 'instant' });
       auRetour?.(ids[courant]);
     };
