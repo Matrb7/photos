@@ -367,7 +367,7 @@
   {
    "id": "le-treport",
    "nom": "Le Treport",
-   "texte": "Le bout des bancs semble plus confortable ",
+   "texte": "",
    "couverture": null,
    "photos": [
     "pmy431er7kmj",
@@ -375,12 +375,28 @@
     "pmy431f41k77",
     "pmy431f6g4v4",
     "pmy431fb24sv",
-    "pmy431fdtr1s"
+    "pmy431fdtr1s",
+    "pmy5ejajfdvy",
+    "pmy5ejam6b29",
+    "pmy5ejanofan",
+    "pmy5ejap19n3",
+    "pmy5ejaql35i",
+    "pmy5ejav3g8o"
    ],
    "sous": [
     {
      "id": "sot1hfr",
      "nom": "Les BANCS",
+     "texte": "Le bout des bancs semble plus confortable"
+    },
+    {
+     "id": "seae8sc",
+     "nom": "La plage et le casino ",
+     "texte": ""
+    },
+    {
+     "id": "squqy05",
+     "nom": "Le phare",
      "texte": ""
     }
    ]
@@ -1606,6 +1622,48 @@
    "date": "6 juillet 2026",
    "l": 2000,
    "h": 1377
+  },
+  "pmy5ejajfdvy": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1690
+  },
+  "pmy5ejam6b29": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 2000,
+   "h": 1314
+  },
+  "pmy5ejanofan": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1506
+  },
+  "pmy5ejap19n3": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1783
+  },
+  "pmy5ejaql35i": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1613
+  },
+  "pmy5ejav3g8o": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1613
   }
  },
  "ouverture": "pmy25sb3br9z",
