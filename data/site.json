@@ -77,7 +77,6 @@
     "pmy25sb69vs9",
     "pmy2rb17bgom",
     "pmy25scnhcr3",
-    "pmy2rb2jvmgu",
     "pmy25sbkd4ng",
     "pmy2rb2n5vm7",
     "pmy2rawy2wh8",
@@ -136,7 +135,6 @@
     "pmy5tmmr1aj6",
     "pmy5tmmsm5f8",
     "pmy5tmmu16u9",
-    "pmy5tmmvm07u",
     "pmy5tmmwz4jv"
    ],
    "sous": [
@@ -180,7 +178,6 @@
     "pmy2rb1e6j6w": "s1jgwmj",
     "pmy2rb200acs": "s1jgwmj",
     "pmy2rb27kc84": "s1jgwmj",
-    "pmy2rb2jvmgu": "s1jgwmj",
     "pmy2rb2n5vm7": "s1jgwmj",
     "pmy2rb39fz7a": "s1jgwmj",
     "pmy5gh3wtrsd": "s1jgwmj",
@@ -230,7 +227,6 @@
     "pmy5tmmr1aj6": "s28253v",
     "pmy5tmmsm5f8": "s28253v",
     "pmy5tmmu16u9": "s28253v",
-    "pmy5tmmvm07u": "s28253v",
     "pmy5tmmwz4jv": "s28253v"
    }
   },
@@ -909,13 +905,6 @@
    "date": "13 août 2026",
    "l": 2000,
    "h": 1333
-  },
-  "pmy2rb2jvmgu": {
-   "legende": "",
-   "lieu": "",
-   "date": "15 août 2026",
-   "l": 2000,
-   "h": 1390
   },
   "pmy2rb2n5vm7": {
    "legende": "",
@@ -1696,13 +1685,6 @@
    "l": 2000,
    "h": 1342
   },
-  "pmy5tmmvm07u": {
-   "legende": "",
-   "lieu": "",
-   "date": "21 août 2026",
-   "l": 2000,
-   "h": 1573
-  },
   "pmy5tmmwz4jv": {
    "legende": "",
    "lieu": "",
@@ -1733,6 +1715,11 @@
   "pmy5tmmmyqjq pmy5tmmsm5f8",
   "pmy5tmmmyqjq pmy5tmmu16u9",
   "pmy5f073jy2q pmy5tmmoiz0b",
-  "pmy5tmmjxghr pmy5tmmlcnv2"
+  "pmy5tmmjxghr pmy5tmmlcnv2",
+  "pmy2rb0gphwd pmy5tmmsm5f8",
+  "pmy5ghcmjg00 pmy5tmltlttq",
+  "pmy2qb451w91 pmy5tmmsm5f8",
+  "pmy2qb3udgpa pmy5tmmsm5f8",
+  "pmy5tmmsm5f8 pmy5tmmu16u9"
  ]
 }
