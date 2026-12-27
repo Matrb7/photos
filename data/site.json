@@ -66,7 +66,7 @@
    "nom": "Bretagne",
    "texte": "Le vent, les phares et la marée basse.",
    "couleur": "Lavande",
-   "couverture": "pmy25sb3br9z",
+   "couverture": "pmy5u0208su7",
    "photos": [
     "pmy25sb3br9z",
     "pmy24x3k2rvh",
@@ -144,7 +144,17 @@
     "pmy5u0208su7",
     "pmy5u0237rnf",
     "pmy5u02695h1",
-    "pmy5u02824ye"
+    "pmy5u02824ye",
+    "pmy5u3we28bo",
+    "pmy5u3wguz4k",
+    "pmy5u3wjmv41",
+    "pmy5u3wmej1p",
+    "pmy5u3wpuhqc",
+    "pmy5u3ww1bpb",
+    "pmy5u3x20xdr",
+    "pmy5u3x812u9",
+    "pmy5u3xe0gk5",
+    "pmy5u3xk4g97"
    ],
    "sous": [
     {
@@ -236,7 +246,16 @@
     "pmy5tmmr1aj6": "s28253v",
     "pmy5tmmsm5f8": "s28253v",
     "pmy5tmmu16u9": "s28253v",
-    "pmy5tmmwz4jv": "s28253v"
+    "pmy5tmmwz4jv": "s28253v",
+    "pmy5u01rb9yl": "s7vdz72",
+    "pmy5u01scvs9": "s7vdz72",
+    "pmy5u01tf8wh": "s7vdz72",
+    "pmy5u01uj7hl": "s7vdz72",
+    "pmy5u01xqom5": "s7vdz72",
+    "pmy5u0208su7": "s7vdz72",
+    "pmy5u0237rnf": "s7vdz72",
+    "pmy5u02695h1": "s7vdz72",
+    "pmy5u02824ye": "s7vdz72"
    }
   },
   {
@@ -1763,9 +1782,79 @@
    "date": "18 août 2025",
    "l": 2000,
    "h": 1395
+  },
+  "pmy5u3we28bo": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1413,
+   "h": 2000
+  },
+  "pmy5u3wguz4k": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1413,
+   "h": 2000
+  },
+  "pmy5u3wjmv41": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1413,
+   "h": 2000
+  },
+  "pmy5u3wmej1p": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1413,
+   "h": 2000
+  },
+  "pmy5u3wpuhqc": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1333,
+   "h": 2000
+  },
+  "pmy5u3ww1bpb": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1333,
+   "h": 2000
+  },
+  "pmy5u3x20xdr": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1333,
+   "h": 2000
+  },
+  "pmy5u3x812u9": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1333,
+   "h": 2000
+  },
+  "pmy5u3xe0gk5": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1333,
+   "h": 2000
+  },
+  "pmy5u3xk4g97": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1333,
+   "h": 2000
   }
  },
- "ouverture": "pmy25sb3br9z",
+ "ouverture": "pmy5u0208su7",
  "distinctes": [
   "pmy25sb69vs9 pmy2rawc1ef5",
   "pmy2qb3udgpa pmy2qb451w91",
