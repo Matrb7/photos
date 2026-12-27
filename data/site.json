@@ -89,7 +89,6 @@
     "pmy24x3k2rvh",
     "pmy2rawc1ef5",
     "pmy2rawhisu8",
-    "pmy2ravw8fgn",
     "pmy2razcivp6",
     "pmy2rb1e6j6w",
     "pmy2rb0gphwd",
@@ -97,27 +96,22 @@
     "pmy2rats9n1u",
     "pmy2rb17bgom",
     "pmy25scnhcr3",
-    "pmy2raxprcp3",
     "pmy2rb2jvmgu",
     "pmy25sbkd4ng",
     "pmy2rb2n5vm7",
     "pmy2rawy2wh8",
-    "pmy2rax4yf2k",
     "pmy2ravlyvpk",
     "pmy2raxeokjg",
     "pmy2rb39fz7a",
-    "pmy2rattqqol",
     "pmy2rax2pnls",
     "pmy25sbdn0cy",
     "pmy2rayy334w",
     "pmy2rb200acs",
-    "pmy2rax73pj0",
     "pmy25sb4jnah",
     "pmy2rb27kc84",
     "pmy2rau455ve",
     "pmy5gh3wtrsd",
     "pmy5gh5xdgg3",
-    "pmy5gh5za5ed",
     "pmy5gh60r581",
     "pmy5gh6p2iih",
     "pmy5gh71fd8v",
@@ -136,8 +130,7 @@
     "pmy5ghd5i4zn",
     "pmy5ghdm8ayr",
     "pmy5gheptnkj",
-    "pmy5ghgrt7zp",
-    "pmy5him9best"
+    "pmy5ghgrt7zp"
    ],
    "sous": [
     {
@@ -154,19 +147,14 @@
     "pmy25sbkd4ng": "s1jgwmj",
     "pmy25scnhcr3": "s1jgwmj",
     "pmy2rats9n1u": "s1jgwmj",
-    "pmy2rattqqol": "s1jgwmj",
     "pmy2rau455ve": "s1jgwmj",
     "pmy2rauqtjf2": "s1jgwmj",
     "pmy2ravlyvpk": "s1jgwmj",
-    "pmy2ravw8fgn": "s1jgwmj",
     "pmy2rawc1ef5": "s1jgwmj",
     "pmy2rawhisu8": "s1jgwmj",
     "pmy2rawy2wh8": "s1jgwmj",
     "pmy2rax2pnls": "s1jgwmj",
-    "pmy2rax4yf2k": "s1jgwmj",
-    "pmy2rax73pj0": "s1jgwmj",
     "pmy2raxeokjg": "s1jgwmj",
-    "pmy2raxprcp3": "s1jgwmj",
     "pmy2rayy334w": "s1jgwmj",
     "pmy2razcivp6": "s1jgwmj",
     "pmy2rb0gphwd": "s1jgwmj",
@@ -176,7 +164,22 @@
     "pmy2rb27kc84": "s1jgwmj",
     "pmy2rb2jvmgu": "s1jgwmj",
     "pmy2rb2n5vm7": "s1jgwmj",
-    "pmy2rb39fz7a": "s1jgwmj"
+    "pmy2rb39fz7a": "s1jgwmj",
+    "pmy5gh3wtrsd": "s1jgwmj",
+    "pmy5gh5xdgg3": "s1jgwmj",
+    "pmy5gh6p2iih": "s1jgwmj",
+    "pmy5gh71fd8v": "s1jgwmj",
+    "pmy5gh7jx8a3": "s1jgwmj",
+    "pmy5gh7tkaz6": "s1jgwmj",
+    "pmy5gh890zzu": "s1jgwmj",
+    "pmy5gh8n3r1s": "s1jgwmj",
+    "pmy5gh8sclsm": "s1jgwmj",
+    "pmy5gh90ab9h": "s1jgwmj",
+    "pmy5gh9l1jeh": "s1jgwmj",
+    "pmy5gh9negpo": "s1jgwmj",
+    "pmy5gh9t9fzr": "s1jgwmj",
+    "pmy5ghan3g0v": "s1jgwmj",
+    "pmy5ghd5i4zn": "s1jgwmj"
    }
   },
   {
@@ -806,13 +809,6 @@
    "l": 2000,
    "h": 1300
   },
-  "pmy2rattqqol": {
-   "legende": "",
-   "lieu": "",
-   "date": "23 juillet 2026",
-   "l": 2000,
-   "h": 1442
-  },
   "pmy2rau455ve": {
    "legende": "",
    "lieu": "",
@@ -833,13 +829,6 @@
    "date": "29 juillet 2026",
    "l": 2000,
    "h": 1031
-  },
-  "pmy2ravw8fgn": {
-   "legende": "",
-   "lieu": "",
-   "date": "6 août 2026",
-   "l": 2000,
-   "h": 1333
   },
   "pmy2rawc1ef5": {
    "legende": "",
@@ -869,33 +858,12 @@
    "l": 2000,
    "h": 1278
   },
-  "pmy2rax4yf2k": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 août 2026",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy2rax73pj0": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 août 2026",
-   "l": 2000,
-   "h": 1333
-  },
   "pmy2raxeokjg": {
    "legende": "",
    "lieu": "",
    "date": "7 août 2026",
    "l": 2000,
    "h": 1333
-  },
-  "pmy2raxprcp3": {
-   "legende": "",
-   "lieu": "",
-   "date": "8 août 2026",
-   "l": 2000,
-   "h": 1067
   },
   "pmy2rayy334w": {
    "legende": "",
@@ -1690,13 +1658,6 @@
    "l": 2000,
    "h": 891
   },
-  "pmy5gh5za5ed": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 août 2026",
-   "l": 2000,
-   "h": 1068
-  },
   "pmy5gh60r581": {
    "legende": "",
    "lieu": "",
@@ -1829,13 +1790,6 @@
    "date": "22 août 2026",
    "l": 2000,
    "h": 1073
-  },
-  "pmy5him9best": {
-   "legende": "",
-   "lieu": "",
-   "date": "23 juillet 2026",
-   "l": 2000,
-   "h": 1442
   }
  },
  "ouverture": "pmy25sb3br9z",
