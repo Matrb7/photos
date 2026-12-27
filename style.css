@@ -38,17 +38,19 @@ button{cursor:pointer}
 .liens{display:flex;flex-wrap:wrap;gap:0 26px}
 .ouvre-menu,.vers-accueil,.liens small{display:none!important}
 
-@media(min-width:801px) and (max-width:1150px){.menu,.liens{column-gap:16px}}
+@media(min-width:801px) and (max-width:1320px){.menu,.liens{column-gap:16px}}
 
 /* Posé sur la photo d'ouverture : transparent et blanc. Le nom du site, déjà écrit en grand sur la photo, n'y est pas répété. */
 .menu{transition:background-color .25s,color .25s}
 .sur-photo:not(.deplie){background:none;color:#fff;box-shadow:none;text-shadow:0 1px 10px #0009}
-/* Tout part du bord gauche, comme le titre : les thèmes ici, « Découvrir » et Instagram sous la phrase. */
-.sur-photo:not(.deplie) :is(.nom,.insta){display:none}
-.sur-photo .liens{margin-right:auto}
+.sur-photo:not(.deplie) .nom{display:none}
+.sur-photo .liens{margin-left:auto}
+.menu.sur-photo .insta{order:1;margin:0 -11px 0 -14px;color:#fff}
+/* Le gros bouton passe à droite sous le menu, pour laisser le titre sur la ligne des thèmes. */
+@media(min-width:801px){.menu.sur-photo .vers-atelier{position:absolute;top:calc(100% + 4px);right:max(4vw,16px,env(safe-area-inset-right))}}
 .sur-photo:not(.deplie) .ouvre-menu{margin-left:auto;border-color:#fff;background:#0000004d;text-shadow:none}
 .sur-photo .vers-atelier{text-shadow:none}
-.titree::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:min(75%,440px);background:linear-gradient(#000000a6,#00000073 50%,#0000);pointer-events:none}
+.titree::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:min(50%,260px);background:linear-gradient(#000000a6,#00000066 50%,#0000);pointer-events:none}
 
 /* Accueil : une photo d'ouverture, puis une carte par thème */
 .ouverture .photo{width:100%}
@@ -80,16 +82,16 @@ button{cursor:pointer}
 
 /* Titre posé sur la photo d'ouverture ; le voile sombre le garde lisible sur n'importe quelle photo. */
 .titree{position:relative;color:#fff}
-.titree .enseigne{position:absolute;inset:0;z-index:1;flex-flow:column;align-items:flex-start;gap:0;padding-inline:max(4vw,16px,env(safe-area-inset-left));padding-top:calc(var(--menu,60px) + clamp(10px,2vw,28px));background:none;pointer-events:none;text-shadow:0 1px 14px #0009}
+.titree .enseigne{position:absolute;inset:0;z-index:1;flex-flow:column;align-items:flex-start;gap:0;--titre:clamp(32px,3.2vw,56px);padding:calc(var(--menu,60px) + 6px) max(4vw,16px,env(safe-area-inset-left)) 0;background:none;pointer-events:none;text-shadow:0 1px 14px #0009}
 .gestes>*{pointer-events:auto}
-.titree .enseigne h1{font-size:clamp(38px,6vw,88px)}
-.titree .enseigne p{margin-top:8px;color:#fff}
-.gestes{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-top:clamp(16px,1.8vw,26px)}
-.gestes .suivre{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:inherit;text-decoration:none}
-.gestes .suivre:hover{text-decoration:underline;text-underline-offset:5px}
+.titree .enseigne h1{font-size:var(--titre)}
+.sur-ligne .enseigne{padding-top:calc(var(--menu,60px)/2 + 2px - .525*var(--titre))}
+.titree .enseigne p{margin-top:4px;color:#fff}
+.gestes{position:absolute;left:max(4vw,16px,env(safe-area-inset-left));right:max(4vw,16px,env(safe-area-inset-right));bottom:clamp(16px,2.5vw,32px);display:flex;justify-content:space-between}
 .titree :focus-visible{outline-color:#fff;outline-offset:-5px}
-.decouvrir{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1.5px solid #fff;border-radius:26px;background:#fff;color:var(--encre);text-shadow:none}
-.decouvrir:hover{background:#0000004d;color:#fff}
+.gestes .rond{position:static;width:48px;height:48px;border:1.5px solid #ffffffb3;border-radius:50%;background:#0000004d;color:#fff}
+.gestes .rond:hover{background:#fff;color:var(--encre)}
+.gestes .insta{display:none}
 :is(.decouvrir,.partager) svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cartes{scroll-margin-top:48px}
 /* Filet de progression dans un thème */
@@ -381,6 +383,7 @@ textarea{resize:vertical;line-height:1.4}
 .pied .suivre{gap:9px}
 @media(max-width:800px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
  .menu .insta{display:none}
+ .gestes .insta{display:grid}
  .menu .nom:has(+.insta){margin-right:auto}
 }
 
@@ -402,4 +405,4 @@ textarea{resize:vertical;line-height:1.4}
  .liens .tout:is(:hover,[aria-current]) small{color:#fff}
  .plan-site .tout{margin:6px 0}
 }
-@media(min-width:801px) and (max-width:1000px){.menu,.liens{column-gap:13px;font-size:16px}.liens .tout{margin-left:2px;padding:0 11px}}
+@media(min-width:801px) and (max-width:1200px){.menu,.liens{column-gap:13px;font-size:16px}.liens .tout{margin-left:2px;padding:0 11px}}

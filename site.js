@@ -98,7 +98,10 @@
     const nav = app.querySelector('.menu'), photo = nav && app.querySelector('.titree');
     if (!photo || nav.classList.contains('deplie')) return;
     nav.style.marginBottom = -nav.offsetHeight + 'px';
-    photo.style.setProperty('--menu', nav.offsetHeight + 'px'); // le titre commence juste sous le menu
+    photo.style.setProperty('--menu', nav.offsetHeight + 'px');
+    // Le titre se met sur la ligne du menu s'il tient à côté des thèmes, juste dessous sinon.
+    const titre = photo.querySelector('h1'), liens = nav.querySelector('.liens');
+    photo.classList.toggle('sur-ligne', titre.offsetLeft + titre.offsetWidth + 16 < liens.offsetLeft);
     nav.classList.toggle('sur-photo', photo.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom + 80);
   }
   addEventListener('resize', poserMenu);
@@ -184,8 +187,8 @@
         une ? vignette(une, source, '100vw', true, [une]) : h('p.bande.vide', {}, 'Les premières photos arrivent bientôt.'),
         h('div.enseigne', {}, h('h1', {}, V.data.titre), V.data.sousTitre ? h('p', {}, V.data.sousTitre) : null,
           h('div.gestes', {},
-            une ? h('button.decouvrir', { type: 'button', 'aria-label': 'Découvrir les thèmes', onclick: descendre }, 'Découvrir', icone('M12 4v15M5 12l7 7 7-7')) : null,
-            versInstagram('a.suivre', h('span', {}, '@' + INSTAGRAM))))),
+            une ? h('button.rond.decouvrir', { type: 'button', 'aria-label': 'Découvrir les thèmes', title: 'Découvrir les thèmes', onclick: descendre }, icone('M12 4v15M5 12l7 7 7-7')) : null,
+            versInstagram('a.insta.rond')))),
       cartes,
       auHasard(themes, [une, ...themes.map(photoDe)]),
       pied(themes),
@@ -736,7 +739,7 @@
       ...(theme ? pageTheme(theme, themes) : accueil(themes)), hautDePage());
     poserMenu();
     suiviMenu.disconnect();
-    suiviMenu.observe(app.querySelector('.menu'));
+    app.querySelectorAll('.menu, .liens, .titree h1').forEach(e => suiviMenu.observe(e));
     const ici = V.apercu ? null : place(page);
     scrollTo({ top: ici ? ici.y * document.documentElement.scrollHeight / ici.haut : 0, behavior: 'instant' });
     // Au retour d'un plein écran passé d'un thème à l'autre : revenir à la photo quittée.
