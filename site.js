@@ -268,6 +268,7 @@
             !ensemble && (p.legende || p.lieu) ? legende(p) : null); // une date seule ne se montre qu'en plein écran
         }));
       }));
+      adoucir();
     };
     const sections = parties.map(g => h('section', {},
       g.sous ? h('h2', {}, g.sous.nom || 'Sans nom') : null,
@@ -717,15 +718,22 @@
   }
   addEventListener('pagehide', retenir);
 
-  // Les photos plus bas dans la page apparaissent en fondu quand on arrive dessus.
-  const guetteur = 'IntersectionObserver' in window && new IntersectionObserver(vus => {
-    for (const v of vus) if (v.isIntersecting) { v.target.classList.remove('attend'); guetteur.unobserve(v.target); }
-  }, { rootMargin: '0px 0px -6% 0px' });
+  // Les photos apparaissent en fondu quand on arrive dessus, en descendant comme en remontant.
+  // Une photo sortie de l'écran se cache de nouveau, prête à revenir du côté où elle est partie.
+  const entrees = new IntersectionObserver(vus => {
+    for (const v of vus) if (v.isIntersecting) v.target.classList.remove('attend', 'dessus');
+  }, { rootMargin: '-72px 0px -6% 0px' });
+  const sorties = new IntersectionObserver(vus => {
+    for (const v of vus) if (!v.isIntersecting && v.boundingClientRect.height) {
+      v.target.classList.add('attend');
+      v.target.classList.toggle('dessus', v.boundingClientRect.top < 0);
+    }
+  });
   function adoucir() {
-    if (!guetteur || calme()) return;
-    guetteur.disconnect();
-    const loin = [...app.querySelectorAll('.ligne, .carte')].filter(el => el.getBoundingClientRect().top > innerHeight);
-    for (const el of loin) { el.classList.add('attend'); guetteur.observe(el); }
+    entrees.disconnect();
+    sorties.disconnect();
+    if (calme()) return;
+    for (const el of app.querySelectorAll('.ligne, .carte, .tirage')) { entrees.observe(el); sorties.observe(el); }
   }
 
   V.afficher = () => {

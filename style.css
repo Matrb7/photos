@@ -122,9 +122,10 @@ button{cursor:pointer}
 /* La hauteur commune vient de là : chaque photo est large en proportion de son format. */
 .ligne figure{margin:0;flex:calc(var(--r)*10) 1 0}
 [hidden]{display:none!important}
-/* Arrivée en douceur des photos plus bas dans la page. */
-.ligne,.carte{transition:opacity .7s ease,transform .7s ease}
+/* Arrivée en douceur des photos, en descendant comme en remontant. */
+.ligne,.carte,.tirage{transition:opacity .7s ease,transform .7s ease}
 .attend{opacity:0;transform:translateY(12px)}
+.attend.dessus{transform:translateY(-12px)}
 @media print{.attend{opacity:1;transform:none}}
 .theme section+section{margin-top:clamp(40px,5vw,72px)}
 .theme h2{font-size:clamp(28px,3.4vw,42px);margin-top:36px}
