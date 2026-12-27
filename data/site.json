@@ -848,7 +848,8 @@
    "lieu": "",
    "date": "7 août 2026",
    "l": 2000,
-   "h": 1333
+   "h": 1333,
+   "taille": "grande"
   },
   "pmy2rawy2wh8": {
    "legende": "",
@@ -883,7 +884,8 @@
    "lieu": "",
    "date": "8 août 2026",
    "l": 2000,
-   "h": 1606
+   "h": 1606,
+   "taille": "grande"
   },
   "pmy2rb0gphwd": {
    "legende": "",
@@ -904,7 +906,8 @@
    "lieu": "",
    "date": "13 août 2026",
    "l": 2000,
-   "h": 1184
+   "h": 1184,
+   "taille": "grande"
   },
   "pmy2rb200acs": {
    "legende": "",
@@ -932,7 +935,8 @@
    "lieu": "",
    "date": "20 août 2026",
    "l": 2000,
-   "h": 1107
+   "h": 1107,
+   "taille": "grande"
   },
   "pmy2s4ft8z86": {
    "legende": "",
@@ -1529,7 +1533,8 @@
    "lieu": "",
    "date": "8 août 2026",
    "l": 2000,
-   "h": 1411
+   "h": 1411,
+   "taille": "grande"
   },
   "pmy5gh8n3r1s": {
    "legende": "",
@@ -1564,7 +1569,8 @@
    "lieu": "",
    "date": "10 août 2026",
    "l": 2000,
-   "h": 1333
+   "h": 1333,
+   "taille": "grande"
   },
   "pmy5gh9t9fzr": {
    "legende": "",
