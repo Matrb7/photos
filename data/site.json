@@ -368,7 +368,7 @@
    "id": "le-treport",
    "nom": "Le Treport",
    "texte": "",
-   "couverture": "pmy5f07ie0fg",
+   "couverture": null,
    "photos": [
     "pmy431er7kmj",
     "pmy431ewnihl",
@@ -383,8 +383,8 @@
     "pmy5f073jy2q",
     "pmy5f0772y7i",
     "pmy5f07c5wj9",
-    "pmy5f07ie0fg",
-    "pmy5f07k703s"
+    "pmy5f07k703s",
+    "pmy5f6520fh0"
    ],
    "sous": [
     {
@@ -413,7 +413,12 @@
     "pmy5ejajfdvy": "squqy05",
     "pmy5ejam6b29": "squqy05",
     "pmy5ejap19n3": "squqy05",
-    "pmy5ejaql35i": "squqy05"
+    "pmy5ejaql35i": "squqy05",
+    "pmy5f6520fh0": "seae8sc",
+    "pmy5f07c5wj9": "seae8sc",
+    "pmy5f0772y7i": "seae8sc",
+    "pmy5f073jy2q": "seae8sc",
+    "pmy5f07k703s": "squqy05"
    }
   }
  ],
@@ -1689,20 +1694,19 @@
    "l": 2000,
    "h": 1206
   },
-  "pmy5f07ie0fg": {
-   "legende": "",
-   "lieu": "",
-   "date": "7 juillet 2026",
-   "l": 2000,
-   "h": 1333,
-   "taille": "grande"
-  },
   "pmy5f07k703s": {
    "legende": "",
    "lieu": "",
    "date": "",
    "l": 2000,
    "h": 1179
+  },
+  "pmy5f6520fh0": {
+   "legende": "",
+   "lieu": "",
+   "date": "7 juillet 2026",
+   "l": 2000,
+   "h": 1333
   }
  },
  "ouverture": "pmy25sb3br9z",
