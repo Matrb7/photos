@@ -20,7 +20,6 @@
     "pmy2qorw5erx",
     "pmy2s4gmam4s",
     "pmy2qb451w91",
-    "pmy2qorrks54",
     "pmy2s4h1zduo",
     "pmy2s4ft8z86",
     "pmy2qb4jwdeb",
@@ -41,7 +40,6 @@
     "pmy9pxpwyr5w",
     "pmy9pzx32esw",
     "pmy9pzx4frsv",
-    "pmy9q1thm7gl",
     "pmy9q1tiymkt",
     "pmy9q1tk01m5",
     "pmy9q1tm5nz6",
@@ -83,7 +81,6 @@
     "pmy2qorw5erx": "sshcglo",
     "pmy2s4gmam4s": "s9to1q2",
     "pmy2qb451w91": "s9to1q2",
-    "pmy2qorrks54": "sshcglo",
     "pmy2s4h1zduo": "s9to1q2",
     "pmy2s4ft8z86": "s9to1q2",
     "pmy2qb4jwdeb": "s9to1q2",
@@ -104,7 +101,6 @@
     "pmy9pxpwyr5w": "sq11vwr",
     "pmy9pzx32esw": "sq11vwr",
     "pmy9pzx4frsv": "sq11vwr",
-    "pmy9q1thm7gl": "sq11vwr",
     "pmy9q1tiymkt": "sq11vwr",
     "pmy9p0g2128a": "sd4zhnq",
     "pmy9p0g68uro": "sd4zhnq",
@@ -883,13 +879,6 @@
    "date": "29 avril 2026",
    "l": 2000,
    "h": 1392
-  },
-  "pmy2qorrks54": {
-   "legende": "",
-   "lieu": "",
-   "date": "13 novembre 2025",
-   "l": 1560,
-   "h": 2000
   },
   "pmy2qorw5erx": {
    "legende": "",
@@ -1843,7 +1832,8 @@
    "lieu": "",
    "date": "26 décembre 2026",
    "l": 1920,
-   "h": 1280
+   "h": 1280,
+   "taille": "grande"
   },
   "pmy9os70oxuw": {
    "legende": "",
@@ -2084,13 +2074,6 @@
    "date": "23 décembre 2026",
    "l": 1920,
    "h": 1318
-  },
-  "pmy9q1thm7gl": {
-   "legende": "",
-   "lieu": "",
-   "date": "27 décembre 2026",
-   "l": 1920,
-   "h": 1233
   },
   "pmy9q1tiymkt": {
    "legende": "",
