@@ -39,17 +39,13 @@
     "pmy9pxpujcdy",
     "pmy9pxpvphjp",
     "pmy9pxpwyr5w",
-    "pmy9pxpy0a99",
-    "pmy9pxpzaxlh",
     "pmy9pzx32esw",
     "pmy9pzx4frsv",
     "pmy9q1thm7gl",
     "pmy9q1tiymkt",
     "pmy9q1tk01m5",
-    "pmy9q1tkyus4",
     "pmy9q1tm5nz6",
     "pmy9q1tnn0vt",
-    "pmy9q1tp5ouc",
     "pmy9q1tqha95",
     "pmy9q1truo5c"
    ],
@@ -104,8 +100,20 @@
     "pmy2qb3udgpa": "s9to1q2",
     "pmy2s4gf6egb": "s9to1q2",
     "pmy2qb3xcf9m": "s9to1q2",
-    "pmy9pxpy0a99": "sq11vwr",
-    "pmy9pxpzaxlh": "sq11vwr"
+    "pmy9pxpvphjp": "sq11vwr",
+    "pmy9pxpwyr5w": "sq11vwr",
+    "pmy9pzx32esw": "sq11vwr",
+    "pmy9pzx4frsv": "sq11vwr",
+    "pmy9q1thm7gl": "sq11vwr",
+    "pmy9q1tiymkt": "sq11vwr",
+    "pmy9p0g2128a": "sd4zhnq",
+    "pmy9p0g68uro": "sd4zhnq",
+    "pmy9q1tm5nz6": "sq11vwr",
+    "pmy9q1tk01m5": "sq11vwr",
+    "pmy9pxpujcdy": "sq11vwr",
+    "pmy9q1tnn0vt": "sq11vwr",
+    "pmy9q1tqha95": "sq11vwr",
+    "pmy9q1truo5c": "sq11vwr"
    }
   },
   {
@@ -290,7 +298,13 @@
     "pmy5u0208su7": "s7vdz72",
     "pmy5u0237rnf": "s7vdz72",
     "pmy5u02695h1": "s7vdz72",
-    "pmy5u02824ye": "s7vdz72"
+    "pmy5u02824ye": "s7vdz72",
+    "pmy5u3we28bo": "s7vdz72",
+    "pmy5u3wjmv41": "s7vdz72",
+    "pmy5u3wguz4k": "s7vdz72",
+    "pmy5u3wmej1p": "s7vdz72",
+    "pmy5u3wpuhqc": "s7vdz72",
+    "pmy5u3xe0gk5": "s7vdz72"
    }
   },
   {
@@ -409,7 +423,7 @@
    "nom": "Le Havre",
    "texte": "",
    "couleur": "Pêche",
-   "couverture": null,
+   "couverture": "pmy2t6etj5su",
    "photos": [
     "pmy2t6dkqr3g",
     "pmy2t6dotiwz",
@@ -431,7 +445,6 @@
     "pmy2tgub2jsr",
     "pmy2tgupga2n",
     "pmy2tguz0h1z",
-    "pmy2tgvipy93",
     "pmy2tgvp4h6i",
     "pmy2tgvtjv7m",
     "pmy2tgvxfcyj",
@@ -466,7 +479,17 @@
     "pmy2tgsry7it": "sggncd2",
     "pmy2tgt04enj": "sggncd2",
     "pmy2tgtf9smd": "sggncd2",
-    "pmy2tgtmjrea": "sggncd2"
+    "pmy2tgtmjrea": "sggncd2",
+    "pmy2tgub2jsr": "sggncd2",
+    "pmy2tgupga2n": "sggncd2",
+    "pmy2tguz0h1z": "sggncd2",
+    "pmy2tgvp4h6i": "sggncd2",
+    "pmy2tgvtjv7m": "sggncd2",
+    "pmy2tgvxfcyj": "sggncd2",
+    "pmy2tgw1qi7k": "sggncd2",
+    "pmy2tgw6s4uw": "sggncd2",
+    "pmy2tgwbkot1": "sggncd2",
+    "pmy2tgwfdf5u": "sggncd2"
    }
   },
   {
@@ -1157,7 +1180,8 @@
    "lieu": "",
    "date": "21 avril 2026",
    "l": 2000,
-   "h": 1070
+   "h": 1070,
+   "taille": "grande"
   },
   "pmy2t6e8s88b": {
    "legende": "",
@@ -1185,7 +1209,8 @@
    "lieu": "",
    "date": "21 avril 2026",
    "l": 2000,
-   "h": 1333
+   "h": 1333,
+   "taille": "grande"
   },
   "pmy2t6ew1lgi": {
    "legende": "",
@@ -1270,13 +1295,6 @@
    "date": "22 avril 2026",
    "l": 2000,
    "h": 1333
-  },
-  "pmy2tgvipy93": {
-   "legende": "",
-   "lieu": "",
-   "date": "",
-   "l": 2000,
-   "h": 1292
   },
   "pmy2tgvp4h6i": {
    "legende": "",
@@ -2033,7 +2051,7 @@
   },
   "pmy9pxpujcdy": {
    "legende": "",
-   "lieu": "",
+   "lieu": "Bd Haussmann",
    "date": "26 décembre 2026",
    "l": 1253,
    "h": 1920
@@ -2050,21 +2068,8 @@
    "lieu": "",
    "date": "26 décembre 2026",
    "l": 1920,
-   "h": 1280
-  },
-  "pmy9pxpy0a99": {
-   "legende": "",
-   "lieu": "",
-   "date": "26 décembre 2026",
-   "l": 1920,
-   "h": 1280
-  },
-  "pmy9pxpzaxlh": {
-   "legende": "",
-   "lieu": "",
-   "date": "26 décembre 2026",
-   "l": 1920,
-   "h": 1280
+   "h": 1280,
+   "taille": "grande"
   },
   "pmy9pzx32esw": {
    "legende": "",
@@ -2096,21 +2101,14 @@
   },
   "pmy9q1tk01m5": {
    "legende": "",
-   "lieu": "",
+   "lieu": "Pyramide du Louvre",
    "date": "27 décembre 2026",
    "l": 1920,
    "h": 868
   },
-  "pmy9q1tkyus4": {
-   "legende": "",
-   "lieu": "",
-   "date": "27 décembre 2026",
-   "l": 1920,
-   "h": 925
-  },
   "pmy9q1tm5nz6": {
-   "legende": "",
-   "lieu": "",
+   "legende": "Mongolfiere",
+   "lieu": "Jardin du Palais Royal",
    "date": "27 décembre 2026",
    "l": 1920,
    "h": 1159
@@ -2121,13 +2119,6 @@
    "date": "27 décembre 2026",
    "l": 1920,
    "h": 1528
-  },
-  "pmy9q1tp5ouc": {
-   "legende": "",
-   "lieu": "",
-   "date": "27 décembre 2026",
-   "l": 1920,
-   "h": 1280
   },
   "pmy9q1tqha95": {
    "legende": "",
