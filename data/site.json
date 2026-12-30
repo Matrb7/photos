@@ -280,8 +280,48 @@
    "nom": "Vélos en mouvement",
    "texte": "Des passages trop rapides pour être nets.",
    "couleur": "Citron",
-   "couverture": null,
-   "photos": []
+   "couverture": "pmy9pd3klt6e",
+   "photos": [
+    "pmy9pd0h9uhz",
+    "pmy9pd0lc6pc",
+    "pmy9pd0tlqab",
+    "pmy9pd0xk0mw",
+    "pmy9pd11cicu",
+    "pmy9pd159tv1",
+    "pmy9pd18bf31",
+    "pmy9pd1g2fts",
+    "pmy9pd1k0xwa",
+    "pmy9pd1mmxty",
+    "pmy9pd1qp8ox",
+    "pmy9pd1uyjm3",
+    "pmy9pd1zbyo7",
+    "pmy9pd234yy6",
+    "pmy9pd27pbt6",
+    "pmy9pd2bm07w",
+    "pmy9pd2m2yvz",
+    "pmy9pd2q9feb",
+    "pmy9pd2ydczq",
+    "pmy9pd32nfiu",
+    "pmy9pd37jcxh",
+    "pmy9pd3blabt",
+    "pmy9pd3funky",
+    "pmy9pd3klt6e",
+    "pmy9pd3tr7tv",
+    "pmy9pd3xriq3",
+    "pmy9pd41t4ac",
+    "pmy9pd4atzx6",
+    "pmy9pd4ex6vg",
+    "pmy9pd4iwhdm",
+    "pmy9pd4mpy0c",
+    "pmy9pd4qtvug",
+    "pmy9pd569hbl",
+    "pmy9pd5dy3sl",
+    "pmy9pd5n85jn",
+    "pmy9pd5smdg2",
+    "pmy9pd5wkf6f",
+    "pmy9pd5zeliq",
+    "pmy9pd6dqzch"
+   ]
   },
   {
    "id": "batiments-modernes",
@@ -1810,15 +1850,288 @@
    "date": "30 septembre 2025",
    "l": 1333,
    "h": 2000
+  },
+  "pmy9pd0h9uhz": {
+   "legende": "",
+   "lieu": "",
+   "date": "18 mai 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd0lc6pc": {
+   "legende": "",
+   "lieu": "",
+   "date": "5 octobre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd0tlqab": {
+   "legende": "",
+   "lieu": "",
+   "date": "5 octobre 2025",
+   "l": 2000,
+   "h": 1412
+  },
+  "pmy9pd0xk0mw": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 juin 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd11cicu": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 juin 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd159tv1": {
+   "legende": "",
+   "lieu": "",
+   "date": "22 juin 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd18bf31": {
+   "legende": "",
+   "lieu": "",
+   "date": "5 avril 2026",
+   "l": 2000,
+   "h": 1392
+  },
+  "pmy9pd1g2fts": {
+   "legende": "",
+   "lieu": "",
+   "date": "5 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd1k0xwa": {
+   "legende": "",
+   "lieu": "",
+   "date": "6 avril 2026",
+   "l": 2000,
+   "h": 1512
+  },
+  "pmy9pd1mmxty": {
+   "legende": "",
+   "lieu": "",
+   "date": "6 avril 2026",
+   "l": 2000,
+   "h": 1693
+  },
+  "pmy9pd1qp8ox": {
+   "legende": "",
+   "lieu": "",
+   "date": "6 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd1uyjm3": {
+   "legende": "",
+   "lieu": "",
+   "date": "11 novembre 2025",
+   "l": 2000,
+   "h": 1625
+  },
+  "pmy9pd1zbyo7": {
+   "legende": "",
+   "lieu": "",
+   "date": "11 novembre 2025",
+   "l": 2000,
+   "h": 1536
+  },
+  "pmy9pd234yy6": {
+   "legende": "",
+   "lieu": "",
+   "date": "11 novembre 2025",
+   "l": 2000,
+   "h": 1435
+  },
+  "pmy9pd27pbt6": {
+   "legende": "",
+   "lieu": "",
+   "date": "11 novembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd2bm07w": {
+   "legende": "",
+   "lieu": "",
+   "date": "16 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd2m2yvz": {
+   "legende": "",
+   "lieu": "",
+   "date": "16 avril 2026",
+   "l": 2000,
+   "h": 1443
+  },
+  "pmy9pd2q9feb": {
+   "legende": "",
+   "lieu": "",
+   "date": "16 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd2ydczq": {
+   "legende": "",
+   "lieu": "",
+   "date": "18 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd32nfiu": {
+   "legende": "",
+   "lieu": "",
+   "date": "18 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd37jcxh": {
+   "legende": "",
+   "lieu": "",
+   "date": "21 avril 2026",
+   "l": 2000,
+   "h": 1501
+  },
+  "pmy9pd3blabt": {
+   "legende": "",
+   "lieu": "",
+   "date": "25 avril 2026",
+   "l": 2000,
+   "h": 1333,
+   "taille": "grande"
+  },
+  "pmy9pd3funky": {
+   "legende": "",
+   "lieu": "",
+   "date": "25 avril 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd3klt6e": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333,
+   "taille": "grande"
+  },
+  "pmy9pd3tr7tv": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1454
+  },
+  "pmy9pd3xriq3": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd41t4ac": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd4atzx6": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd4ex6vg": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd4iwhdm": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd4mpy0c": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd4qtvug": {
+   "legende": "",
+   "lieu": "",
+   "date": "13 décembre 2025",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd569hbl": {
+   "legende": "",
+   "lieu": "",
+   "date": "8 mai 2026",
+   "l": 2000,
+   "h": 1418
+  },
+  "pmy9pd5dy3sl": {
+   "legende": "",
+   "lieu": "",
+   "date": "8 mai 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd5n85jn": {
+   "legende": "",
+   "lieu": "",
+   "date": "3 janvier 2026",
+   "l": 2000,
+   "h": 1463
+  },
+  "pmy9pd5smdg2": {
+   "legende": "",
+   "lieu": "",
+   "date": "3 janvier 2026",
+   "l": 2000,
+   "h": 1333
+  },
+  "pmy9pd5wkf6f": {
+   "legende": "",
+   "lieu": "",
+   "date": "22 février 2026",
+   "l": 2000,
+   "h": 1172
+  },
+  "pmy9pd5zeliq": {
+   "legende": "",
+   "lieu": "",
+   "date": "22 février 2026",
+   "l": 2000,
+   "h": 859
+  },
+  "pmy9pd6dqzch": {
+   "legende": "",
+   "lieu": "",
+   "date": "",
+   "l": 1600,
+   "h": 1067
   }
  },
  "ouverture": "pmy5u0208su7",
  "distinctes": [
   "pmy25sb69vs9 pmy2rawc1ef5",
   "pmy2qb3udgpa pmy2qb451w91",
-  "pmy2qb451w91 pmy2rb0gphwd",
   "pmy2rau455ve pmy2rawc1ef5",
-  "pmy2raxeokjg pmy2rb0gphwd",
   "pmy2rb1e6j6w pmy2rb200acs",
   "pmy5ejajfdvy pmy5ejap19n3",
   "pmy5ejajfdvy pmy5ejaql35i",
@@ -1830,12 +2143,10 @@
   "pmy2tgtyexw0 pmy2tgu1ka6q",
   "pmy2qb3udgpa pmy5tmmmyqjq",
   "pmy2qb451w91 pmy5tmmmyqjq",
-  "pmy2rb0gphwd pmy5tmmmyqjq",
   "pmy5tmmmyqjq pmy5tmmsm5f8",
   "pmy5tmmmyqjq pmy5tmmu16u9",
   "pmy5f073jy2q pmy5tmmoiz0b",
   "pmy5tmmjxghr pmy5tmmlcnv2",
-  "pmy2rb0gphwd pmy5tmmsm5f8",
   "pmy5ghcmjg00 pmy5tmltlttq",
   "pmy2qb451w91 pmy5tmmsm5f8",
   "pmy2qb3udgpa pmy5tmmsm5f8",
@@ -1851,6 +2162,10 @@
   "pmy5u01tf8wh pmy5u01uj7hl",
   "pmy5u01xqom5 pmy5u02695h1",
   "pmy5u01xqom5 pmy5u02824ye",
-  "pmy5u02695h1 pmy5u02824ye"
+  "pmy5u02695h1 pmy5u02824ye",
+  "pmy2q424re3b pmy9p0g2128a",
+  "pmy2q424re3b pmy9p0g68uro",
+  "pmy9p0g2128a pmy9p0g68uro",
+  "pmy9pd5wkf6f pmy9pd5zeliq"
  ]
 }
