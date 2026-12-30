@@ -36,7 +36,10 @@
     "pmy2s4iv1y2o",
     "pmy2s4ihs11m",
     "pmy2s4gy4gj9",
-    "pmy2s4gj6xgi"
+    "pmy2s4gj6xgi",
+    "pmy9os6z5kg9",
+    "pmy9os70oxuw",
+    "pmy9os71x62u"
    ],
    "sous": [
     {
@@ -58,6 +61,11 @@
      "id": "sshcglo",
      "nom": "13 NOVEMBRE",
      "texte": "Souvenir attaque BATACLAN"
+    },
+    {
+     "id": "sq11vwr",
+     "nom": "PARIS BY NIGHT",
+     "texte": ""
     }
    ]
   },
@@ -72,7 +80,6 @@
     "pmy2rawc1ef5",
     "pmy2razcivp6",
     "pmy2rb1e6j6w",
-    "pmy2rb0gphwd",
     "pmy25sb69vs9",
     "pmy2rb17bgom",
     "pmy25scnhcr3",
@@ -98,12 +105,10 @@
     "pmy5gh8sclsm",
     "pmy5gh90ab9h",
     "pmy5gh9l1jeh",
-    "pmy5gh9negpo",
     "pmy5gh9t9fzr",
     "pmy5gh9ubgyw",
     "pmy5ghan3g0v",
     "pmy5ghcmjg00",
-    "pmy5ghd5i4zn",
     "pmy5ghdm8ayr",
     "pmy5gheptnkj",
     "pmy5ghgrt7zp",
@@ -187,7 +192,6 @@
     "pmy2raxeokjg": "s1jgwmj",
     "pmy2rayy334w": "s1jgwmj",
     "pmy2razcivp6": "s1jgwmj",
-    "pmy2rb0gphwd": "s1jgwmj",
     "pmy2rb17bgom": "s1jgwmj",
     "pmy2rb1e6j6w": "s1jgwmj",
     "pmy2rb200acs": "s1jgwmj",
@@ -203,10 +207,8 @@
     "pmy5gh8sclsm": "s1jgwmj",
     "pmy5gh90ab9h": "s1jgwmj",
     "pmy5gh9l1jeh": "s1jgwmj",
-    "pmy5gh9negpo": "s1jgwmj",
     "pmy5gh9t9fzr": "s1jgwmj",
     "pmy5ghan3g0v": "s1jgwmj",
-    "pmy5ghd5i4zn": "s1jgwmj",
     "pmy26d7r6fv0": "sgu5mkg",
     "pmy26d8n52n3": "sgu5mkg",
     "pmy26d8grimh": "sgu5mkg",
@@ -887,13 +889,6 @@
    "h": 1606,
    "taille": "grande"
   },
-  "pmy2rb0gphwd": {
-   "legende": "",
-   "lieu": "",
-   "date": "10 août 2026",
-   "l": 2000,
-   "h": 1221
-  },
   "pmy2rb17bgom": {
    "legende": "",
    "lieu": "",
@@ -1564,14 +1559,6 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy5gh9negpo": {
-   "legende": "",
-   "lieu": "",
-   "date": "10 août 2026",
-   "l": 2000,
-   "h": 1333,
-   "taille": "grande"
-  },
   "pmy5gh9t9fzr": {
    "legende": "",
    "lieu": "",
@@ -1599,13 +1586,6 @@
    "date": "15 août 2026",
    "l": 2000,
    "h": 1333
-  },
-  "pmy5ghd5i4zn": {
-   "legende": "",
-   "lieu": "",
-   "date": "15 août 2026",
-   "l": 2000,
-   "h": 1580
   },
   "pmy5ghdm8ayr": {
    "legende": "",
@@ -1816,6 +1796,27 @@
    "date": "",
    "l": 1333,
    "h": 2000
+  },
+  "pmy9os6z5kg9": {
+   "legende": "",
+   "lieu": "",
+   "date": "26 décembre 2026",
+   "l": 1920,
+   "h": 1280
+  },
+  "pmy9os70oxuw": {
+   "legende": "",
+   "lieu": "",
+   "date": "26 décembre 2026",
+   "l": 1920,
+   "h": 1280
+  },
+  "pmy9os71x62u": {
+   "legende": "",
+   "lieu": "",
+   "date": "26 décembre 2026",
+   "l": 1920,
+   "h": 1280
   }
  },
  "ouverture": "pmy5u0208su7",
