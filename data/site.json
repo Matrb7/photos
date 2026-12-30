@@ -283,20 +283,14 @@
    "couverture": "pmy9pd3klt6e",
    "photos": [
     "pmy9pd0h9uhz",
-    "pmy9pd0lc6pc",
-    "pmy9pd0tlqab",
-    "pmy9pd0xk0mw",
     "pmy9pd11cicu",
     "pmy9pd159tv1",
     "pmy9pd18bf31",
     "pmy9pd1g2fts",
     "pmy9pd1k0xwa",
-    "pmy9pd1mmxty",
     "pmy9pd1zbyo7",
     "pmy9pd27pbt6",
     "pmy9pd2bm07w",
-    "pmy9pd2m2yvz",
-    "pmy9pd2ydczq",
     "pmy9pd32nfiu",
     "pmy9pd37jcxh",
     "pmy9pd3klt6e",
@@ -309,9 +303,7 @@
     "pmy9pd4mpy0c",
     "pmy9pd4qtvug",
     "pmy9pd569hbl",
-    "pmy9pd5dy3sl",
     "pmy9pd5n85jn",
-    "pmy9pd5smdg2",
     "pmy9pd5wkf6f",
     "pmy9pd5zeliq",
     "pmy9pt55hcpl"
@@ -1852,27 +1844,6 @@
    "l": 2000,
    "h": 1333
   },
-  "pmy9pd0lc6pc": {
-   "legende": "",
-   "lieu": "",
-   "date": "5 octobre 2025",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy9pd0tlqab": {
-   "legende": "",
-   "lieu": "",
-   "date": "5 octobre 2025",
-   "l": 2000,
-   "h": 1412
-  },
-  "pmy9pd0xk0mw": {
-   "legende": "",
-   "lieu": "",
-   "date": "21 juin 2025",
-   "l": 2000,
-   "h": 1333
-  },
   "pmy9pd11cicu": {
    "legende": "",
    "lieu": "",
@@ -1908,13 +1879,6 @@
    "l": 2000,
    "h": 1512
   },
-  "pmy9pd1mmxty": {
-   "legende": "",
-   "lieu": "",
-   "date": "6 avril 2026",
-   "l": 2000,
-   "h": 1693
-  },
   "pmy9pd1zbyo7": {
    "legende": "",
    "lieu": "",
@@ -1933,20 +1897,6 @@
    "legende": "",
    "lieu": "",
    "date": "16 avril 2026",
-   "l": 2000,
-   "h": 1333
-  },
-  "pmy9pd2m2yvz": {
-   "legende": "",
-   "lieu": "",
-   "date": "16 avril 2026",
-   "l": 2000,
-   "h": 1443
-  },
-  "pmy9pd2ydczq": {
-   "legende": "",
-   "lieu": "",
-   "date": "18 avril 2026",
    "l": 2000,
    "h": 1333
   },
@@ -2035,26 +1985,12 @@
    "l": 2000,
    "h": 1418
   },
-  "pmy9pd5dy3sl": {
-   "legende": "",
-   "lieu": "",
-   "date": "8 mai 2026",
-   "l": 2000,
-   "h": 1333
-  },
   "pmy9pd5n85jn": {
    "legende": "",
    "lieu": "",
    "date": "3 janvier 2026",
    "l": 2000,
    "h": 1463
-  },
-  "pmy9pd5smdg2": {
-   "legende": "",
-   "lieu": "",
-   "date": "3 janvier 2026",
-   "l": 2000,
-   "h": 1333
   },
   "pmy9pd5wkf6f": {
    "legende": "",
